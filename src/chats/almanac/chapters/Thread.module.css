@@ -18,6 +18,16 @@
   font-size: 14px;
 }
 
+@media (max-width: 640px) {
+  .month {
+    font-size: 21px;
+  }
+
+  .year {
+    font-size: 16px;
+  }
+}
+
 .day {
   fill: rgba(244, 236, 216, 0.55);
 }

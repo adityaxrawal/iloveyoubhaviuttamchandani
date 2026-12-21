@@ -51,6 +51,7 @@
   font-weight: 400;
   font-style: italic;
   line-height: 1.25;
+  text-wrap: balance;
 }
 
 .oneMore {
@@ -62,7 +63,8 @@
   margin: 0;
   color: var(--rose);
   font-family: var(--hand);
-  font-size: clamp(2.2rem, 5vw, 3rem);
+  font-size: clamp(1.5rem, 6.5vw, 3rem);
+  text-wrap: balance;
   line-height: 1.2;
 }
 
