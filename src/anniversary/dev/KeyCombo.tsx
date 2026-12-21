@@ -1,3 +1,4 @@
+import "./KeyCombo.css";
 /** Keys are separate <kbd>s; "+" and "/" between them render as plain separators. */
 const SEPARATOR_STYLE = {
   background: "transparent",

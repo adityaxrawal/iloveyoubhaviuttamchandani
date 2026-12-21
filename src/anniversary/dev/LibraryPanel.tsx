@@ -1,3 +1,4 @@
+import "./LibraryPanel.css";
 import { useMemo } from "react";
 import Doodle, { type DoodleName } from "../components/Doodle";
 import { DOODLE_NAMES, SVG_ASSETS } from "./assets";

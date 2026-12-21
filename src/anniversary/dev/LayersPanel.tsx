@@ -1,3 +1,4 @@
+import "./LayersPanel.css";
 import type { LayerEntry } from "./types";
 
 interface LayersPanelProps {

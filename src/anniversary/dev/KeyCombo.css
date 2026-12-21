@@ -1,0 +1,52 @@
+/* Styles for KeyCombo.tsx, part of the dev-only layout editor. */
+
+/* ─── Keyboard Shortcut Keycap Styling (<kbd>) ─────────────────────────────── */
+
+.amShortcutTable {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.amShortcutRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  background: #0d1117;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 7px;
+  gap: 10px;
+}
+
+.amShortcutDesc {
+  font-size: 12px;
+  color: #c9d1d9;
+  font-weight: 500;
+}
+
+.amKeyCombo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 6px;
+  min-width: 18px;
+  height: 20px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  color: #f0f6fc;
+  background: linear-gradient(180deg, #21262d 0%, #161b22 100%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  box-sizing: border-box;
+}

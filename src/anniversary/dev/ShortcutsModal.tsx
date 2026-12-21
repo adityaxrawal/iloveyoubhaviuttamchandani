@@ -1,3 +1,4 @@
+import "./ShortcutsModal.css";
 import { SHORTCUTS } from "./constants";
 import KeyCombo from "./KeyCombo";
 

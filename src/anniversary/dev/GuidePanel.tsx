@@ -1,3 +1,4 @@
+import "./GuidePanel.css";
 import { SHORTCUTS } from "./constants";
 import KeyCombo from "./KeyCombo";
 
