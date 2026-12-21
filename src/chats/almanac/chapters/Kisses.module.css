@@ -1,0 +1,40 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 24rem;
+  margin: 0 auto;
+}
+
+.rod {
+  width: 108%;
+  height: 14px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #e3c489 0%, #a8834a 100%);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.paper {
+  width: 100%;
+  overflow: hidden;
+  padding: 0 1.25rem;
+  background: linear-gradient(90deg, #e9dcbd 0%, #f6edd6 18%, #f6edd6 82%, #e9dcbd 100%);
+  color: #5b3a2e;
+}
+
+.date {
+  margin: 1rem 0 0.5rem;
+  color: #8a5a3c;
+  font-family: var(--hand);
+  font-size: 1.3rem;
+  text-align: center;
+}
+
+.kisses {
+  margin: 0;
+  font-size: 1.1rem;
+  line-height: 1.35;
+  letter-spacing: 0.08em;
+  word-break: break-all;
+  text-align: justify;
+}

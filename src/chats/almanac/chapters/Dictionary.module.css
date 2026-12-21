@@ -1,0 +1,54 @@
+.lexicon {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 2rem 0;
+  border-top: 1px solid rgba(212, 175, 106, 0.35);
+  border-bottom: 1px solid rgba(212, 175, 106, 0.35);
+  columns: 1;
+}
+
+.entry {
+  break-inside: avoid;
+  padding: 0.9rem 0;
+}
+
+.head {
+  line-height: 1.2;
+}
+
+.word {
+  font-size: 1.9rem;
+  font-weight: 600;
+}
+
+.sound {
+  color: var(--starlight-dim);
+  font-size: 1.05rem;
+}
+
+.kind {
+  color: var(--gold);
+  font-size: 1.05rem;
+  font-style: italic;
+}
+
+.meaning {
+  margin: 0.25rem 0 0;
+  color: var(--starlight);
+  font-size: 1.15rem;
+}
+
+.count {
+  display: block;
+  color: var(--starlight-dim);
+  font-size: 0.98rem;
+  font-style: italic;
+}
+
+@media (min-width: 640px) {
+  .lexicon {
+    columns: 2;
+    column-gap: 2.5rem;
+    column-rule: 1px solid rgba(212, 175, 106, 0.2);
+  }
+}

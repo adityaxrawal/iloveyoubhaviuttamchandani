@@ -1,0 +1,63 @@
+.clock {
+  display: block;
+  width: 100%;
+  max-width: 34rem;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+.tick {
+  stroke: rgba(244, 236, 216, 0.35);
+  stroke-width: 1;
+}
+
+.ring {
+  fill: none;
+  stroke: rgba(212, 175, 106, 0.5);
+  stroke-width: 1;
+}
+
+.ringFaint {
+  fill: none;
+  stroke: rgba(244, 236, 216, 0.08);
+  stroke-dasharray: 2 6;
+}
+
+.her {
+  fill: rgba(232, 154, 174, 0.28);
+  stroke: #e89aae;
+  stroke-width: 1.4;
+}
+
+.him {
+  fill: rgba(157, 180, 232, 0.22);
+  stroke: #9db4e8;
+  stroke-width: 1.4;
+  mix-blend-mode: screen;
+}
+
+.hourLabel {
+  fill: var(--starlight-dim);
+  font-size: 15px;
+  font-style: italic;
+  text-anchor: middle;
+}
+
+.peakDot {
+  fill: var(--gold);
+}
+
+.centreBig {
+  fill: var(--starlight);
+  font-size: 30px;
+  font-style: italic;
+  font-weight: 300;
+  text-anchor: middle;
+}
+
+.centreSmall {
+  fill: var(--gold);
+  font-family: var(--hand);
+  font-size: 17px;
+  text-anchor: middle;
+}

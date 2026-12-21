@@ -1,0 +1,112 @@
+/* The midnight almanac: one long night-sky page for /texting. */
+
+.page {
+  --night: #141a3a;
+  --night-deep: #0c1029;
+  --starlight: #f4ecd8;
+  --starlight-dim: #b9b4cf;
+  --gold: #d4af6a;
+  --rose: #e89aae;
+  --moon: #9db4e8;
+
+  --serif: "Cormorant Garamond", "Cormorant", Garamond, "Times New Roman", serif;
+  --hand: "Marck Script", "Segoe Script", cursive;
+
+  --measure: 34rem;
+
+  min-height: 100vh;
+  color: var(--starlight);
+  background:
+    radial-gradient(ellipse 120% 60% at 50% 0%, #1f2754 0%, transparent 70%),
+    linear-gradient(180deg, var(--night) 0%, var(--night-deep) 100%);
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  line-height: 1.6;
+  font-variant-numeric: lining-nums;
+  overflow-x: hidden;
+}
+
+.page ::selection {
+  background: rgba(232, 154, 174, 0.35);
+}
+
+.page :focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+/* ─── Chapter layout ───────────────────────────────────────────────── */
+
+.chapter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: center;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 8rem 1.5rem;
+}
+
+@media (min-width: 900px) {
+  .chapter {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 5rem;
+    padding: 10rem 3rem;
+  }
+
+  .flip > .prose {
+    order: 2;
+  }
+}
+
+.prose {
+  max-width: var(--measure);
+}
+
+.numeral {
+  display: block;
+  margin-bottom: 0.75rem;
+  color: var(--gold);
+  font-size: 1.1rem;
+  font-style: italic;
+}
+
+.title {
+  margin: 0 0 1.5rem;
+  font-size: clamp(2.6rem, 6vw, 4.4rem);
+  font-weight: 300;
+  font-style: italic;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+.prose p {
+  margin: 0 0 1.1rem;
+  color: var(--starlight-dim);
+}
+
+.prose p strong {
+  color: var(--starlight);
+  font-weight: 600;
+}
+
+.her {
+  color: var(--rose);
+}
+
+.him {
+  color: var(--moon);
+}
+
+.figure {
+  margin: 0;
+  min-width: 0;
+}
+
+.caption {
+  margin-top: 1rem;
+  color: var(--starlight-dim);
+  font-size: 1rem;
+  font-style: italic;
+  text-align: center;
+}

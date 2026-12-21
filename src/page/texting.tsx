@@ -1,5 +1,5 @@
-import ChatWrappedApp from '../chats/ChatWrappedApp';
+import AlmanacPage from "../chats/almanac/AlmanacPage";
 
 export default function TextingPage() {
-  return <ChatWrappedApp />;
+  return <AlmanacPage />;
 }

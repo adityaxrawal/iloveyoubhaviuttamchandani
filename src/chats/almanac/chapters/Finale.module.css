@@ -1,0 +1,74 @@
+.finale {
+  position: relative;
+  height: 320vh;
+}
+
+.finaleStatic {
+  position: relative;
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  display: grid;
+  place-items: center;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.finaleStatic .stage {
+  position: relative;
+  height: auto;
+  min-height: 100svh;
+  padding: 4rem 0;
+}
+
+.sky {
+  grid-area: 1 / 1;
+  width: min(92vw, 78vh);
+  aspect-ratio: 1;
+}
+
+.lead {
+  grid-area: 1 / 1;
+  align-self: end;
+  margin: 0 0 3rem;
+  color: var(--starlight-dim);
+  font-size: 1.2rem;
+  font-style: italic;
+}
+
+.note {
+  grid-area: 1 / 1;
+  max-width: 22rem;
+  padding: 0 1rem;
+  text-align: center;
+}
+
+.title {
+  margin: 0 0 1rem;
+  font-size: clamp(1.4rem, 3vw, 1.9rem);
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1.25;
+}
+
+.oneMore {
+  margin: 0 0 0.5rem;
+  color: var(--starlight-dim);
+}
+
+.signature {
+  margin: 0;
+  color: var(--rose);
+  font-family: var(--hand);
+  font-size: clamp(2.2rem, 5vw, 3rem);
+  line-height: 1.2;
+}
+
+.from {
+  margin: 0.5rem 0 0;
+  color: var(--gold);
+  font-family: var(--hand);
+  font-size: 1.4rem;
+}

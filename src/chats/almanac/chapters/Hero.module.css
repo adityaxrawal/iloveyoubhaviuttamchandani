@@ -1,0 +1,81 @@
+.hero {
+  display: grid;
+  grid-template-areas:
+    "title"
+    "sky"
+    "intro";
+  align-items: center;
+  min-height: 100svh;
+  padding: 3rem 1.5rem 4rem;
+}
+
+.titleBlock {
+  grid-area: title;
+  max-width: 30rem;
+}
+
+.sky {
+  grid-area: sky;
+  width: min(100%, 92vw);
+  aspect-ratio: 1;
+  margin: 1rem auto;
+}
+
+.intro {
+  grid-area: intro;
+  max-width: 30rem;
+}
+
+.kicker {
+  margin: 0 0 0.75rem;
+  color: var(--gold);
+  font-family: var(--hand);
+  font-size: 1.6rem;
+}
+
+.heading {
+  margin: 0;
+  font-size: clamp(3rem, 8vw, 5.6rem);
+  font-weight: 300;
+  font-style: italic;
+  line-height: 0.98;
+  letter-spacing: -0.015em;
+}
+
+.intro p {
+  margin: 0 0 1rem;
+  color: var(--starlight-dim);
+}
+
+.hint {
+  font-size: 1rem;
+  font-style: italic;
+}
+
+@media (min-width: 900px) {
+  .hero {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    grid-template-areas:
+      "title sky"
+      "intro sky";
+    align-content: center;
+    column-gap: 3rem;
+    row-gap: 2rem;
+    max-width: 84rem;
+    margin: 0 auto;
+    padding: 2rem 3rem;
+  }
+
+  .titleBlock {
+    align-self: end;
+  }
+
+  .intro {
+    align-self: start;
+  }
+
+  .sky {
+    width: min(100%, 86vh);
+    margin: 0 auto;
+  }
+}

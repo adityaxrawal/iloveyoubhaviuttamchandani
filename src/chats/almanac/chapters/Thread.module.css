@@ -1,0 +1,41 @@
+.calendar {
+  display: block;
+  width: 100%;
+  max-width: 40rem;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+.month {
+  fill: var(--starlight-dim);
+  font-size: 14px;
+  font-style: italic;
+  text-anchor: end;
+}
+
+.year {
+  fill: var(--gold);
+  font-size: 11px;
+}
+
+.day {
+  fill: rgba(244, 236, 216, 0.55);
+}
+
+.dayStreak {
+  fill: var(--starlight);
+}
+
+.dayEmpty {
+  fill: none;
+  stroke: rgba(244, 236, 216, 0.25);
+}
+
+.thread {
+  fill: none;
+  stroke: var(--rose);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.85;
+}
