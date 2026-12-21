@@ -39,6 +39,16 @@
   margin-top: auto;
 }
 
+@media (max-width: 700px) {
+  .opening {
+    justify-content: space-evenly;
+  }
+
+  .stage {
+    margin-top: 1rem;
+  }
+}
+
 .svg {
   display: block;
   width: 100%;

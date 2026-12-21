@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { motion, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from "motion/react";
 import type { MotionValue } from "motion/react";
 import type { Almanac } from "../data";
 import { formatCount } from "../data";
@@ -48,20 +48,29 @@ function Tag({
       aria-label={`${item.word}: ${item.meaning} ${name} typed it ${count} times.`}
     >
       <span className={styles.peg} aria-hidden="true" />
-      <motion.span
-        className={styles.inner}
-        animate={{ rotateY: flipped ? 180 : 0 }}
-        transition={{ type: "spring", stiffness: 160, damping: 18 }}
-        aria-hidden="true"
-      >
-        <span className={styles.front}>
-          <span className={`${page.display} ${styles.word}`}>{item.word}</span>
-          <span className={styles.count}>
-            {formatCount(count)} baar, {name}
-          </span>
-        </span>
-        <span className={styles.back}>{item.meaning}</span>
-      </motion.span>
+      {/* Turning the tag over: it narrows to an edge, then opens on its other side. */}
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.span
+          key={flipped ? "back" : "front"}
+          className={flipped ? styles.back : styles.front}
+          initial={{ scaleX: 0 }}
+          animate={{ scaleX: 1 }}
+          exit={{ scaleX: 0 }}
+          transition={{ duration: 0.16, ease: "easeInOut" }}
+          aria-hidden="true"
+        >
+          {flipped ? (
+            item.meaning
+          ) : (
+            <>
+              <span className={`${page.display} ${styles.word}`}>{item.word}</span>
+              <span className={styles.count}>
+                {formatCount(count)} baar, {name}
+              </span>
+            </>
+          )}
+        </motion.span>
+      </AnimatePresence>
     </motion.button>
   );
 }

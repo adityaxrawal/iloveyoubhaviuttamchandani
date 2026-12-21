@@ -119,7 +119,7 @@ export default function Hoop({ almanac }: { almanac: Almanac }) {
           <circle cx={CX} cy={CY} r={270} className={styles.woodOuter} />
           <circle cx={CX} cy={CY} r={262} className={styles.woodInner} />
         </svg>
-        <span className={page.anchor} data-thread="" style={{ left: "96%", top: "53%" }} />
+        <span className={page.anchor} data-thread="" style={{ left: "6%", top: "92%" }} />
       </figure>
     </section>
   );
