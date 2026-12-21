@@ -1,73 +1,47 @@
-# React + TypeScript + Vite
+# iloveyoubhaviuttamchandani
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A small React site of love letters and keepsakes for Bhavi, built with React 19, TypeScript and Vite, and deployed on Vercel.
 
-Currently, two official plugins are available:
+## Pages
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+| Route | What it is | Code |
+| --- | --- | --- |
+| `/` (any unknown path) | The love letter postcard | `src/bu` |
+| `/anniversary` | First-anniversary scrapbook, built section by section | `src/anniversary` |
+| `/texting` | "Chat Wrapped": a story and dashboard of our chat history | `src/chats` |
+| `/love` | 3D heart | `src/page/3d-heart.tsx`, `src/components/3d-heart` |
+| `/rose` | Pixel rose | `src/components/pixel-rose` |
+| `/heart-test` | Showcase of the hand-drawn illustration components | `src/page/heart-test.tsx`, `src/components` |
 
-## React Compiler
+Each page is lazy-loaded from `src/App.tsx`, so visitors only download the page they open.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Getting started
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+pnpm install
+pnpm dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Scripts
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| Command | What it does |
+| --- | --- |
+| `pnpm dev` | Start the Vite dev server |
+| `pnpm build` | Type-check and build for production into `dist` |
+| `pnpm preview` | Serve the production build locally |
+| `pnpm lint` | Run ESLint |
+| `pnpm typecheck` | Run the TypeScript compiler without building |
+| `pnpm test` | Run the Vitest suite |
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+## Anniversary layout editor
+
+In development, open `/anniversary?edit` to get a drag-to-place editor around the real page. Saving writes positions and new elements straight into the section's `.tsx` and `.module.css` files through the dev-server endpoint in `vite-plugins/layout-save.ts`. The editor lives in `src/anniversary/dev` and is never included in production builds.
+
+## Chat Wrapped data
+
+The raw chat export is never committed. Metrics are precomputed offline into `src/chats/data/metrics.json`; `src/chats/lib/analysis.ts` holds the analysis code and its tests.
+
+## Branches
+
+- `prod-fe`: production. Protected: changes land through pull requests only.
+- `dev-fe-v1`, `dev-fe-v2`, …: development branches, merged into `prod-fe` by pull request.

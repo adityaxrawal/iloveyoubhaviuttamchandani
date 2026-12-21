@@ -1,4 +1,4 @@
-// ─── Types mirroring vite-plugin-layout-save.ts ────────────────────────────
+// ─── Types mirroring vite-plugins/layout-save.ts ────────────────────────────
 
 export interface Edit {
   base: string;

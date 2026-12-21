@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { patchCss, topLevelRules } from "./vite-plugin-layout-save";
+import { patchCss, topLevelRules } from "./layout-save";
 
 describe("topLevelRules", () => {
   it("skips rules nested in @media and braces inside comments", () => {

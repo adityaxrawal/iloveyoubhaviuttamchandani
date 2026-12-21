@@ -1,7 +1,7 @@
 import path from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
-import layoutSave from './vite-plugin-layout-save'
+import layoutSave from './vite-plugins/layout-save'
 
 /**
  * The drag-to-place layout editor is dev only (/anniversary?edit). Its module

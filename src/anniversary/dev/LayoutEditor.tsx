@@ -6,7 +6,7 @@
  * font, and CSS rule is *exactly* as it will appear in production.
  *
  * Changes are persisted directly into `S1Anniversary.tsx` and its CSS module
- * via the Vite dev-server endpoint registered by vite-plugin-layout-save.ts.
+ * via the Vite dev-server endpoint registered by vite-plugins/layout-save.ts.
  */
 import "./layout-editor.css";
 import {
