@@ -2,6 +2,7 @@ import { motion, useReducedMotion } from "motion/react";
 import type { Almanac } from "../data";
 import { formatCount, longDate } from "../data";
 import StarField from "../StarField";
+import { SplitWords } from "../motion";
 import styles from "./Hero.module.css";
 
 export default function Hero({ almanac }: { almanac: Almanac }) {
@@ -29,9 +30,9 @@ export default function Hero({ almanac }: { almanac: Almanac }) {
         <motion.p className={styles.kicker} {...fadeIn(0.4)}>
           For Bhavi
         </motion.p>
-        <motion.h1 className={styles.heading} {...fadeIn(0.8)}>
-          Our year, written after dark
-        </motion.h1>
+        <h1 className={styles.heading}>
+          <SplitWords text="Our year, written after dark" gap={0.12} delay={0.7} />
+        </h1>
       </div>
 
       <motion.div className={styles.intro} {...fadeIn(2.2)}>
@@ -44,6 +45,11 @@ export default function Hero({ almanac }: { almanac: Almanac }) {
           sent each other {formatCount(almanac.busiestDay.count)} messages.
         </p>
         <p className={styles.hint}>Touch any star to see its day.</p>
+      </motion.div>
+
+      <motion.div className={styles.scrollCue} aria-hidden="true" {...fadeIn(3.2)}>
+        <span>Scroll</span>
+        <i />
       </motion.div>
     </header>
   );

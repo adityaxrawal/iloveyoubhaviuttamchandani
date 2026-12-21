@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from "motion/react";
 import type { Almanac } from "../data";
 import { longDate } from "../data";
 import Chapter from "./Chapter";
+import { Count } from "../motion";
 import styles from "./Thread.module.css";
 
 const CELL = 18;
@@ -117,7 +118,7 @@ export default function Thread({ almanac }: { almanac: Almanac }) {
         one. Not on the busy days, not on the tired ones.
       </p>
       <p>
-        That's <strong>{almanac.streak.length} days</strong> in a row, and the red thread runs through every
+        That's <strong><Count value={almanac.streak.length} /> days</strong> in a row, and the red thread runs through every
         one of them. Out of {almanac.days.length} days in all, we talked on {almanac.chatDays}.
       </p>
     </Chapter>

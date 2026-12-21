@@ -1,7 +1,7 @@
 import { motion, useReducedMotion } from "motion/react";
 import type { Almanac } from "../data";
-import { formatCount } from "../data";
 import Chapter from "./Chapter";
+import { Count } from "../motion";
 import page from "../almanac.module.css";
 import styles from "./TwelveSeconds.module.css";
 
@@ -76,17 +76,17 @@ export default function TwelveSeconds({ almanac }: { almanac: Almanac }) {
   return (
     <Chapter id="seconds" numeral="III" title="Twelve seconds" figure={figure}>
       <p>
-        When one of us wrote, the other answered in about <strong>{seconds} seconds</strong>. That's the
+        When one of us wrote, the other answered in about <strong><Count value={seconds} duration={1.2} /> seconds</strong>. That's the
         middle of all our replies, for you and for me alike. Half the time it was even quicker.
       </p>
       <p>
         You were usually the one to start the day: you texted first on{" "}
-        <strong className={page.her}>{her} days</strong>, and I got there first on{" "}
-        <strong className={page.him}>{him}</strong>.
+        <strong className={page.her}><Count value={her} /> days</strong>, and I got there first on{" "}
+        <strong className={page.him}><Count value={him} /></strong>.
       </p>
       <p>
-        And you always had more to say. You sent <strong className={page.her}>{formatCount(almanac.messages.her)}</strong>{" "}
-        messages to my <strong className={page.him}>{formatCount(almanac.messages.him)}</strong>, which I
+        And you always had more to say. You sent <strong className={page.her}><Count value={almanac.messages.her} /></strong>{" "}
+        messages to my <strong className={page.him}><Count value={almanac.messages.him} /></strong>, which I
         loved reading, every one.
       </p>
     </Chapter>

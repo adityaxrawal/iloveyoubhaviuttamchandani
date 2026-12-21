@@ -23,10 +23,103 @@
   padding: 4rem 0;
 }
 
-.sky {
+/*
+ * The heart and its note share one square, and every size in the note is
+ * a share of that square's width (cqi), so the words always sit inside the
+ * outline, on a phone or a wide screen.
+ */
+.heart {
+  position: relative;
   grid-area: 1 / 1;
-  width: min(92vw, 78vh);
+  width: min(92vw, 78svh);
   aspect-ratio: 1;
+  container-type: inline-size;
+}
+
+.beating {
+  animation: beat 2.6s ease-in-out infinite;
+}
+
+@keyframes beat {
+  0%,
+  40%,
+  100% {
+    transform: scale(1);
+  }
+
+  12% {
+    transform: scale(1.035);
+  }
+
+  24% {
+    transform: scale(1.01);
+  }
+
+  32% {
+    transform: scale(1.025);
+  }
+}
+
+.glow {
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(232, 154, 174, 0.28), rgba(232, 154, 174, 0.08) 60%, transparent);
+  filter: blur(20px);
+}
+
+.sky {
+  position: absolute;
+  inset: 0;
+}
+
+/* The open part of the heart: below the dip, above where it narrows. */
+.note {
+  position: absolute;
+  top: 28%;
+  left: 22%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 56%;
+  height: 34%;
+  text-align: center;
+}
+
+.title {
+  margin: 0 0 2.2cqi;
+  font-family: var(--display);
+  font-size: 4.5cqi;
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.oneMore {
+  margin: 0;
+  color: var(--starlight-dim);
+  font-size: 3.1cqi;
+  line-height: 1.4;
+}
+
+.signature {
+  margin: 0.6cqi 0 0;
+  color: var(--rose);
+  font-family: var(--hand);
+  font-size: 7cqi;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-shadow: 0 0 2.5cqi rgba(232, 154, 174, 0.45);
+}
+
+.from {
+  margin: 0;
+  color: var(--gold);
+  font-family: var(--hand);
+  font-size: 4.6cqi;
+  line-height: 1.2;
 }
 
 .lead {
@@ -34,43 +127,13 @@
   align-self: end;
   margin: 0 0 3rem;
   color: var(--starlight-dim);
-  font-size: 1.2rem;
+  font-family: var(--display);
+  font-size: 1.15rem;
   font-style: italic;
 }
 
-.note {
-  grid-area: 1 / 1;
-  max-width: 22rem;
-  padding: 0 1rem;
-  text-align: center;
-}
-
-.title {
-  margin: 0 0 1rem;
-  font-size: clamp(1.4rem, 3vw, 1.9rem);
-  font-weight: 400;
-  font-style: italic;
-  line-height: 1.25;
-  text-wrap: balance;
-}
-
-.oneMore {
-  margin: 0 0 0.5rem;
-  color: var(--starlight-dim);
-}
-
-.signature {
-  margin: 0;
-  color: var(--rose);
-  font-family: var(--hand);
-  font-size: clamp(1.5rem, 6.5vw, 3rem);
-  text-wrap: balance;
-  line-height: 1.2;
-}
-
-.from {
-  margin: 0.5rem 0 0;
-  color: var(--gold);
-  font-family: var(--hand);
-  font-size: 1.4rem;
+@media (prefers-reduced-motion: reduce) {
+  .beating {
+    animation: none;
+  }
 }

@@ -9,19 +9,23 @@
   --rose: #e89aae;
   --moon: #9db4e8;
 
-  --serif: "Cormorant Garamond", "Cormorant", Garamond, "Times New Roman", serif;
-  --hand: "Marck Script", "Segoe Script", cursive;
+  /* Bodoni Moda for titles and figures, Newsreader for reading, Pinyon
+     Script for anything handwritten. Loaded by AlmanacPage. */
+  --display: "Bodoni Moda", "Didot", "Bodoni 72", Georgia, serif;
+  --serif: "Newsreader", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --hand: "Pinyon Script", "Snell Roundhand", "Segoe Script", cursive;
 
   --measure: 34rem;
 
+  position: relative;
   min-height: 100vh;
   color: var(--starlight);
-  background:
-    radial-gradient(ellipse 120% 60% at 50% 0%, #1f2754 0%, transparent 70%),
-    linear-gradient(180deg, var(--night) 0%, var(--night-deep) 100%);
+  background: var(--night-deep);
   font-family: var(--serif);
-  font-size: 1.3rem;
-  line-height: 1.6;
+  font-size: 1.2rem;
+  font-weight: 350;
+  line-height: 1.65;
+  font-optical-sizing: auto;
   font-variant-numeric: lining-nums;
   /* clip, not hidden: hidden would make this a scroll container and break
      the sticky finale. */
@@ -69,21 +73,54 @@
   max-width: var(--measure);
 }
 
+/* Everything after the background sits above it. */
+.page > header,
+.page > section,
+.page > hr {
+  position: relative;
+  z-index: 1;
+}
+
 .numeral {
-  display: block;
-  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 1rem;
   color: var(--gold);
-  font-size: 1.1rem;
-  font-style: italic;
+  font-family: var(--display);
+  font-size: 0.95rem;
+  letter-spacing: 0.3em;
+}
+
+.numeral::after {
+  content: "";
+  width: 3.5rem;
+  height: 1px;
+  background: linear-gradient(90deg, var(--gold), transparent);
 }
 
 .title {
   margin: 0 0 1.5rem;
-  font-size: clamp(2.6rem, 6vw, 4.4rem);
-  font-weight: 300;
+  font-family: var(--display);
+  font-size: clamp(2.4rem, 5.4vw, 4rem);
+  font-weight: 400;
   font-style: italic;
-  line-height: 1.05;
-  letter-spacing: -0.01em;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.word {
+  display: inline-block;
+  white-space: pre;
 }
 
 .prose p {
@@ -93,7 +130,9 @@
 
 .prose p strong {
   color: var(--starlight);
-  font-weight: 600;
+  font-family: var(--display);
+  font-weight: 500;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .her,

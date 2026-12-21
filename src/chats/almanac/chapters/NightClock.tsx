@@ -3,8 +3,9 @@ import { motion, useReducedMotion } from "motion/react";
 import { scaleRadial } from "d3-scale";
 import { areaRadial, curveCardinalClosed } from "d3-shape";
 import type { Almanac, HourPoint } from "../data";
-import { formatCount, hourLabel } from "../data";
+import { hourLabel } from "../data";
 import Chapter from "./Chapter";
+import { Count } from "../motion";
 import page from "../almanac.module.css";
 import styles from "./NightClock.module.css";
 
@@ -108,7 +109,7 @@ export default function NightClock({ almanac }: { almanac: Almanac }) {
     <Chapter id="clock" numeral="I" title="Our clock" figure={figure}>
       <p>
         Most of our year happened after the lights went off. Between 10 PM and 2 AM we sent{" "}
-        <strong>{Math.round(almanac.lateShare * 100)}%</strong> of everything we ever said to each other.
+        <strong><Count value={Math.round(almanac.lateShare * 100)} />%</strong> of everything we ever said to each other.
       </p>
       <p>
         The <span className={page.her}>rose</span> shape is you and the <span className={page.him}>blue</span> one
@@ -116,8 +117,8 @@ export default function NightClock({ almanac }: { almanac: Almanac }) {
         ready to say goodnight.
       </p>
       <p>
-        You sent <strong className={page.her}>{formatCount(almanac.hours[peakHour].her)}</strong> messages at
-        that hour alone. I sent <strong className={page.him}>{formatCount(almanac.hours[peakHour].him)}</strong>.
+        You sent <strong className={page.her}><Count value={almanac.hours[peakHour].her} /></strong> messages at
+        that hour alone. I sent <strong className={page.him}><Count value={almanac.hours[peakHour].him} /></strong>.
       </p>
     </Chapter>
   );

@@ -28,9 +28,10 @@
 
 .seconds {
   fill: var(--starlight);
+  font-family: var(--display);
   font-size: 84px;
   font-style: italic;
-  font-weight: 300;
+  font-weight: 400;
   text-anchor: middle;
 }
 

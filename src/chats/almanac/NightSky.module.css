@@ -1,0 +1,124 @@
+/* The fixed sky behind the texting page. */
+
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.midnight,
+.dusk,
+.dawn {
+  position: absolute;
+  inset: 0;
+}
+
+.midnight {
+  background:
+    radial-gradient(ellipse 90% 70% at 50% 40%, #151b44 0%, transparent 70%),
+    linear-gradient(180deg, #0d1130 0%, #080b20 100%);
+}
+
+/* Early evening: indigo above, a last warm band low in the sky. */
+.dusk {
+  background:
+    radial-gradient(ellipse 120% 45% at 50% 108%, rgba(214, 129, 120, 0.42) 0%, transparent 60%),
+    radial-gradient(ellipse 90% 60% at 20% 0%, rgba(98, 86, 170, 0.5) 0%, transparent 70%),
+    linear-gradient(180deg, #232a63 0%, #1a1f4e 55%, #2b2450 100%);
+}
+
+/* The end of the night: plum and rose rising from the horizon. */
+.dawn {
+  background:
+    radial-gradient(ellipse 110% 55% at 50% 115%, rgba(240, 160, 150, 0.45) 0%, transparent 62%),
+    radial-gradient(ellipse 80% 50% at 50% 100%, rgba(150, 90, 160, 0.4) 0%, transparent 70%),
+    linear-gradient(180deg, #0c0f2c 0%, #1b1640 70%, #2e1f48 100%);
+}
+
+.nebula {
+  position: absolute;
+  inset: -20%;
+  filter: blur(70px);
+  mix-blend-mode: screen;
+}
+
+.nebula span {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform;
+}
+
+.cloudRose {
+  top: 30%;
+  left: 55%;
+  width: 55vmax;
+  height: 38vmax;
+  background: radial-gradient(closest-side, rgba(232, 154, 174, 0.55), transparent);
+  animation: drift-a 48s ease-in-out infinite alternate;
+}
+
+.cloudViolet {
+  top: 5%;
+  left: 5%;
+  width: 60vmax;
+  height: 45vmax;
+  background: radial-gradient(closest-side, rgba(120, 100, 210, 0.32), transparent);
+  animation: drift-b 60s ease-in-out infinite alternate;
+}
+
+.cloudTeal {
+  top: 60%;
+  left: 15%;
+  width: 50vmax;
+  height: 32vmax;
+  background: radial-gradient(closest-side, rgba(90, 170, 190, 0.16), transparent);
+  animation: drift-c 72s ease-in-out infinite alternate;
+}
+
+@keyframes drift-a {
+  to {
+    transform: translate(-14vmax, 8vmax) rotate(12deg) scale(1.15);
+  }
+}
+
+@keyframes drift-b {
+  to {
+    transform: translate(12vmax, 10vmax) rotate(-10deg) scale(0.9);
+  }
+}
+
+@keyframes drift-c {
+  to {
+    transform: translate(16vmax, -12vmax) scale(1.2);
+  }
+}
+
+.stars {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* A fine paper grain over everything, so the gradients never band. */
+.grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 85% 85% at 50% 50%, transparent 55%, rgba(4, 5, 16, 0.55) 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nebula span {
+    animation: none;
+  }
+}
