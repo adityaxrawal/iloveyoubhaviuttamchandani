@@ -120,7 +120,8 @@
   background: var(--chalk);
   color: var(--kajal);
   font-family: var(--hand);
-  font-size: clamp(0.95rem, 1.6vw, 1.15rem);
+  font-size: clamp(1.05rem, 1.8vw, 1.3rem);
+  font-weight: 700;
   line-height: 1.25;
 }
 
