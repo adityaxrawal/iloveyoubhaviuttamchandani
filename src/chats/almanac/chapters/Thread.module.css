@@ -1,21 +1,21 @@
 .calendar {
   display: block;
   width: 100%;
-  max-width: 40rem;
+  max-width: 44rem;
   margin: 0 auto;
   overflow: visible;
 }
 
 .month {
   fill: var(--starlight-dim);
-  font-size: 14px;
+  font-size: 17px;
   font-style: italic;
   text-anchor: end;
 }
 
 .year {
   fill: var(--gold);
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .day {

@@ -87,6 +87,13 @@ export default function NightClock({ almanac }: { almanac: Almanac }) {
         );
       })}
 
+      <line
+        className={styles.peakLine}
+        x1={(peak.x / Math.hypot(peak.x, peak.y)) * INNER}
+        y1={(peak.y / Math.hypot(peak.x, peak.y)) * INNER}
+        x2={peak.x}
+        y2={peak.y}
+      />
       <circle className={styles.peakDot} cx={peak.x} cy={peak.y} r={4} />
       <text className={styles.centreBig} y={6}>
         {hourLabel(peakHour)}

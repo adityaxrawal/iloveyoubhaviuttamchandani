@@ -93,9 +93,9 @@ export default function StarField({
           const p = lerpPoint(star.spiral, star.heart, m);
           const x = cx + p.x * scale;
           const y = cy + p.y * scale;
-          const r = (0.7 + star.glow * 3.2) * unit * dpr;
-          const alpha = (0.28 + star.glow * 0.72) * visible;
           const isHighlight = star.day.date === highlight && m < 0.5;
+          const r = (isHighlight ? 5 : 0.7 + star.glow * 3.2) * unit * dpr;
+          const alpha = (0.28 + star.glow * 0.72) * visible;
           const isHovered = i === state.current.hovered;
           const color = isHighlight ? GOLD : STARLIGHT;
 

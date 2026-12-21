@@ -23,7 +23,9 @@
   font-size: 1.3rem;
   line-height: 1.6;
   font-variant-numeric: lining-nums;
-  overflow-x: hidden;
+  /* clip, not hidden: hidden would make this a scroll container and break
+     the sticky finale. */
+  overflow-x: clip;
 }
 
 .page ::selection {
@@ -44,14 +46,18 @@
   align-items: center;
   max-width: 72rem;
   margin: 0 auto;
-  padding: 8rem 1.5rem;
+  padding: 5rem 1.5rem;
 }
 
 @media (min-width: 900px) {
   .chapter {
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
     gap: 5rem;
-    padding: 10rem 3rem;
+    padding: 7rem 3rem;
+  }
+
+  .flip {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   }
 
   .flip > .prose {
@@ -90,11 +96,13 @@
   font-weight: 600;
 }
 
-.her {
+.her,
+.prose p .her {
   color: var(--rose);
 }
 
-.him {
+.him,
+.prose p .him {
   color: var(--moon);
 }
 
