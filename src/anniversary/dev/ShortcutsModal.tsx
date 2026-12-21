@@ -1,4 +1,5 @@
 import { SHORTCUTS } from "./constants";
+import KeyCombo from "./KeyCombo";
 
 export default function ShortcutsModal({ onClose }: { onClose: () => void }) {
   const categories = Array.from(new Set(SHORTCUTS.map(s => s.category)));
@@ -26,11 +27,7 @@ export default function ShortcutsModal({ onClose }: { onClose: () => void }) {
                       <span className="amShortcutDesc" style={{ fontWeight: 500, color: "#fff" }}>{s.action}</span>
                       <span style={{ fontSize: 13, color: "#8b949e" }}>{s.description}</span>
                     </div>
-                    <span className="amKeyCombo">
-                      {s.keys.map((k, j) => (
-                        <kbd key={j} style={k === "+" || k === "/" ? { background: "transparent", border: "none", boxShadow: "none", color: "#8b949e", padding: "0 2px" } : {}}>{k}</kbd>
-                      ))}
-                    </span>
+                    <KeyCombo keys={s.keys} />
                   </div>
                 ))}
               </div>

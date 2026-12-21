@@ -16,10 +16,9 @@ import {
   useCallback,
   useMemo,
 } from "react";
-import Doodle, { type DoodleName } from "../components/Doodle";
+import type { DoodleName } from "../components/Doodle";
 import type { Edit, CustomItem, DeletedItem, TextUpdate, Tab, LibTab, Selection, PendingEdit, DragKind, DragState, LayerEntry, SvgAsset } from "./types";
-import { SHORTCUTS, SECTION_BASE, DEVICES, mediaQueryFor, SCENES, PALETTE, NUDGE, NUDGE_BIG } from "./constants";
-import { SVG_ASSETS, DOODLE_NAMES } from "./assets";
+import { SECTION_BASE, DEVICES, mediaQueryFor, SCENES, PALETTE, NUDGE, NUDGE_BIG } from "./constants";
 import {
   parseScopedClass,
   findEditable,
@@ -32,6 +31,9 @@ import {
 } from "./dom";
 import { editKey, mergePendingEdit, type PendingPatch } from "./pendingEdits";
 import SelectionBox from "./SelectionBox";
+import LayersPanel from "./LayersPanel";
+import LibraryPanel from "./LibraryPanel";
+import GuidePanel from "./GuidePanel";
 import ShortcutsModal from "./ShortcutsModal";
 
 // ─── Main LayoutEditor component ─────────────────────────────────────────────
@@ -944,19 +946,6 @@ export default function LayoutEditor() {
 
   // ─── Filtered library lists ───────────────────────────────────────────────
 
-  const filteredDoodles = useMemo(() => {
-    if (!searchQ) return DOODLE_NAMES;
-    const q = searchQ.toLowerCase();
-    return DOODLE_NAMES.filter((n) => n.toLowerCase().includes(q));
-  }, [searchQ]);
-
-  const filteredSvgs = useMemo(() => {
-    if (!searchQ) return SVG_ASSETS;
-    const q = searchQ.toLowerCase();
-    return SVG_ASSETS.filter(
-      (a) => a.label.toLowerCase().includes(q) || a.id.toLowerCase().includes(q),
-    );
-  }, [searchQ]);
 
   // ─────────────────────────────────────────────────────────────────────────
   // Render
@@ -1277,258 +1266,43 @@ export default function LayoutEditor() {
             </>
           )}
 
-          {/* ─ Layers tab ─ */}
           {tab === "layers" && (
-            <div className="amCard">
-              <div className="amCardHeader">
-                <h3 className="amCardTitle">📋 Scene Layers</h3>
-                <span className="amKindBadge amCss">{layers.length}</span>
-              </div>
-              {layers.length === 0 ? (
-                <p style={{ color: "#8b949e", fontSize: 12, margin: "8px 0 0" }}>
-                  {iframeReady
-                    ? "No editable elements found. Add some from the Library."
-                    : "Canvas loading…"}
-                </p>
-              ) : (
-                <div className="amLayersList">
-                  {[...layers].reverse().map((layer, i) => {
-                    const isLayerLocked = getIsLocked(layer.base, layer.local, layer.el);
-                    return (
-                    <div
-                      key={i}
-                      className={`amLayerCard${selection?.local === layer.local ? " amActive" : ""}`}
-                      onClick={() => {
-                        setSelection({ base: layer.base, local: layer.local, el: layer.el });
-                        const env = iframeEnv();
-                        if (env) setSelRotation(readRotation(layer.el, env.win));
-                        setTab("inspector");
-                      }}
-                    >
-                      <div className="amLayerMain">
-                        <div className="amLayerIconBox">
-                          {isLayerLocked ? "🔒" : (layer.local.startsWith("custom_") ? "✦" : "◈")}
-                        </div>
-                        <div className="amLayerMeta">
-                          <span className="amLayerName">.{layer.local}</span>
-                          <span className="amLayerSubtext">{layer.base}</span>
-                        </div>
-                        <div className="amLayerBadges" onClick={(e) => e.stopPropagation()}>
-                          <button
-                            title="Toggle Lock"
-                            className="amLayerActionBtn"
-                            onClick={() => toggleLock(layer)}
-                            disabled={saving}
-                          >{isLayerLocked ? "🔓" : "🔒"}</button>
-                          <button
-                            title="Duplicate"
-                            className="amLayerActionBtn"
-                            onClick={() => void duplicateSelected(layer)}
-                            disabled={saving || isLayerLocked}
-                          >⧉</button>
-                          <button
-                            title="Delete"
-                            className="amLayerActionBtn"
-                            style={{ color: "#f87171", borderColor: "rgba(248,113,113,0.3)" }}
-                            onClick={() => void deleteSelected(layer)}
-                            disabled={saving || isLayerLocked}
-                          >🗑</button>
-                        </div>
-                      </div>
-                    </div>
-                  )})}
-                </div>
-              )}
-            </div>
+            <LayersPanel
+              layers={layers}
+              iframeReady={iframeReady}
+              selectedLocal={selection?.local}
+              saving={saving}
+              isLocked={(layer) => getIsLocked(layer.base, layer.local, layer.el)}
+              onSelect={(layer) => {
+                setSelection({ base: layer.base, local: layer.local, el: layer.el });
+                const env = iframeEnv();
+                if (env) setSelRotation(readRotation(layer.el, env.win));
+                setTab("inspector");
+              }}
+              onToggleLock={toggleLock}
+              onDuplicate={(layer) => void duplicateSelected(layer)}
+              onDelete={(layer) => void deleteSelected(layer)}
+            />
           )}
 
-          {/* ─ Library tab ─ */}
           {tab === "library" && (
-            <>
-              <div className="amCard">
-                <div className="amCardHeader">
-                  <h3 className="amCardTitle">📚 Asset Library</h3>
-                </div>
-                <div className="amLibrarySubNav">
-                  <button
-                    className={`amSubTab${libTab === "doodles" ? " amSubTabActive" : ""}`}
-                    onClick={() => setLibTab("doodles")}
-                  >
-                    ✏️ Doodles ({DOODLE_NAMES.length})
-                  </button>
-                  <button
-                    className={`amSubTab${libTab === "elements" ? " amSubTabActive" : ""}`}
-                    onClick={() => setLibTab("elements")}
-                  >
-                    🖼 Elements ({SVG_ASSETS.length})
-                  </button>
-                  <button
-                    className={`amSubTab${libTab === "text" ? " amSubTabActive" : ""}`}
-                    onClick={() => setLibTab("text")}
-                  >
-                    T Text
-                  </button>
-                </div>
-                <div className="amSearchBox">
-                  <input
-                    className="amInput"
-                    type="text"
-                    placeholder={`Search ${libTab}…`}
-                    value={searchQ}
-                    onChange={(e) => setSearchQ(e.target.value)}
-                  />
-                  {searchQ && (
-                    <button className="amSearchClear" onClick={() => setSearchQ("")}>×</button>
-                  )}
-                </div>
-              </div>
-
-              {libTab === "doodles" && (
-                <div className="amCard">
-                  {/* Color palette */}
-                  <div className="amCardHeader">
-                    <h3 className="amCardTitle">🎨 Doodle Options</h3>
-                  </div>
-                  <div className="amColorPalette">
-                    {PALETTE.map((c) => (
-                      <button
-                        key={c}
-                        className={`amColorSwatch${doodleColor === c ? " amActive" : ""}`}
-                        style={{ background: c }}
-                        onClick={() => setDoodleColor(c)}
-                        title={c}
-                      />
-                    ))}
-                  </div>
-                  <div className="amSliderRow">
-                    <div className="amSliderHeader">
-                      <span>Size</span>
-                      <span>{doodleSize}px</span>
-                    </div>
-                    <input
-                      className="amSlider"
-                      type="range"
-                      min={16}
-                      max={240}
-                      value={doodleSize}
-                      onChange={(e) => setDoodleSize(Number(e.target.value))}
-                    />
-                  </div>
-
-                  {/* Doodle grid */}
-                  <div className="amDoodleGrid">
-                    {filteredDoodles.map((name) => (
-                      <div
-                        key={name}
-                        className="amDoodleItem"
-                        onClick={() => !saving && void addDoodle(name)}
-                        title={`Add ${name}`}
-                        style={{ opacity: saving ? 0.5 : 1 }}
-                      >
-                        <div className="amDoodleIconWrap" style={{ color: doodleColor }}>
-                          <Doodle name={name} size={36} />
-                        </div>
-                        <span className="amDoodleName">{name}</span>
-                      </div>
-                    ))}
-                    {filteredDoodles.length === 0 && (
-                      <div className="amEmptyAssets">No doodles match "{searchQ}"</div>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {libTab === "elements" && (
-                <div className="amCard">
-                  <div className="amSvgGrid">
-                    {filteredSvgs.map((asset) => (
-                      <div
-                        key={asset.id}
-                        className="amSvgItem"
-                        onClick={() => !saving && void addSvg(asset)}
-                        title={`Add ${asset.label}`}
-                        style={{ opacity: saving ? 0.5 : 1 }}
-                      >
-                        <div className="amSvgThumb">
-                          <img src={asset.url} alt={asset.label} />
-                        </div>
-                        <span className="amDoodleName">{asset.label}</span>
-                      </div>
-                    ))}
-                    {filteredSvgs.length === 0 && (
-                      <div className="amEmptyAssets">No elements match "{searchQ}"</div>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {libTab === "text" && (
-                <div className="amCard">
-                  <div className="amCardHeader">
-                    <h3 className="amCardTitle">T Text Elements</h3>
-                  </div>
-                  <div style={{ padding: "12px 16px" }}>
-                    <button
-                      className="amBtn amBtnPrimary"
-                      style={{ width: "100%", padding: "12px", fontSize: 15 }}
-                      onClick={() => !saving && void addText()}
-                      disabled={saving}
-                    >
-                      ➕ Add New Text
-                    </button>
-                    <p style={{ marginTop: 16, color: "#8b949e", fontSize: 13, lineHeight: 1.5 }}>
-                      Text elements can be moved, rotated, and resized just like other elements.
-                      <br /><br />
-                      Double-click a text element on the canvas to edit its content.
-                    </p>
-                  </div>
-                </div>
-              )}
-            </>
+            <LibraryPanel
+              libTab={libTab}
+              onLibTabChange={setLibTab}
+              searchQ={searchQ}
+              onSearchChange={setSearchQ}
+              doodleColor={doodleColor}
+              onDoodleColorChange={setDoodleColor}
+              doodleSize={doodleSize}
+              onDoodleSizeChange={setDoodleSize}
+              saving={saving}
+              onAddDoodle={(name) => void addDoodle(name)}
+              onAddSvg={(asset) => void addSvg(asset)}
+              onAddText={() => void addText()}
+            />
           )}
 
-          {/* ─ Guide & Shortcuts tab ─ */}
-          {tab === "shortcuts" && (
-            <div className="amGuideCard">
-              <h3 className="amGuideHeading">📖 How to Use the Editor</h3>
-              <ul className="amGuideList">
-                <li className="amGuideItem">
-                  <span className="amGuideItemIcon">🖱</span>
-                  <span><strong>Click</strong> any element on the canvas to select it</span>
-                </li>
-                <li className="amGuideItem">
-                  <span className="amGuideItemIcon">↔️</span>
-                  <span><strong>Drag</strong> the body area to move</span>
-                </li>
-                <li className="amGuideItem">
-                  <span className="amGuideItemIcon">⤡</span>
-                  <span><strong>Corner handles</strong> resize (hold <kbd>⇧</kbd> for free scale)</span>
-                </li>
-                <li className="amGuideItem">
-                  <span className="amGuideItemIcon">🔄</span>
-                  <span><strong>Top stem handle</strong> rotates (hold <kbd>⇧</kbd> for 15° snaps)</span>
-                </li>
-                <li className="amGuideItem">
-                  <span className="amGuideItemIcon">💾</span>
-                  <span><strong>Save</strong> writes directly into <code>S1Anniversary.tsx</code> + <code>.module.css</code></span>
-                </li>
-                <li className="amGuideItem">
-                  <span className="amGuideItemIcon">♻️</span>
-                  <span><strong>HMR</strong> automatically refreshes the canvas after every inject</span>
-                </li>
-              </ul>
-              <div className="amShortcutTable">
-                {SHORTCUTS.slice(2).map((s) => (
-                  <div className="amShortcutRow" key={s.id}>
-                    <span className="amShortcutDesc">{s.action}</span>
-                    <span className="amKeyCombo">
-                      {s.keys.map((k, j) => <kbd key={j} style={k === "+" || k === "/" ? { background: "transparent", border: "none", boxShadow: "none", color: "#8b949e", padding: "0 2px" } : {}}>{k}</kbd>)}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+          {tab === "shortcuts" && <GuidePanel />}
         </div>
 
         {/* ── Bottom action bar ── */}
