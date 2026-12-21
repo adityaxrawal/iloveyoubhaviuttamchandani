@@ -1,11 +1,7 @@
-import React from 'react';
-import styles from './LoveCard.module.css';
-import StickFigures from '../Charms/StickFigures/StickFigures';
+import styles from "./LoveCard.module.css";
+import StickFigures from "../Charms/StickFigures/StickFigures";
 
-/**
- * LoveCard
- * Same layout as BirthdayCard with user-provided stamp effect.
- */
+/** Same layout as BirthdayCard, with the stamp effect. */
 export default function LoveCard() {
   return (
     <div className={styles.page}>

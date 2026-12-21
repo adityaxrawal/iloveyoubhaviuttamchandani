@@ -1,9 +1,10 @@
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import rough from 'roughjs';
 
-function draw(canvas) {
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
+function draw(canvas: HTMLCanvasElement) {
+  const context = canvas.getContext('2d');
+  if (!context) return;
+  const ctx: CanvasRenderingContext2D = context;
   const rc = rough.canvas(canvas);
 
   // Clear canvas
@@ -22,23 +23,23 @@ function draw(canvas) {
     bowing: 1.6 
   };
   const E = {
-    stroke: '#2d2d2d', // White eyes for contrast on dark head
+    stroke: '#2d2d2d',
     strokeWidth: 1.2,
     roughness: 0.5,
     fill: '#2d2d2d',
     fillStyle: 'solid',
-  };
+  } as const;
 
-  function smile(cx, cy) {
+  function smile(cx: number, cy: number) {
     ctx.beginPath();
     ctx.arc(cx, cy + 4, 9, 0.4, Math.PI - 0.4);
-    ctx.strokeStyle = '#2d2d2d'; // White smile for contrast
+    ctx.strokeStyle = '#2d2d2d';
     ctx.lineWidth = 1.8;
     ctx.lineCap = 'round';
     ctx.stroke();
   }
 
-  function drawBoy(cx) {
+  function drawBoy(cx: number) {
     // Head
     rc.circle(cx, 51, 48, B);
     // Eyes
@@ -49,7 +50,7 @@ function draw(canvas) {
     rc.line(cx, 75, cx, 168, { ...L, strokeWidth: 4.8 });
   }
 
-  function drawGirl(cx) {
+  function drawGirl(cx: number) {
     // Head
     rc.circle(cx, 51, 48, B);
     
@@ -107,8 +108,8 @@ function draw(canvas) {
  * StickFigures
  * Two rough-drawn stick figures holding a heart between them.
  */
-export default function StickFigures({ style }) {
-  const canvasRef = useRef(null);
+export default function StickFigures({ style }: { style?: CSSProperties }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     if (canvasRef.current) {

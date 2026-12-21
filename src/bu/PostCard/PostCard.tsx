@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { StampHeart } from './StampHeart';
 import { StampKey } from './StampKey';
 import { Postmark } from './Postmark';
@@ -11,6 +11,19 @@ You are the most important person in my world. The one I want to tell everything
 You didn't just walk into my life, you completed it. And every single day with you feels like a gift I never want to stop unwrapping.
 Happy Birthday, my love. Here's to you; the most beautiful soul I've ever known.`;
 
+interface PostCardProps {
+  id?: string;
+  toName?: string;
+  fromName?: string;
+  salutation?: string;
+  bodyText?: string;
+  date?: string;
+}
+
+/** Typing order: each line starts once the previous one has finished. */
+const Phase = { To: 0, From: 1, Salutation: 2, Body: 3, Done: 4 } as const;
+type Phase = (typeof Phase)[keyof typeof Phase];
+
 export default function PostCard({
   toName = 'Bhavi',
   fromName = 'Aditya',
@@ -18,8 +31,9 @@ export default function PostCard({
   bodyText = DEFAULT_BODY,
   date = '12/05',
   id,
-}) {
-  const [phase, setPhase] = useState(0); // 0: To, 1: From, 2: Salutation, 3: Body, 4: Done
+}: PostCardProps) {
+  const [phase, setPhase] = useState<number>(Phase.To);
+  const advanceTo = (next: Phase) => () => setPhase((p) => Math.max(p, next));
 
   return (
     <div id={id} className={styles.page}>
@@ -39,9 +53,9 @@ export default function PostCard({
                 <span className={styles.name}>
                   <TypingText
                     text={toName}
-                    shouldStart={phase >= 0}
+                    shouldStart={phase >= Phase.To}
                     speed={50}
-                    onComplete={() => setPhase((p) => Math.max(p, 1))}
+                    onComplete={advanceTo(Phase.From)}
                   />
                 </span>
                 <span className={styles.underline} aria-hidden="true" />
@@ -51,9 +65,9 @@ export default function PostCard({
                 <span className={styles.name}>
                   <TypingText
                     text={fromName}
-                    shouldStart={phase >= 1}
+                    shouldStart={phase >= Phase.From}
                     speed={50}
-                    onComplete={() => setPhase((p) => Math.max(p, 2))}
+                    onComplete={advanceTo(Phase.Salutation)}
                   />
                 </span>
                 <span className={styles.underline} aria-hidden="true" />
@@ -70,9 +84,9 @@ export default function PostCard({
           <p className={styles.salutation}>
             <TypingText
               text={salutation}
-              shouldStart={phase >= 2}
+              shouldStart={phase >= Phase.Salutation}
               speed={40}
-              onComplete={() => setPhase((p) => Math.max(p, 3))}
+              onComplete={advanceTo(Phase.Body)}
             />
           </p>
 
@@ -80,9 +94,9 @@ export default function PostCard({
           <div className={styles.body}>
             <TypingText
               text={bodyText}
-              shouldStart={phase >= 3}
+              shouldStart={phase >= Phase.Body}
               speed={25}
-              onComplete={() => setPhase((p) => Math.max(p, 4))}
+              onComplete={advanceTo(Phase.Done)}
             />
           </div>
 
@@ -106,10 +120,3 @@ export default function PostCard({
   );
 }
 
-PostCard.defaultProps = {
-  toName: 'Bhavi',
-  fromName: 'Aditya',
-  salutation: 'My Love, Bhavi',
-  bodyText: DEFAULT_BODY,
-  date: '12/05',
-};

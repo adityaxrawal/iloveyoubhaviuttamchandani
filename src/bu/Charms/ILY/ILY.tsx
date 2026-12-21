@@ -1,7 +1,16 @@
-import React from 'react';
 import './ILY.css';
 
-const lettersData = [
+interface Letter {
+  char: string;
+  top: string;
+  left: string;
+  /** Degrees. */
+  rotate: number;
+  /** Font size, in vmin. */
+  size: string;
+}
+
+const LETTERS: readonly Letter[] = [
   { char: 'i', top: '5%', left: '42%', rotate: -5, size: '8vmin' },
   { char: 'l', top: '22%', left: '8%', rotate: -8, size: '13vmin' },
   { char: 'o', top: '32%', left: '35%', rotate: 3, size: '14vmin' },
@@ -12,43 +21,26 @@ const lettersData = [
   { char: 'u', top: '64%', left: '68%', rotate: -3, size: '13vmin' },
 ];
 
-/**
- * LetterCutout Component
- * Represents a single hand-cut letter piece on notebook paper.
- * @param {string} letter - The character to display.
- * @param {string} top - Vertical position (e.g., '10%').
- * @param {string} left - Horizontal position (e.g., '10%').
- * @param {number} rotate - Rotation degrees.
- * @param {string} size - Font size in vmin.
- */
-const LetterCutout = ({ letter, top, left, rotate, size }) => {
+/** One hand-cut letter on notebook paper. */
+function LetterCutout({ char, top, left, rotate, size }: Letter) {
   return (
     <div
       className="letter-cutout"
-      style={{
-        top,
-        left,
-        transform: `rotate(${rotate}deg)`,
-        fontSize: size,
-      }}
+      style={{ top, left, transform: `rotate(${rotate}deg)`, fontSize: size }}
     >
-      <span aria-hidden="true">{letter}</span>
+      <span aria-hidden="true">{char}</span>
     </div>
   );
-};
+}
 
-/**
- * ScatteredLettersCanvas Component
- * Orchestrates the "i love you" composition with a textured crayon feel.
- */
-const ILY = () => {
+/** The scattered "i love you" composition, with a textured crayon feel. */
+export default function ILY() {
   return (
     <div className="ily-canvas">
       {/* SVG Definitions for textures and rough edges */}
       <svg className="ily-svg-filters" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          {/* Crayon/Pencil Grain Filter */}
-          {/* Crayon/Pencil Grain Filter */}
+          {/* Crayon/pencil grain filter */}
           <filter
             id="crayon-texture"
             x="-20%"
@@ -90,19 +82,9 @@ const ILY = () => {
         </defs>
       </svg>
 
-      {/* Render each letter cutout */}
-      {lettersData.map((data, index) => (
-        <LetterCutout
-          key={`${data.char}-${index}`}
-          letter={data.char}
-          top={data.top}
-          left={data.left}
-          rotate={data.rotate}
-          size={data.size}
-        />
+      {LETTERS.map((letter, index) => (
+        <LetterCutout key={`${letter.char}-${index}`} {...letter} />
       ))}
     </div>
   );
-};
-
-export default ILY;
+}
