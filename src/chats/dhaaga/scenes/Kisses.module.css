@@ -1,0 +1,97 @@
+.scene {
+  height: 260vh;
+}
+
+.sceneStatic {
+  padding: 5rem 0;
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  height: 100svh;
+  overflow: hidden;
+  text-align: center;
+}
+
+.sceneStatic .stage {
+  position: relative;
+  height: auto;
+  padding: 3rem 0;
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  font-weight: 400;
+}
+
+.count {
+  color: var(--sindoor);
+  font-size: clamp(5rem, 17vw, 13rem);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0.03em 0.03em 0 var(--kajal);
+}
+
+.what {
+  font-family: var(--hand);
+  font-size: clamp(1.4rem, 3.4vw, 2.1rem);
+  font-weight: 700;
+}
+
+.ribbons {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+  margin: 0.5rem 0;
+}
+
+.ribbon {
+  width: max-content;
+  padding: 0.55rem 0;
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 8px 16px rgba(110, 50, 0, 0.25);
+}
+
+.red {
+  background: var(--sindoor);
+  border-top: 3px dashed rgba(255, 246, 224, 0.6);
+  border-bottom: 3px dashed rgba(255, 246, 224, 0.6);
+  transform-origin: left center;
+  rotate: -3deg;
+}
+
+.chalk {
+  margin-left: -10%;
+  background: var(--chalk);
+  border-top: 3px dashed rgba(193, 18, 31, 0.45);
+  border-bottom: 3px dashed rgba(193, 18, 31, 0.45);
+  rotate: 2deg;
+}
+
+.laughs,
+.longest {
+  max-width: 30rem;
+  padding: 0 1.25rem;
+}
+
+.laughs strong {
+  font-family: var(--display);
+  font-size: 1.4em;
+  font-weight: 400;
+}
+
+.longest {
+  font-size: 1.05rem;
+  opacity: 0.85;
+}

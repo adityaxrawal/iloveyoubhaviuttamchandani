@@ -1,0 +1,114 @@
+.scene {
+  height: 380vh;
+}
+
+.sceneStatic {
+  padding: 4rem 0;
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  place-items: center;
+  height: 100svh;
+  padding: 1rem;
+  overflow: hidden;
+}
+
+.sceneStatic .stage {
+  position: relative;
+  height: auto;
+}
+
+.lead {
+  position: absolute;
+  top: 2rem;
+  max-width: 20rem;
+  text-align: center;
+}
+
+/* Words inside the heart are sized by the heart itself (cqi), so they fit on any screen. */
+.heart {
+  position: relative;
+  width: min(94vw, 74svh);
+  aspect-ratio: 1;
+  container-type: inline-size;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.words {
+  position: absolute;
+  top: 31%;
+  left: 25%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 50%;
+  height: 30%;
+  text-align: center;
+}
+
+.love {
+  margin: 0;
+  color: var(--sindoor);
+  font-size: 9cqi;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: 0.03em 0.03em 0 var(--kajal);
+}
+
+.times {
+  margin: 1.6cqi 0 0.4cqi;
+  font-family: var(--hand);
+  font-size: 3.2cqi;
+  font-weight: 700;
+}
+
+.name {
+  margin: 0;
+  color: var(--rani);
+  font-size: 7.5cqi;
+  line-height: 1;
+}
+
+.cans {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 5rem;
+  height: clamp(4.5rem, 11svh, 7rem);
+  transition: gap 1.2s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.can {
+  width: auto;
+  height: 100%;
+}
+
+.together {
+  gap: 0.1rem;
+}
+
+.pop {
+  align-self: flex-start;
+  order: 0;
+  color: var(--sindoor);
+  font-size: 1.6rem;
+  opacity: 0;
+  transform: translateY(0.6rem) scale(0.4);
+  transition: opacity 0.4s 0.9s, transform 0.6s 0.9s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+
+.together .pop {
+  opacity: 1;
+  transform: translateY(-1.2rem) scale(1);
+}

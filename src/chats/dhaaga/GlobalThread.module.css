@@ -1,0 +1,38 @@
+.layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.thread {
+  fill: none;
+  stroke: var(--sindoor);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.shadow {
+  fill: none;
+  stroke: rgba(110, 40, 0, 0.22);
+  stroke-width: 3;
+  stroke-linecap: round;
+  transform: translate(2px, 4px);
+}
+
+.needle {
+  transition: opacity 0.3s;
+}
+
+.steel {
+  fill: #e6e3dc;
+  stroke: #6f6a60;
+  stroke-width: 0.8;
+  filter: drop-shadow(1px 2px 1px rgba(80, 30, 0, 0.35));
+}
+
+.eye {
+  fill: var(--haldi);
+}

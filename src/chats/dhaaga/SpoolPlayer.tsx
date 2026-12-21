@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import styles from "./SongPlayer.module.css";
+import styles from "./SpoolPlayer.module.css";
 
 /**
- * Our song. Drop one audio file into src/chats/almanac/audio/ and the
- * player appears; with no file there, nothing shows.
+ * Our song, on a spool of red thread. Drop one audio file into
+ * src/chats/dhaaga/audio/ and the spool appears; with no file, nothing shows.
  */
 const SONGS = import.meta.glob<string>("./audio/*.{mp3,m4a,aac,ogg,wav}", {
   eager: true,
@@ -14,7 +14,7 @@ const SONGS = import.meta.glob<string>("./audio/*.{mp3,m4a,aac,ogg,wav}", {
 });
 const SONG_URL = Object.values(SONGS)[0];
 
-/** Starts at 30%, as Aditya asked; the slider changes it. */
+/** Starts at 30%, as Aditya asked; the thread slider changes it. */
 const START_VOLUME = 30;
 
 interface Graph {
@@ -22,16 +22,16 @@ interface Graph {
   gain: GainNode;
 }
 
-export default function SongPlayer() {
+export default function SpoolPlayer() {
   const audioRef = useRef<HTMLAudioElement>(null);
   // Volume goes through Web Audio, because iPhones ignore audio.volume.
   const graphRef = useRef<Graph | null>(null);
   const [playing, setPlaying] = useState(false);
   const [volume, setVolume] = useState(START_VOLUME);
-  const [hintVisible, setHintVisible] = useState(true);
+  const [hint, setHint] = useState(true);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setHintVisible(false), 10000);
+    const timer = window.setTimeout(() => setHint(false), 12000);
     return () => window.clearTimeout(timer);
   }, []);
 
@@ -71,7 +71,7 @@ export default function SongPlayer() {
     const audio = audioRef.current;
     const g = graph();
     if (!audio || !g) return;
-    setHintVisible(false);
+    setHint(false);
     if (audio.paused) {
       await g.context.resume();
       try {
@@ -98,17 +98,21 @@ export default function SongPlayer() {
       <audio ref={audioRef} src={SONG_URL} loop preload="none" />
       <button
         type="button"
-        className={`${styles.button} ${playing ? styles.playing : ""}`}
+        className={`${styles.spool} ${playing ? styles.spinning : ""}`}
         onClick={toggle}
         aria-pressed={playing}
         aria-label={playing ? "Pause our song" : "Play our song"}
       >
-        <span className={styles.bars} aria-hidden="true">
-          <i />
-          <i />
-          <i />
-          <i />
-        </span>
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="32" r="30" className={styles.flange} />
+          <circle cx="32" cy="32" r="23" className={styles.wound} />
+          {[17, 20, 23].map((r) => (
+            <circle key={r} cx="32" cy="32" r={r} className={styles.windings} />
+          ))}
+          <circle cx="32" cy="32" r="8" className={styles.core} />
+          <circle cx="32" cy="32" r="3.2" className={styles.hole} />
+          <path d="M 53 18 Q 62 8 70 4" className={styles.tail} />
+        </svg>
       </button>
 
       <AnimatePresence mode="wait">
@@ -119,11 +123,9 @@ export default function SongPlayer() {
             initial={{ opacity: 0, width: 0 }}
             animate={{ opacity: 1, width: "auto" }}
             exit={{ opacity: 0, width: 0 }}
-            transition={{ duration: 0.4 }}
+            transition={{ duration: 0.35 }}
           >
-            <span className={styles.volumeIcon} aria-hidden="true">
-              ♪
-            </span>
+            <span className={styles.volumeLabel}>dheere</span>
             <input
               type="range"
               min={0}
@@ -134,17 +136,18 @@ export default function SongPlayer() {
               aria-label="Volume"
               style={{ "--fill": `${volume}%` } as CSSProperties}
             />
+            <span className={styles.volumeLabel}>tez</span>
           </motion.label>
         ) : (
-          hintVisible && (
+          hint && (
             <motion.span
               key="hint"
               className={styles.hint}
-              initial={{ opacity: 0, x: -8 }}
-              animate={{ opacity: 1, x: 0, transition: { delay: 2.5, duration: 0.8 } }}
-              exit={{ opacity: 0, x: -8 }}
+              initial={{ opacity: 0, x: -6, rotate: -4 }}
+              animate={{ opacity: 1, x: 0, rotate: -4, transition: { delay: 3.2, duration: 0.6 } }}
+              exit={{ opacity: 0 }}
             >
-              Play our song
+              humara gaana, tap karo
             </motion.span>
           )
         )}

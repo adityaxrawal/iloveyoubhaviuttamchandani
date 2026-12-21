@@ -1,5 +1,5 @@
-import AlmanacPage from "../chats/almanac/AlmanacPage";
+import DhaagaPage from "../chats/dhaaga/DhaagaPage";
 
 export default function TextingPage() {
-  return <AlmanacPage />;
+  return <DhaagaPage />;
 }
