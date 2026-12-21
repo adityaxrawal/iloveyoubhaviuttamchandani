@@ -438,7 +438,7 @@ export function updateJsxTextByClass(tsx: string, local: string, newText: string
   // Finds `<div className={s.local} ...>old text</div>` or `...>{`old text`}</div>` and replaces it
   const targetPattern = new RegExp(`(<div[^>]*className=\\{s\\.${local}\\}[^>]*>)([\\s\\S]*?)(</div>)`);
   
-  let match = targetPattern.exec(tsx);
+  const match = targetPattern.exec(tsx);
   if (match) {
     const safeText = newText
       .replace(/&/g, "&amp;")

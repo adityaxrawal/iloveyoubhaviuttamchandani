@@ -17,472 +17,22 @@ import {
   useMemo,
 } from "react";
 import Doodle, { type DoodleName } from "../components/Doodle";
-import { DOODLES } from "../lib/doodles";
-
-// ─── Types mirroring vite-plugin-layout-save.ts ────────────────────────────
-
-interface Edit {
-  base: string;
-  local: string;
-  media?: string | null;
-  decls: Record<string, string>;
-}
-
-interface CustomItem {
-  id: string;
-  base: string;
-  local: string;
-  type: "doodle" | "svg-element" | "text";
-  doodleName?: string;
-  svgSrc?: string;
-  size?: number;
-  color?: string;
-  text?: string;
-  fontSize?: number;
-  bold?: boolean;
-  position?: { left?: string; top?: string; rotate?: string; scale?: string };
-}
-
-interface DeletedItem {
-  base: string;
-  local: string;
-  id?: string;
-}
-
-interface TextUpdate {
-  base: string;
-  local: string;
-  text: string;
-}
-
-// ─── Editor-internal types ──────────────────────────────────────────────────
-
-type Tab = "inspector" | "layers" | "library" | "shortcuts";
-type LibTab = "doodles" | "elements" | "text";
-
-interface Selection {
-  base: string;
-  local: string;
-  el: HTMLElement;
-}
-
-interface PendingEdit {
-  base: string;
-  local: string;
-  media: string;
-  decls: Record<string, string>;
-  textContent?: string;
-}
-
-type DragKind =
-  | "move"
-  | "resize-nw"
-  | "resize-ne"
-  | "resize-se"
-  | "resize-sw"
-  | "resize-n"
-  | "resize-s"
-  | "resize-e"
-  | "resize-w"
-  | "rotate";
-
-interface DragState {
-  kind: DragKind;
-  pointerId: number;
-  startX: number;
-  startY: number;
-  startLeftPct: number;
-  startTopPct: number;
-  startW: number;
-  startH: number;
-  startRotation: number;
-  centerX: number;   // parent-frame viewport px (for rotation pivot)
-  centerY: number;
-  containerW: number;
-  containerH: number;
-  zoom: number;
-  selection: Selection;
-}
-
-interface LayerEntry {
-  el: HTMLElement;
-  base: string;
-  local: string;
-}
-
-interface SvgAsset {
-  id: string;
-  filename: string;
-  url: string;
-  label: string;
-}
-
-// ─── Constants ──────────────────────────────────────────────────────────────
-
-const isMac = typeof navigator !== "undefined" && /Mac|iPod|iPhone|iPad/.test(navigator.userAgent);
-const CMD_KEY = isMac ? "⌘" : "Ctrl";
-
-export type EditorShortcut = {
-  id: string;
-  category: string;
-  keys: string[];
-  action: string;
-  description: string;
-};
-
-export const SHORTCUTS: EditorShortcut[] = [
-  { id: "select", category: "Selection", keys: ["Click"], action: "Select", description: "Select an element on the canvas" },
-  { id: "deselect", category: "Selection", keys: ["Esc"], action: "Deselect", description: "Clear the current selection" },
-  { id: "move", category: "Movement", keys: ["↑ ↓ ← →"], action: "Move (1%)", description: "Move the selected item" },
-  { id: "move-fast", category: "Movement", keys: ["⇧", "+", "Arrows"], action: "Move fast (5%)", description: "Move the selected item by a larger distance" },
-  { id: "rotate-q", category: "Movement", keys: ["Q"], action: "Rotate Right (1°)", description: "Rotate the selected item clockwise" },
-  { id: "rotate-e", category: "Movement", keys: ["E"], action: "Rotate Left (1°)", description: "Rotate the selected item counter-clockwise" },
-  { id: "rotate-fast", category: "Movement", keys: ["⇧", "+", "Q / E"], action: "Fast Rotate (15°)", description: "Rotate the selected item by a larger angle" },
-  { id: "delete", category: "Object Editing", keys: ["Del", "/", "Backspace"], action: "Delete", description: "Remove the selected item" },
-  { id: "duplicate", category: "Object Editing", keys: [CMD_KEY, "D"], action: "Duplicate", description: "Create another copy of the selected item" },
-  { id: "lock", category: "Object Editing", keys: [CMD_KEY, "L"], action: "Lock/Unlock", description: "Protect an item from accidental changes" },
-  { id: "rotate-snap", category: "Object Editing", keys: ["⇧", "+", "drag rotate"], action: "Rotate Snap", description: "Rotate the selected item in 15° increments" },
-  { id: "resize-free", category: "Object Editing", keys: ["⇧", "+", "drag corner"], action: "Free Resize", description: "Resize the selected item without locking aspect ratio" },
-  { id: "undo", category: "History", keys: [CMD_KEY, "Z"], action: "Undo", description: "Undo your last change" },
-  { id: "redo", category: "History", keys: [CMD_KEY, "⇧", "Z"], action: "Redo", description: "Redo the change you just undid" },
-  { id: "save", category: "Save", keys: [CMD_KEY, "S"], action: "Save", description: "Save the layout to source files" },
-];
-
-const SECTION_BASE = "S1Anniversary";
-
-const DEVICES = [
-  { label: 'MacBook Air 13" — 1512×817', w: 1512, h: 817 },
-  { label: 'MacBook Pro 14" — 1512×982', w: 1512, h: 982 },
-  { label: 'iPad Pro 11" — 834×1194', w: 834, h: 1194 },
-  { label: 'iPhone 14 Pro — 390×844', w: 390, h: 844 },
-] as const;
-
-const SCENES = [
-  { id: "S1Anniversary", label: "Scene 1 — Hero" },
-  { id: "S2NightWeMet", label: "Scene 2 — Night We Met" },
-  { id: "S3Timeline", label: "Scene 3 — Timeline" },
-  { id: "S4Memories", label: "Scene 4 — Memories" },
-  { id: "S5Reasons", label: "Scene 5 — Reasons" },
-  { id: "S6Letter", label: "Scene 6 — Letter" },
-  { id: "S7Future", label: "Scene 7 — Future" },
-] as const;
-
-const PALETTE = [
-  "#a6141e", "#c2182a", "#f9b7bb", "#ffd700",
-  "#8a672f", "#2f5a32", "#3b82f6", "#6b7280",
-  "#111827", "#f7efe1",
-];
-
-const NUDGE = 1;     // % per arrow key
-const NUDGE_BIG = 5; // % per shift+arrow
-
-// ─── SVG asset glob ─────────────────────────────────────────────────────────
-
-const _svgGlob = import.meta.glob("../elements/*.svg", {
-  eager: true,
-  import: "default",
-}) as Record<string, string>;
-
-const SVG_ASSETS: SvgAsset[] = Object.entries(_svgGlob).map(([path, url]) => {
-  const filename = path.split("/").pop()!;
-  const id = filename.replace(/\.svg$/, "");
-  const label = id
-    .replace(/_exact$/, "")
-    .replace(/_/g, " ")
-    .replace(/\b\w/g, (c) => c.toUpperCase());
-  return { id, filename, url, label };
-});
-
-const DOODLE_NAMES = Object.keys(DOODLES) as DoodleName[];
-
-// ─── Pure helpers ────────────────────────────────────────────────────────────
-
-/**
- * Dev-mode scoped class names are `Base__local__hash4`.
- * Returns null for infrastructure classes (section, bg) and unrecognised names.
- */
-function parseScopedClass(cls: string): { base: string; local: string } | null {
-  const m = cls.match(/^([A-Za-z][A-Za-z0-9]*)__([A-Za-z0-9_]+)__[a-z0-9]{1,8}$/);
-  if (!m) return null;
-  const local = m[2];
-  if (local === "section" || local === "bg" || local === "page") return null;
-  return { base: m[1], local };
-}
-
-/**
- * Walk up from `el` to find the first element in the iframe DOM that carries
- * an editable scoped class name.
- *
- * NOTE: Chrome/Chromium returns `position: static` for SVG elements via
- * getComputedStyle even when the CSS rule sets `position: absolute`. We work
- * around this by also accepting any element that has the `data-doodle` attribute
- * (all <Doodle> components render as <svg data-doodle="true">).
- */
-function findEditable(
-  el: Element,
-  doc: Document,
-): { el: HTMLElement; base: string; local: string } | null {
-  let node: Element | null = el;
-  const win = doc.defaultView;
-  while (node && node !== doc.body) {
-    for (const cls of Array.from(node.classList)) {
-      const p = parseScopedClass(cls);
-      if (p) {
-        // SVG doodles: Chrome always reports position=static for SVG elements,
-        // so we bypass the position check and accept them by their data attribute.
-        const isDoodle = node.hasAttribute("data-doodle");
-        if (isDoodle) {
-          return { el: node as HTMLElement, ...p };
-        }
-        // For HTML elements, only select the absolutely positioned layout wrappers.
-        // This prevents selecting inner elements like <img> or relative containers.
-        if (win) {
-          const cs = win.getComputedStyle(node);
-          if (cs.position === "absolute") {
-            return { el: node as HTMLElement, ...p };
-          }
-        } else {
-          return { el: node as HTMLElement, ...p };
-        }
-      }
-    }
-    node = node.parentElement;
-  }
-  return null;
-}
-
-/** Read element rotation in degrees from the iframe window's computed style. */
-function readRotation(el: HTMLElement, win: Window): number {
-  const cs = win.getComputedStyle(el);
-  const r = cs.rotate;
-  if (r && r !== "none") {
-    if (r.endsWith("deg")) return parseFloat(r);
-    if (r.endsWith("rad")) return (parseFloat(r) * 180) / Math.PI;
-    if (r.endsWith("turn")) return parseFloat(r) * 360;
-  }
-  const t = cs.transform;
-  if (t && t !== "none") {
-    const m = new DOMMatrix(t);
-    return Math.atan2(m.b, m.a) * (180 / Math.PI);
-  }
-  return 0;
-}
-
-/**
- * Read the element's current center position as percentages of its offset parent.
- * Works with the `left / top + translate: -50% -50%` pattern used by the CSS module.
- */
-function readCenterPct(
-  el: HTMLElement,
-  win: Window,
-): { left: number; top: number } {
-  // SVGs often have null offsetParent; fallback to closest section or parent
-  let parent = el.offsetParent as HTMLElement | null;
-  if (!parent && el.parentElement) {
-    parent = el.closest("section") || (el.parentElement as HTMLElement);
-  }
-  if (!parent) return { left: 50, top: 50 };
-
-  const cs = win.getComputedStyle(el);
-  const pxL = parseFloat(cs.left);
-  const pxT = parseFloat(cs.top);
-
-  // Since all editable items use `translate: -50% -50%`, the `left` and `top`
-  // CSS properties already point to the exact center of the element.
-  if (!isNaN(pxL) && !isNaN(pxT)) {
-    return {
-      left: (pxL / parent.offsetWidth) * 100,
-      top: (pxT / parent.offsetHeight) * 100,
-    };
-  }
-
-  // Fallback for 'auto'
-  const elRect = el.getBoundingClientRect();
-  const parentRect = parent.getBoundingClientRect();
-  const cx = elRect.left - parentRect.left + elRect.width / 2;
-  const cy = elRect.top - parentRect.top + elRect.height / 2;
-  return {
-    left: (cx / parent.offsetWidth) * 100,
-    top: (cy / parent.offsetHeight) * 100,
-  };
-}
-
-function fmtPct(n: number): string {
-  return `${n.toFixed(2)}%`;
-}
-
-/**
- * Get the unrotated dimensions of an element, even if it has a CSS transform.
- * Fallbacks handle both HTML elements and SVGs correctly.
- */
-function getUnrotatedSize(el: Element, win: Window): { width: number; height: number } {
-  // 1. If HTML element, offsetWidth/Height is reliable
-  if (el instanceof (win as any).HTMLElement && (el as HTMLElement).offsetWidth > 0) {
-    return { width: (el as HTMLElement).offsetWidth, height: (el as HTMLElement).offsetHeight };
-  }
-  
-  // 2. If SVG, prioritize inline style or explicit attributes
-  if (el instanceof (win as any).SVGElement) {
-    const sw = parseFloat((el as SVGElement).style.width);
-    const sh = parseFloat((el as SVGElement).style.height);
-    if (!isNaN(sw) && !isNaN(sh) && sw > 0 && sh > 0) return { width: sw, height: sh };
-    
-    const aw = parseFloat(el.getAttribute("width") || "");
-    const ah = parseFloat(el.getAttribute("height") || "");
-    if (!isNaN(aw) && !isNaN(ah) && aw > 0 && ah > 0) return { width: aw, height: ah };
-  }
-
-  // 3. Try getComputedStyle (works for inline styles and CSS rules)
-  const cs = win.getComputedStyle(el);
-  const cw = parseFloat(cs.width);
-  const ch = parseFloat(cs.height);
-  if (!isNaN(cw) && !isNaN(ch) && cw > 0 && ch > 0) return { width: cw, height: ch };
-  
-  // 4. Try clientWidth/clientHeight (unrotated)
-  if (el.clientWidth > 0 && el.clientHeight > 0) {
-    return { width: el.clientWidth, height: el.clientHeight };
-  }
-
-  // 5. Fallback to bounding client rect (will be distorted if rotated)
-  const r = el.getBoundingClientRect();
-  return { width: r.width, height: r.height };
-}
-function fmtDeg(n: number): string {
-  return `${n.toFixed(1)}deg`;
-}
-function uid8(): string {
-  return crypto.randomUUID().replace(/-/g, "").slice(0, 8);
-}
-
-// ─── SelectionBox sub-component ─────────────────────────────────────────────
-
-interface SelectionBoxProps {
-  boxRef: React.RefObject<HTMLDivElement | null>;
-  rotation: number;
-  locked: boolean;
-  onMoveDown: (e: React.PointerEvent) => void;
-  onResizeDown: (kind: DragKind) => (e: React.PointerEvent) => void;
-  onRotateDown: (e: React.PointerEvent) => void;
-  isEditingText?: boolean;
-  textValue?: string;
-  onTextChange?: (val: string) => void;
-  onStopEditing?: () => void;
-}
-
-function SelectionBox({
-  boxRef,
-  rotation,
-  locked,
-  onMoveDown,
-  onResizeDown,
-  onRotateDown,
-  isEditingText,
-  textValue,
-  onTextChange,
-  onStopEditing,
-}: SelectionBoxProps) {
-  useEffect(() => {
-    if (isEditingText) {
-      const ta = boxRef.current?.querySelector("textarea");
-      if (ta) {
-        ta.focus();
-        ta.setSelectionRange(ta.value.length, ta.value.length);
-      }
-    }
-  }, [isEditingText, boxRef]);
-
-  return (
-    <div
-      ref={boxRef}
-      className={`amBox${locked ? " amBoxLocked" : ""}${isEditingText ? " amBoxEditingText" : ""}`}
-      style={{ transform: `rotate(${rotation}deg)` }}
-    >
-      <div className="amBodyMove" onPointerDown={locked ? undefined : onMoveDown} />
-
-      {isEditingText && (
-        <textarea
-          className="amInlineTextEditor"
-          value={textValue || ""}
-          onChange={(e) => onTextChange?.(e.target.value)}
-          onBlur={onStopEditing}
-          style={{
-            position: "absolute", inset: 0, width: "100%", height: "100%",
-            background: "transparent", border: "none", color: "transparent",
-            caretColor: "#fff", resize: "none", overflow: "hidden",
-            zIndex: 30, padding: 0, margin: 0, outline: "none",
-          }}
-        />
-      )}
-
-      {!locked && !isEditingText && (
-        <>
-          {/* Corner handles */}
-          <div className="amHandle amHandleCorner amHandleNW" onPointerDown={onResizeDown("resize-nw")} />
-          <div className="amHandle amHandleCorner amHandleNE" onPointerDown={onResizeDown("resize-ne")} />
-          <div className="amHandle amHandleCorner amHandleSE" onPointerDown={onResizeDown("resize-se")} />
-          <div className="amHandle amHandleCorner amHandleSW" onPointerDown={onResizeDown("resize-sw")} />
-
-          {/* Edge handles */}
-          <div className="amHandle amHandleEdgeH amHandleN" onPointerDown={onResizeDown("resize-n")} />
-          <div className="amHandle amHandleEdgeH amHandleS" onPointerDown={onResizeDown("resize-s")} />
-          <div className="amHandle amHandleEdgeV amHandleE" onPointerDown={onResizeDown("resize-e")} />
-          <div className="amHandle amHandleEdgeV amHandleW" onPointerDown={onResizeDown("resize-w")} />
-
-          {/* Rotation stem + handle */}
-          <div className="amRotateStem" />
-          <div className="amHandleRotate" onPointerDown={onRotateDown} />
-        </>
-      )}
-
-      {/* Dimension badge rendered below the box */}
-      {!isEditingText && <div className="amDimensionBadge" id="am-dim-badge" />}
-    </div>
-  );
-}
-
-// ─── Shortcuts modal ─────────────────────────────────────────────────────────
-
-function ShortcutsModal({ onClose }: { onClose: () => void }) {
-  const categories = Array.from(new Set(SHORTCUTS.map(s => s.category)));
-
-  return (
-    <div
-      className="amModalOverlay"
-      onClick={(e) => e.target === e.currentTarget && onClose()}
-    >
-      <div className="amModalContent" style={{ maxWidth: 600 }}>
-        <div className="amModalHeader">
-          <h2 className="amModalTitle">⌨️ Keyboard Shortcuts</h2>
-          <button className="amModalClose" onClick={onClose} aria-label="Close">
-            ×
-          </button>
-        </div>
-        <div className="amShortcutTable" style={{ display: "flex", flexDirection: "column", gap: 24, maxHeight: "60vh", overflowY: "auto", paddingRight: 8 }}>
-          {categories.map(cat => (
-            <div key={cat}>
-              <h4 style={{ margin: "0 0 12px", color: "#8b949e", fontSize: 13, textTransform: "uppercase", letterSpacing: "0.05em" }}>{cat}</h4>
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                {SHORTCUTS.filter(s => s.category === cat).map((s) => (
-                  <div className="amShortcutRow" key={s.id}>
-                    <div style={{ display: "flex", flexDirection: "column" }}>
-                      <span className="amShortcutDesc" style={{ fontWeight: 500, color: "#fff" }}>{s.action}</span>
-                      <span style={{ fontSize: 13, color: "#8b949e" }}>{s.description}</span>
-                    </div>
-                    <span className="amKeyCombo">
-                      {s.keys.map((k, j) => (
-                        <kbd key={j} style={k === "+" || k === "/" ? { background: "transparent", border: "none", boxShadow: "none", color: "#8b949e", padding: "0 2px" } : {}}>{k}</kbd>
-                      ))}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
+import type { Edit, CustomItem, DeletedItem, TextUpdate, Tab, LibTab, Selection, PendingEdit, DragKind, DragState, LayerEntry, SvgAsset } from "./types";
+import { SHORTCUTS, SECTION_BASE, DEVICES, mediaQueryFor, SCENES, PALETTE, NUDGE, NUDGE_BIG } from "./constants";
+import { SVG_ASSETS, DOODLE_NAMES } from "./assets";
+import {
+  parseScopedClass,
+  findEditable,
+  readRotation,
+  readCenterPct,
+  fmtPct,
+  getUnrotatedSize,
+  fmtDeg,
+  uid8,
+} from "./dom";
+import { editKey, mergePendingEdit, type PendingPatch } from "./pendingEdits";
+import SelectionBox from "./SelectionBox";
+import ShortcutsModal from "./ShortcutsModal";
 
 // ─── Main LayoutEditor component ─────────────────────────────────────────────
 
@@ -541,9 +91,12 @@ export default function LayoutEditor() {
     return Math.min(availW / device.w, availH / device.h, 1);
   }, [device]);
 
-  const mediaRef = useRef(device.w <= 767 ? "(max-width: 767px)" : "(min-width: 768px)");
+  // `media` drives rendering; callbacks read the ref so they always see the
+  // current device without re-creating on every switch.
+  const media = mediaQueryFor(device.w);
+  const mediaRef = useRef(media);
   useEffect(() => {
-    mediaRef.current = DEVICES[deviceIdx].w <= 767 ? "(max-width: 767px)" : "(min-width: 768px)";
+    mediaRef.current = media;
     
     // Refresh inline styles for the new device
     const env = iframeEnv();
@@ -574,7 +127,7 @@ export default function LayoutEditor() {
         }
       });
     }
-  }, [deviceIdx, iframeEnv, pendingEdits]);
+  }, [media, iframeEnv, pendingEdits]);
 
   // ─── Helpers ─────────────────────────────────────────────────────────────
 
@@ -634,6 +187,13 @@ export default function LayoutEditor() {
   );
 
   // ─── Undo / Redo ──────────────────────────────────────────────────────────
+
+  /** Merges a change into the pending edits for the current media query. */
+  const updatePending = useCallback(
+    (target: { base: string; local: string }, patch: PendingPatch) =>
+      setPendingEdits((m) => mergePendingEdit(m, target, mediaRef.current, patch)),
+    [],
+  );
 
   const pushUndo = useCallback((snapshot: Map<string, PendingEdit>) => {
     undoStack.current = [...undoStack.current.slice(-19), new Map(snapshot)];
@@ -875,7 +435,7 @@ export default function LayoutEditor() {
 
   const getIsLocked = useCallback(
     (base: string, local: string, el: HTMLElement) => {
-      const key = `${base}:${local}:${mediaRef.current}`;
+      const key = editKey(base, local, mediaRef.current);
       const prevDecls = pendingEdits.get(key)?.decls ?? {};
       const win = el.ownerDocument.defaultView;
       const computedLocked = win ? win.getComputedStyle(el).getPropertyValue("--am-locked").trim() === "1" : false;
@@ -890,20 +450,11 @@ export default function LayoutEditor() {
     if (!s) return;
     const env = iframeEnv();
     if (!env) return;
-    const key = `${s.base}:${s.local}:${mediaRef.current}`;
-    const prevDecls = pendingEdits.get(key)?.decls ?? {};
-    const isLocked = getIsLocked(s.base, s.local, s.el);
-    
-    const newDecls = { ...prevDecls, "--am-locked": isLocked ? "0" : "1" };
-    
+    const lockDecl = { "--am-locked": getIsLocked(s.base, s.local, s.el) ? "0" : "1" };
     pushUndo(pendingEdits);
-    applyInline(s, { "--am-locked": isLocked ? "0" : "1" });
-    setPendingEdits((m) => {
-      const n = new Map(m);
-      n.set(key, { media: mediaRef.current, base: s.base, local: s.local, decls: newDecls });
-      return n;
-    });
-  }, [selection, iframeEnv, pendingEdits, applyInline, pushUndo, getIsLocked]);
+    applyInline(s, lockDecl);
+    updatePending(s, { decls: lockDecl });
+  }, [selection, iframeEnv, pendingEdits, applyInline, pushUndo, getIsLocked, updatePending]);
 
   // ─── Nudge ────────────────────────────────────────────────────────────────
 
@@ -914,23 +465,11 @@ export default function LayoutEditor() {
       const env = iframeEnv();
       if (!env) return;
       const pos = readCenterPct(selection.el, env.win);
-      const key = `${selection.base}:${selection.local}:${mediaRef.current}`;
-      const prev = pendingEdits.get(key);
-      const newLeft = pos.left + dx;
-      const newTop  = pos.top  + dy;
-      const decls: Record<string, string> = {
-        ...(prev?.decls ?? {}),
-        left: fmtPct(newLeft),
-        top:  fmtPct(newTop),
-      };
-      applyInline(selection, { left: fmtPct(newLeft), top: fmtPct(newTop) });
-      setPendingEdits((m) => {
-        const n = new Map(m);
-        n.set(key, { media: mediaRef.current, base: selection.base, local: selection.local, decls });
-        return n;
-      });
+      const decls = { left: fmtPct(pos.left + dx), top: fmtPct(pos.top + dy) };
+      applyInline(selection, decls);
+      updatePending(selection, { decls });
     },
-    [selection, iframeEnv, pendingEdits, applyInline],
+    [selection, iframeEnv, applyInline, getIsLocked, updatePending],
   );
 
   const rotateSelected = useCallback(
@@ -943,21 +482,12 @@ export default function LayoutEditor() {
       const currentRotation = readRotation(selection.el, env.win);
       const newRotation = currentRotation + delta;
       
-      const key = `${selection.base}:${selection.local}:${mediaRef.current}`;
-      const prev = pendingEdits.get(key);
-      const decls: Record<string, string> = {
-        ...(prev?.decls ?? {}),
-        rotate: fmtDeg(newRotation),
-      };
-      applyInline(selection, { rotate: fmtDeg(newRotation) });
+      const decls = { rotate: fmtDeg(newRotation) };
+      applyInline(selection, decls);
       setSelRotation(newRotation);
-      setPendingEdits((m) => {
-        const n = new Map(m);
-        n.set(key, { media: mediaRef.current, base: selection.base, local: selection.local, decls });
-        return n;
-      });
+      updatePending(selection, { decls });
     },
-    [selection, iframeEnv, pendingEdits, applyInline, getIsLocked],
+    [selection, iframeEnv, applyInline, getIsLocked, updatePending],
   );
 
   // ─── Drag / resize / rotate ───────────────────────────────────────────────
@@ -1005,7 +535,7 @@ export default function LayoutEditor() {
       (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
       e.stopPropagation();
     },
-    [selection, iframeEnv, zoom, pendingEdits, pushUndo],
+    [selection, iframeEnv, zoom, pendingEdits, pushUndo, getIsLocked],
   );
 
   const onMoveDown    = useCallback((e: React.PointerEvent) => startInteraction(e, "move"), [startInteraction]);
@@ -1072,10 +602,7 @@ export default function LayoutEditor() {
       if (!drag || drag.pointerId !== e.pointerId) return;
       dragRef.current = null;
 
-      const key = `${drag.selection.base}:${drag.selection.local}:${mediaRef.current}`;
-      const prevDecls = pendingEdits.get(key)?.decls ?? {};
-
-      let newDecls: Record<string, string> = { ...prevDecls };
+      const newDecls: Record<string, string> = {};
 
       const rawDx = (e.clientX - drag.startX) / drag.zoom;
       const rawDy = (e.clientY - drag.startY) / drag.zoom;
@@ -1104,15 +631,7 @@ export default function LayoutEditor() {
         }
       }
 
-      setPendingEdits((m) => {
-        const n = new Map(m);
-        n.set(key, { media: mediaRef.current,
-          base: drag.selection.base,
-          local: drag.selection.local,
-          decls: newDecls,
-        });
-        return n;
-      });
+      updatePending(drag.selection, { decls: newDecls });
 
       const badge = document.getElementById("am-dim-badge");
       if (badge) badge.textContent = "";
@@ -1124,9 +643,7 @@ export default function LayoutEditor() {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
     };
-    // pendingEdits is read via closure — the handlers capture fresh state via ref
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [applyInline, pendingEdits]);
+  }, [applyInline, updatePending]);
 
   // ─── RAF: keep selection box aligned with iframe element ──────────────────
 
@@ -1390,7 +907,7 @@ export default function LayoutEditor() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selection, deleteSelected, duplicateSelected, handleSave, undo, redo, nudgeSelected, rotateSelected, toggleLock, getIsLocked]);
+  }, [selection, editingTextLocal, deleteSelected, duplicateSelected, handleSave, undo, redo, nudgeSelected, rotateSelected, toggleLock, getIsLocked]);
 
   // ─── Auto-save on window blur ─────────────────────────────────────────────
 
@@ -1410,8 +927,7 @@ export default function LayoutEditor() {
     if (!env) return null;
     const pos = readCenterPct(selection.el, env.win);
     const rotation = readRotation(selection.el, env.win);
-    const key = `${selection.base}:${selection.local}:${mediaRef.current}`;
-    const pending = pendingEdits.get(key);
+    const pending = pendingEdits.get(editKey(selection.base, selection.local, media));
     const size = getUnrotatedSize(selection.el, env.win);
     const locked = getIsLocked(selection.base, selection.local, selection.el);
     return {
@@ -1424,7 +940,7 @@ export default function LayoutEditor() {
       base:   selection.base,
       locked,
     };
-  }, [selection, iframeEnv, pendingEdits, getIsLocked, deviceIdx]);
+  }, [selection, iframeEnv, pendingEdits, getIsLocked, media]);
 
   // ─── Filtered library lists ───────────────────────────────────────────────
 
@@ -1598,7 +1114,7 @@ export default function LayoutEditor() {
                         <div className="amMetricCard">
                           <span className="amMetricLabel">Pending</span>
                           <span className="amMetricValue">
-                            {pendingEdits.has(`${selection.base}:${selection.local}:${mediaRef.current}`) ? "Yes" : "—"}
+                            {pendingEdits.has(editKey(selection.base, selection.local, mediaRef.current)) ? "Yes" : "—"}
                           </span>
                         </div>
                       </div>
@@ -1634,19 +1150,14 @@ export default function LayoutEditor() {
                                     height: 24,
                                     borderRadius: "50%",
                                     backgroundColor: c,
-                                    border: (pendingEdits.get(`${selection.base}:${selection.local}:${mediaRef.current}`)?.decls["color"] || iframeEnv()?.win.getComputedStyle(selection.el).color) === c || (c === "#000000" && !pendingEdits.get(`${selection.base}:${selection.local}:${mediaRef.current}`)?.decls["color"] && iframeEnv()?.win.getComputedStyle(selection.el).color === "rgb(0, 0, 0)") ? "2px solid #00f0ff" : (c === "#ffffff" ? "1px solid #ddd" : "none"),
+                                    border: (pendingEdits.get(editKey(selection.base, selection.local, mediaRef.current))?.decls["color"] || iframeEnv()?.win.getComputedStyle(selection.el).color) === c || (c === "#000000" && !pendingEdits.get(editKey(selection.base, selection.local, mediaRef.current))?.decls["color"] && iframeEnv()?.win.getComputedStyle(selection.el).color === "rgb(0, 0, 0)") ? "2px solid #00f0ff" : (c === "#ffffff" ? "1px solid #ddd" : "none"),
                                     cursor: inspectorVals.locked ? "not-allowed" : "pointer",
                                     padding: 0,
                                     boxShadow: "0 2px 4px rgba(0,0,0,0.2)"
                                   }}
                                   onClick={() => {
-                                    const key = `${selection.base}:${selection.local}:${mediaRef.current}`;
                                     applyInline(selection, { color: c });
-                                    setPendingEdits((m) => {
-                                      const n = new Map(m);
-                                      n.set(key, { media: mediaRef.current, base: selection.base, local: selection.local, decls: { ...(m.get(key)?.decls ?? {}), color: c }, textContent: m.get(key)?.textContent });
-                                      return n;
-                                    });
+                                    updatePending(selection, { decls: { color: c } });
                                   }}
                                 />
                               ))}
@@ -1671,42 +1182,25 @@ export default function LayoutEditor() {
                                   }}
                                   disabled={inspectorVals.locked}
                                   placeholder="Enter text..."
-                                  value={pendingEdits.get(`${selection.base}:${selection.local}:${mediaRef.current}`)?.textContent ?? selection.el.textContent ?? ""}
+                                  value={pendingEdits.get(editKey(selection.base, selection.local, mediaRef.current))?.textContent ?? selection.el.textContent ?? ""}
                                   onChange={(e) => {
-                                    const key = `${selection.base}:${selection.local}:${mediaRef.current}`;
                                     const newVal = e.target.value;
-                                    
-                                    // Live update on canvas
-                                    selection.el.textContent = newVal;
-                                    
-                                    setPendingEdits((m) => {
-                                      const n = new Map(m);
-                                      n.set(key, { media: mediaRef.current, 
-                                        base: selection.base, 
-                                        local: selection.local, 
-                                        decls: m.get(key)?.decls ?? {}, 
-                                        textContent: newVal 
-                                      });
-                                      return n;
-                                    });
+                                    selection.el.textContent = newVal; // live update on the canvas
+                                    updatePending(selection, { textContent: newVal });
                                   }}
                                 />
                                 
                                 <button
-                                  className={`amBtn ${inspectorVals.locked ? "" : (pendingEdits.get(`${selection.base}:${selection.local}:${mediaRef.current}`)?.decls["font-weight"] === "700" || (!pendingEdits.has(`${selection.base}:${selection.local}:${mediaRef.current}`) && iframeEnv()?.win.getComputedStyle(selection.el).fontWeight === "700") ? "amBtnPrimary" : "")}`}
+                                  className={`amBtn ${inspectorVals.locked ? "" : (pendingEdits.get(editKey(selection.base, selection.local, mediaRef.current))?.decls["font-weight"] === "700" || (!pendingEdits.has(editKey(selection.base, selection.local, mediaRef.current)) && iframeEnv()?.win.getComputedStyle(selection.el).fontWeight === "700") ? "amBtnPrimary" : "")}`}
                                   disabled={inspectorVals.locked}
                                   onClick={() => {
-                                    const key = `${selection.base}:${selection.local}:${mediaRef.current}`;
+                                    const key = editKey(selection.base, selection.local, mediaRef.current);
                                     const isBold = pendingEdits.get(key)?.decls["font-weight"] === "700" || (!pendingEdits.has(key) && iframeEnv()?.win.getComputedStyle(selection.el).fontWeight === "700");
                                     const newVal = isBold ? "400" : "700";
                                     
                                     pushUndo(pendingEdits);
                                     applyInline(selection, { "font-weight": newVal });
-                                    setPendingEdits((m) => {
-                                      const n = new Map(m);
-                                      n.set(key, { media: mediaRef.current, base: selection.base, local: selection.local, decls: { ...(m.get(key)?.decls ?? {}), "font-weight": newVal }, textContent: m.get(key)?.textContent });
-                                      return n;
-                                    });
+                                    updatePending(selection, { decls: { "font-weight": newVal } });
                                   }}
                                 >
                                   <b>B</b>
@@ -1723,16 +1217,11 @@ export default function LayoutEditor() {
                                   min={12}
                                   max={120}
                                   disabled={inspectorVals.locked}
-                                  value={parseInt(pendingEdits.get(`${selection.base}:${selection.local}:${mediaRef.current}`)?.decls["font-size"] || iframeEnv()?.win.getComputedStyle(selection.el).fontSize || "24", 10)}
+                                  value={parseInt(pendingEdits.get(editKey(selection.base, selection.local, mediaRef.current))?.decls["font-size"] || iframeEnv()?.win.getComputedStyle(selection.el).fontSize || "24", 10)}
                                   onChange={(e) => {
-                                    const key = `${selection.base}:${selection.local}:${mediaRef.current}`;
                                     const newVal = `${e.target.value}px`;
                                     applyInline(selection, { "font-size": newVal });
-                                    setPendingEdits((m) => {
-                                      const n = new Map(m);
-                                      n.set(key, { media: mediaRef.current, base: selection.base, local: selection.local, decls: { ...(m.get(key)?.decls ?? {}), "font-size": newVal }, textContent: m.get(key)?.textContent });
-                                      return n;
-                                    });
+                                    updatePending(selection, { decls: { "font-size": newVal } });
                                   }}
                                 />
                               </div>
@@ -2176,15 +1665,9 @@ export default function LayoutEditor() {
             onResizeDown={onResizeDown}
             onRotateDown={onRotateDown}
             isEditingText={editingTextLocal === selection.local}
-            textValue={pendingEdits.get(`${selection.base}:${selection.local}:${mediaRef.current}`)?.textContent ?? selection.el.querySelector('[data-am-text="true"]')?.textContent ?? ""}
+            textValue={pendingEdits.get(editKey(selection.base, selection.local, mediaRef.current))?.textContent ?? selection.el.querySelector('[data-am-text="true"]')?.textContent ?? ""}
             onTextChange={(val) => {
-               const key = `${selection.base}:${selection.local}:${mediaRef.current}`;
-               const prev = pendingEdits.get(key);
-               setPendingEdits((m) => {
-                  const n = new Map(m);
-                  n.set(key, { media: mediaRef.current, base: selection.base, local: selection.local, decls: prev?.decls ?? {}, textContent: val });
-                  return n;
-               });
+               updatePending(selection, { textContent: val });
                const textEl = selection.el.querySelector('[data-am-text="true"]');
                if (textEl) textEl.textContent = val;
             }}
