@@ -40,12 +40,6 @@
   font-size: 18px;
 }
 
-.rope {
-  stroke: var(--sindoor);
-  stroke-width: 4;
-  stroke-linecap: round;
-}
-
 .heart {
   fill: var(--sindoor);
   stroke: var(--kajal);

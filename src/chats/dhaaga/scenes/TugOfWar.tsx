@@ -42,7 +42,15 @@ export default function TugOfWar({ almanac }: { almanac: Almanac }) {
       </h2>
 
       <div className={styles.stage} style={{ aspectRatio: `${W} / ${H}` }}>
-        <span className={page.anchor} data-thread="" style={{ left: "1%", top: `${(ropeY / H) * 100}%` }} />
+        {/* The page's one thread is the rope: it is tied to both cans. */}
+        {[0, 1 / 3, 2 / 3, 1].map((t) => (
+          <span
+            key={t}
+            className={page.anchor}
+            data-thread=""
+            style={{ left: `${((startX + (endX - startX) * t) / W) * 100}%`, top: `${(ropeY / H) * 100}%` }}
+          />
+        ))}
         <svg viewBox={`0 0 ${W} ${H}`} className={styles.svg} role="img" aria-label={`A tug of war. You texted first on ${her} days and I did on ${him}, so the heart sits on your side.`}>
           {/* The middle line on the ground. */}
           <path d={`M ${W / 2} ${ropeY - 50} V ${ropeY + 70}`} className={styles.midline} />
@@ -50,7 +58,6 @@ export default function TugOfWar({ almanac }: { almanac: Almanac }) {
             beech
           </text>
 
-          <path d={`M ${startX} ${ropeY} L ${endX} ${ropeY}`} className={styles.rope} />
           <motion.g style={{ x: reduceMotion ? finalHeartX : heartX }}>
             <path
               d="M 0 10 C -14 -2, -12 -16, 0 -8 C 12 -16, 14 -2, 0 10 Z"
@@ -70,7 +77,6 @@ export default function TugOfWar({ almanac }: { almanac: Almanac }) {
             <TinCan name="Aditya" color="var(--neel)" threadSide="left" x={rightX} y={canY} width={canW} />
           </motion.g>
         </svg>
-        <span className={page.anchor} data-thread="" style={{ left: "99%", top: `${(ropeY / H) * 100}%` }} />
       </div>
 
       <div className={styles.scores}>
