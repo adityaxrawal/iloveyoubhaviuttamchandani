@@ -1,11 +1,32 @@
 import path from 'node:path'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import layoutSave from './vite-plugin-layout-save'
 
+/**
+ * The drag-to-place layout editor is dev only (/anniversary?edit). Its module
+ * eagerly globs every element SVG, and Rollup emits those files even when the
+ * editor chunk itself is tree-shaken, so production builds swap the editor for
+ * an empty stub.
+ */
+function stripDevEditor(): Plugin {
+  const stubId = '\0dev-layout-editor-stub'
+  return {
+    name: 'strip-dev-layout-editor',
+    apply: 'build',
+    enforce: 'pre',
+    resolveId(source) {
+      return source.endsWith('/dev/LayoutEditor') ? stubId : null
+    },
+    load(id) {
+      return id === stubId ? 'export default function LayoutEditor() { return null }' : null
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig(({ command }) => ({
-  plugins: [react(), layoutSave()],
+  plugins: [react(), layoutSave(), stripDevEditor()],
   css: {
     modules:
       command === 'serve'
