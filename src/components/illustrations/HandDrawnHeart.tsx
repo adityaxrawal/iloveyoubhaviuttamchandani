@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useSvgId } from "./shared/useSvgId";
 import "./HandDrawnHeart.css";
 
 export interface HandDrawnHeartProps {
@@ -12,9 +12,8 @@ export function HandDrawnHeart({
   size = 320,
   ariaLabel = "Hand drawn heart",
 }: HandDrawnHeartProps) {
-  const id = useId();
-  const clipId = `heart-clip-${id.replace(/:/g, "")}`;
-  const grainId = `paper-grain-${id.replace(/:/g, "")}`;
+  const clipId = useSvgId("heart-clip");
+  const grainId = useSvgId("paper-grain");
 
   return (
     <svg

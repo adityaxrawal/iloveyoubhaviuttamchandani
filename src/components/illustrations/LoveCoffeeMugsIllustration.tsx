@@ -1,4 +1,5 @@
-import { useId } from "react";
+import { PaperGrainFilter } from "./shared/PaperGrainFilter";
+import { useSvgId } from "./shared/useSvgId";
 import "./LoveCoffeeMugsIllustration.css";
 
 export interface LoveCoffeeMugsIllustrationProps {
@@ -14,9 +15,7 @@ export function LoveCoffeeMugsIllustration({
   showPaper = true,
   ariaLabel = "Hand-drawn coffee mugs with smiling faces and a heart",
 }: LoveCoffeeMugsIllustrationProps) {
-  const id = useId();
-
-  const textureId = `coffee-mugs-paper-${id.replace(/:/g, "")}`;
+  const textureId = useSvgId("coffee-mugs-paper");
 
   /*
    * Hand-authored heart.
@@ -61,35 +60,7 @@ export function LoveCoffeeMugsIllustration({
             FIXED PAPER TEXTURE
         ===================================================== */}
 
-        <filter
-          id={textureId}
-          x="-10%"
-          y="-10%"
-          width="120%"
-          height="120%"
-        >
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.035 0.075"
-            numOctaves="2"
-            seed="47"
-            result="paperNoise"
-          />
-
-          <feColorMatrix
-            in="paperNoise"
-            type="saturate"
-            values="0"
-            result="grayNoise"
-          />
-
-          <feComponentTransfer in="grayNoise">
-            <feFuncA
-              type="table"
-              tableValues="0 0.04"
-            />
-          </feComponentTransfer>
-        </filter>
+        <PaperGrainFilter id={textureId} seed={47} opacity={0.04} />
       </defs>
 
       {/* =====================================================

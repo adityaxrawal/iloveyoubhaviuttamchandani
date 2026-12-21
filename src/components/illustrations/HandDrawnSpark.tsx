@@ -1,4 +1,5 @@
-import { useId } from "react";
+import { PaperGrainFilter } from "./shared/PaperGrainFilter";
+import { useSvgId } from "./shared/useSvgId";
 import "./HandDrawnSpark.css";
 
 export interface HandDrawnSparkProps {
@@ -14,8 +15,7 @@ export function HandDrawnSpark({
   showPaper = true,
   ariaLabel = "Hand-drawn red celebration spark",
 }: HandDrawnSparkProps) {
-  const id = useId();
-  const textureId = `spark-paper-${id.replace(/:/g, "")}`;
+  const textureId = useSvgId("spark-paper");
 
   return (
     <svg
@@ -29,34 +29,7 @@ export function HandDrawnSpark({
     >
       <defs>
         {/* Fixed seed = deterministic texture */}
-        <filter
-          id={textureId}
-          x="-10%"
-          y="-10%"
-          width="120%"
-          height="120%"
-        >
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.04 0.08"
-            numOctaves="2"
-            seed="17"
-            result="noise"
-          />
-
-          <feColorMatrix
-            in="noise"
-            type="saturate"
-            values="0"
-          />
-
-          <feComponentTransfer>
-            <feFuncA
-              type="table"
-              tableValues="0 0.035"
-            />
-          </feComponentTransfer>
-        </filter>
+        <PaperGrainFilter id={textureId} seed={17} opacity={0.035} baseFrequency="0.04 0.08" />
       </defs>
 
       {/* =====================================================

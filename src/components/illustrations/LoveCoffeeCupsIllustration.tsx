@@ -1,4 +1,5 @@
-import { useId } from "react";
+import { PaperGrainFilter } from "./shared/PaperGrainFilter";
+import { useSvgId } from "./shared/useSvgId";
 import "./LoveCoffeeCupsIllustration.css";
 
 export interface LoveCoffeeCupsIllustrationProps {
@@ -14,9 +15,7 @@ export function LoveCoffeeCupsIllustration({
   showPaper = true,
   ariaLabel = "Hand-drawn coffee cups with floating hearts",
 }: LoveCoffeeCupsIllustrationProps) {
-  const id = useId();
-
-  const textureId = `coffee-paper-texture-${id.replace(/:/g, "")}`;
+  const textureId = useSvgId("coffee-paper-texture");
 
   return (
     <svg
@@ -34,35 +33,7 @@ export function LoveCoffeeCupsIllustration({
 
             The fixed seed keeps the texture deterministic.
         ===================================================== */}
-        <filter
-          id={textureId}
-          x="-10%"
-          y="-10%"
-          width="120%"
-          height="120%"
-        >
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.035 0.075"
-            numOctaves="2"
-            seed="27"
-            result="paperNoise"
-          />
-
-          <feColorMatrix
-            in="paperNoise"
-            type="saturate"
-            values="0"
-            result="grayNoise"
-          />
-
-          <feComponentTransfer in="grayNoise">
-            <feFuncA
-              type="table"
-              tableValues="0 0.045"
-            />
-          </feComponentTransfer>
-        </filter>
+        <PaperGrainFilter id={textureId} seed={27} opacity={0.045} />
       </defs>
 
       {/* =====================================================

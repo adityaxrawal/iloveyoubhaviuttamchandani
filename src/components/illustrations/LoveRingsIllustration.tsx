@@ -1,4 +1,5 @@
-import { useId } from "react";
+import { PaperGrainFilter } from "./shared/PaperGrainFilter";
+import { useSvgId } from "./shared/useSvgId";
 import "./LoveRingsIllustration.css";
 
 export interface LoveRingsIllustrationProps {
@@ -14,9 +15,7 @@ export function LoveRingsIllustration({
   showPaper = true,
   ariaLabel = "Hand-drawn heart above two interlocking rings",
 }: LoveRingsIllustrationProps) {
-  const id = useId();
-
-  const textureId = `love-rings-texture-${id.replace(/:/g, "")}`;
+  const textureId = useSvgId("love-rings-texture");
 
   return (
     <svg
@@ -34,35 +33,7 @@ export function LoveRingsIllustration({
 
             Fixed seed makes the texture deterministic.
         ===================================================== */}
-        <filter
-          id={textureId}
-          x="-10%"
-          y="-10%"
-          width="120%"
-          height="120%"
-        >
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.035 0.075"
-            numOctaves="2"
-            seed="31"
-            result="paperNoise"
-          />
-
-          <feColorMatrix
-            in="paperNoise"
-            type="saturate"
-            values="0"
-            result="grayNoise"
-          />
-
-          <feComponentTransfer in="grayNoise">
-            <feFuncA
-              type="table"
-              tableValues="0 0.045"
-            />
-          </feComponentTransfer>
-        </filter>
+        <PaperGrainFilter id={textureId} seed={31} opacity={0.045} />
       </defs>
 
       {/* =====================================================

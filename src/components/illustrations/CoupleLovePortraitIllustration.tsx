@@ -1,4 +1,5 @@
-import { useId } from "react";
+import { PaperGrainFilter } from "./shared/PaperGrainFilter";
+import { useSvgId } from "./shared/useSvgId";
 import "./CoupleLovePortraitIllustration.css";
 
 export interface CoupleLovePortraitIllustrationProps {
@@ -14,8 +15,7 @@ export function CoupleLovePortraitIllustration({
   showPaper = true,
   ariaLabel = "Hand-drawn couple facing each other with a heart",
 }: CoupleLovePortraitIllustrationProps) {
-  const id = useId();
-  const textureId = `couple-paper-${id.replace(/:/g, "")}`;
+  const textureId = useSvgId("couple-paper");
 
   return (
     <svg
@@ -29,34 +29,7 @@ export function CoupleLovePortraitIllustration({
     >
       <defs>
         {/* Fixed seed = deterministic texture */}
-        <filter
-          id={textureId}
-          x="-10%"
-          y="-10%"
-          width="120%"
-          height="120%"
-        >
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.035 0.075"
-            numOctaves="2"
-            seed="53"
-            result="paperNoise"
-          />
-
-          <feColorMatrix
-            in="paperNoise"
-            type="saturate"
-            values="0"
-          />
-
-          <feComponentTransfer>
-            <feFuncA
-              type="table"
-              tableValues="0 0.04"
-            />
-          </feComponentTransfer>
-        </filter>
+        <PaperGrainFilter id={textureId} seed={53} opacity={0.04} />
       </defs>
 
       {/* =====================================================

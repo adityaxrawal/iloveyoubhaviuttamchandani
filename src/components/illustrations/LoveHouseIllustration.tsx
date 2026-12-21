@@ -1,4 +1,5 @@
-import { useId } from "react";
+import { PaperGrainFilter } from "./shared/PaperGrainFilter";
+import { useSvgId } from "./shared/useSvgId";
 import "./LoveHouseIllustration.css";
 
 export interface LoveHouseIllustrationProps {
@@ -14,8 +15,7 @@ export function LoveHouseIllustration({
   showPaper = true,
   ariaLabel = "Hand-drawn house with hearts and tree",
 }: LoveHouseIllustrationProps) {
-  const id = useId();
-  const textureId = `love-house-paper-${id.replace(/:/g, "")}`;
+  const textureId = useSvgId("love-house-paper");
 
   /*
    * The heart geometry is deliberately asymmetric and manually
@@ -53,35 +53,7 @@ export function LoveHouseIllustration({
             DETERMINISTIC PAPER TEXTURE
         ===================================================== */}
 
-        <filter
-          id={textureId}
-          x="-10%"
-          y="-10%"
-          width="120%"
-          height="120%"
-        >
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.035 0.075"
-            numOctaves="2"
-            seed="37"
-            result="paperNoise"
-          />
-
-          <feColorMatrix
-            in="paperNoise"
-            type="saturate"
-            values="0"
-            result="grayNoise"
-          />
-
-          <feComponentTransfer in="grayNoise">
-            <feFuncA
-              type="table"
-              tableValues="0 0.045"
-            />
-          </feComponentTransfer>
-        </filter>
+        <PaperGrainFilter id={textureId} seed={37} opacity={0.045} />
       </defs>
 
       {/* =====================================================

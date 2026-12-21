@@ -1,4 +1,5 @@
-import { useId } from "react";
+import { PaperGrainFilter } from "./shared/PaperGrainFilter";
+import { useSvgId } from "./shared/useSvgId";
 import "./HandDrawnHeart2.css";
 
 export interface HandDrawnHeart2Props {
@@ -16,9 +17,8 @@ export function HandDrawnHeart2({
 }: HandDrawnHeart2Props) {
   // Makes the clipPath safe when multiple hearts are rendered
   // while remaining deterministic for React's rendering model.
-  const id = useId();
-  const clipId = `heart-clip-2-${id.replace(/:/g, "")}`;
-  const textureId = `heart-paper-2-${id.replace(/:/g, "")}`;
+  const clipId = useSvgId("heart-clip-2");
+  const textureId = useSvgId("heart-paper-2");
 
   /*
    * The heart geometry is intentionally asymmetric.
@@ -78,35 +78,7 @@ export function HandDrawnHeart2({
             SUBTLE PAPER TEXTURE
             Fixed seed = deterministic.
         ------------------------------------------------------- */}
-        <filter
-          id={textureId}
-          x="-10%"
-          y="-10%"
-          width="120%"
-          height="120%"
-        >
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.035 0.08"
-            numOctaves="2"
-            seed="23"
-            result="noise"
-          />
-
-          <feColorMatrix
-            in="noise"
-            type="saturate"
-            values="0"
-            result="grayNoise"
-          />
-
-          <feComponentTransfer in="grayNoise">
-            <feFuncA
-              type="table"
-              tableValues="0 0.055"
-            />
-          </feComponentTransfer>
-        </filter>
+        <PaperGrainFilter id={textureId} seed={23} opacity={0.055} baseFrequency="0.035 0.08" />
       </defs>
 
       {/* =========================================================

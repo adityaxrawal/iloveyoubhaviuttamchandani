@@ -1,4 +1,5 @@
-import { useId } from "react";
+import { PaperGrainFilter } from "./shared/PaperGrainFilter";
+import { useSvgId } from "./shared/useSvgId";
 import "./TravelHeartFlightIllustration.css";
 
 export interface TravelHeartFlightIllustrationProps {
@@ -14,10 +15,8 @@ export function TravelHeartFlightIllustration({
   showPaper = true,
   ariaLabel = "Hand-drawn heart flight path and airplane",
 }: TravelHeartFlightIllustrationProps) {
-  const id = useId();
-
-  const textureId = `travel-heart-paper-${id.replace(/:/g, "")}`;
-  const heartClipId = `travel-heart-clip-${id.replace(/:/g, "")}`;
+  const textureId = useSvgId("travel-heart-paper");
+  const heartClipId = useSvgId("travel-heart-clip");
 
   /*
    * IMPORTANT:
@@ -59,35 +58,7 @@ export function TravelHeartFlightIllustration({
             Fixed seed makes this deterministic.
         ===================================================== */}
 
-        <filter
-          id={textureId}
-          x="-10%"
-          y="-10%"
-          width="120%"
-          height="120%"
-        >
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.035 0.075"
-            numOctaves="2"
-            seed="43"
-            result="paperNoise"
-          />
-
-          <feColorMatrix
-            in="paperNoise"
-            type="saturate"
-            values="0"
-            result="grayNoise"
-          />
-
-          <feComponentTransfer in="grayNoise">
-            <feFuncA
-              type="table"
-              tableValues="0 0.04"
-            />
-          </feComponentTransfer>
-        </filter>
+        <PaperGrainFilter id={textureId} seed={43} opacity={0.04} />
 
         {/* =====================================================
             HEART INTERIOR CLIP

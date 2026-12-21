@@ -1,4 +1,5 @@
-import { useId } from "react";
+import { PaperGrainFilter } from "./shared/PaperGrainFilter";
+import { useSvgId } from "./shared/useSvgId";
 import "./TravelLoveIllustration.css";
 
 export interface TravelLoveIllustrationProps {
@@ -14,8 +15,7 @@ export function TravelLoveIllustration({
   showPaper = true,
   ariaLabel = "Hand-drawn airplane flying toward travel tickets with a heart",
 }: TravelLoveIllustrationProps) {
-  const id = useId();
-  const textureId = `travel-paper-${id.replace(/:/g, "")}`;
+  const textureId = useSvgId("travel-paper");
 
   /*
    * Small heart above the airplane.
@@ -58,35 +58,7 @@ export function TravelLoveIllustration({
             No external image and deterministic because the
             turbulence seed is fixed.
         ===================================================== */}
-        <filter
-          id={textureId}
-          x="-10%"
-          y="-10%"
-          width="120%"
-          height="120%"
-        >
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.035 0.075"
-            numOctaves="2"
-            seed="19"
-            result="paperNoise"
-          />
-
-          <feColorMatrix
-            in="paperNoise"
-            type="saturate"
-            values="0"
-            result="grayNoise"
-          />
-
-          <feComponentTransfer in="grayNoise">
-            <feFuncA
-              type="table"
-              tableValues="0 0.045"
-            />
-          </feComponentTransfer>
-        </filter>
+        <PaperGrainFilter id={textureId} seed={19} opacity={0.045} />
       </defs>
 
       {/* =====================================================

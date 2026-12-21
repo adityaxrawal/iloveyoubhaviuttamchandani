@@ -1,4 +1,5 @@
-import { useId } from "react";
+import { PaperGrainFilter } from "./shared/PaperGrainFilter";
+import { useSvgId } from "./shared/useSvgId";
 import "./CelebrationChampagneIllustration.css";
 
 export interface CelebrationChampagneIllustrationProps {
@@ -14,10 +15,8 @@ export function CelebrationChampagneIllustration({
   showPaper = true,
   ariaLabel = "Hand-drawn champagne glasses with hearts and celebration marks",
 }: CelebrationChampagneIllustrationProps) {
-  const id = useId();
-
-  const textureId = `champagne-paper-${id.replace(/:/g, "")}`;
-  const heartId = `champagne-heart-${id.replace(/:/g, "")}`;
+  const textureId = useSvgId("champagne-paper");
+  const heartId = useSvgId("champagne-heart");
 
   /*
    * Main heart geometry.
@@ -63,35 +62,7 @@ export function CelebrationChampagneIllustration({
             deterministic.
         ===================================================== */}
 
-        <filter
-          id={textureId}
-          x="-10%"
-          y="-10%"
-          width="120%"
-          height="120%"
-        >
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.035 0.075"
-            numOctaves="2"
-            seed="41"
-            result="noise"
-          />
-
-          <feColorMatrix
-            in="noise"
-            type="saturate"
-            values="0"
-            result="grayNoise"
-          />
-
-          <feComponentTransfer in="grayNoise">
-            <feFuncA
-              type="table"
-              tableValues="0 0.04"
-            />
-          </feComponentTransfer>
-        </filter>
+        <PaperGrainFilter id={textureId} seed={41} opacity={0.04} />
 
         {/* Main heart geometry defined exactly once */}
         <path

@@ -1,4 +1,5 @@
-import { useId } from "react";
+import { PaperGrainFilter } from "./shared/PaperGrainFilter";
+import { useSvgId } from "./shared/useSvgId";
 import "./LoveMessageBubblesIllustration.css";
 
 export interface LoveMessageBubblesIllustrationProps {
@@ -14,8 +15,7 @@ export function LoveMessageBubblesIllustration({
   showPaper = true,
   ariaLabel = "Hand-drawn love message bubbles with a heart",
 }: LoveMessageBubblesIllustrationProps) {
-  const id = useId();
-  const textureId = `message-paper-${id.replace(/:/g, "")}`;
+  const textureId = useSvgId("message-paper");
 
   return (
     <svg
@@ -29,34 +29,7 @@ export function LoveMessageBubblesIllustration({
     >
       <defs>
         {/* Fixed seed keeps the paper texture deterministic. */}
-        <filter
-          id={textureId}
-          x="-10%"
-          y="-10%"
-          width="120%"
-          height="120%"
-        >
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.035 0.075"
-            numOctaves="2"
-            seed="31"
-            result="paperNoise"
-          />
-
-          <feColorMatrix
-            in="paperNoise"
-            type="saturate"
-            values="0"
-          />
-
-          <feComponentTransfer>
-            <feFuncA
-              type="table"
-              tableValues="0 0.035"
-            />
-          </feComponentTransfer>
-        </filter>
+        <PaperGrainFilter id={textureId} seed={31} opacity={0.035} />
       </defs>
 
       {/* =====================================================
