@@ -11,18 +11,37 @@ interface Point {
 /** Where, down the screen, the needle sits while you read. */
 const NEEDLE_AT = 0.62;
 
-/** A flowing curve through every anchor, swinging out to the sides between scenes. */
-function buildPath(points: Point[], width: number): string {
-  if (points.length === 0) return "";
-  let d = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
-  for (let i = 1; i < points.length; i++) {
-    const a = points[i - 1];
-    const b = points[i];
+/**
+ * A smooth curve through every anchor (Catmull-Rom, so there are no kinks
+ * where the thread passes a scene). Long drops get a gentle wave, so the
+ * thread never hangs dead straight down the margin.
+ */
+function buildPath(anchors: Point[], width: number): string {
+  if (anchors.length === 0) return "";
+  const points: Point[] = [anchors[0]];
+  for (let i = 1; i < anchors.length; i++) {
+    const a = anchors[i - 1];
+    const b = anchors[i];
     const dy = b.y - a.y;
-    const swing = (i % 2 === 0 ? 1 : -1) * Math.min(width * 0.28, Math.abs(dy) * 0.4);
-    const c1 = { x: a.x + swing, y: a.y + dy * 0.4 };
-    const c2 = { x: b.x - swing, y: b.y - dy * 0.4 };
-    d += ` C ${c1.x.toFixed(1)} ${c1.y.toFixed(1)}, ${c2.x.toFixed(1)} ${c2.y.toFixed(1)}, ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
+    if (dy > 500) {
+      const waves = Math.floor(dy / 500);
+      for (let k = 1; k <= waves; k++) {
+        const t = k / (waves + 1);
+        const side = k % 2 === 0 ? 1 : -1;
+        points.push({ x: a.x + (b.x - a.x) * t + side * width * 0.025, y: a.y + dy * t });
+      }
+    }
+    points.push(b);
+  }
+  let d = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
+  for (let i = 0; i < points.length - 1; i++) {
+    const p0 = points[Math.max(0, i - 1)];
+    const p1 = points[i];
+    const p2 = points[i + 1];
+    const p3 = points[Math.min(points.length - 1, i + 2)];
+    const c1 = { x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6 };
+    const c2 = { x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6 };
+    d += ` C ${c1.x.toFixed(1)} ${c1.y.toFixed(1)}, ${c2.x.toFixed(1)} ${c2.y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
   }
   return d;
 }

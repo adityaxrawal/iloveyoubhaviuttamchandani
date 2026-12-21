@@ -27,7 +27,7 @@ export default function Kisses({ almanac }: { almanac: Almanac }) {
 
   return (
     <section ref={ref} className={reduceMotion ? styles.sceneStatic : styles.scene} aria-labelledby="kiss-title">
-      <span className={page.anchor} data-thread="" style={{ left: "95%", top: "1%" }} />
+      <span className={page.anchor} data-thread="" style={{ left: "3%", top: "1%" }} />
       <div className={styles.stage}>
         <h2 id="kiss-title" className={styles.heading}>
           <span ref={countRef} className={`${page.display} ${styles.count}`}>
@@ -53,7 +53,7 @@ export default function Kisses({ almanac }: { almanac: Almanac }) {
           sirf 😘.
         </p>
       </div>
-      <span className={page.anchor} data-thread="" style={{ left: "5%", top: "99%" }} />
+      <span className={page.anchor} data-thread="" style={{ left: "3%", top: "99%" }} />
     </section>
   );
 }

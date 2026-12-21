@@ -66,10 +66,9 @@ function Tag({
   );
 }
 
-function Line({ items, almanac, sway, anchors }: { items: Word[]; almanac: Almanac; sway: MotionValue<number>; anchors: boolean }) {
+function Line({ items, almanac, sway }: { items: Word[]; almanac: Almanac; sway: MotionValue<number> }) {
   return (
     <div className={styles.line}>
-      {anchors && <span className={page.anchor} data-thread="" style={{ left: "0%", top: "1.2rem" }} />}
       <svg viewBox="0 0 1000 120" preserveAspectRatio="none" className={styles.rope} aria-hidden="true">
         <path d="M 0 20 Q 500 120 1000 20" />
       </svg>
@@ -84,7 +83,6 @@ function Line({ items, almanac, sway, anchors }: { items: Word[]; almanac: Alman
           />
         ))}
       </div>
-      {anchors && <span className={page.anchor} data-thread="" style={{ left: "100%", top: "1.2rem" }} />}
     </div>
   );
 }
@@ -103,6 +101,8 @@ export default function Clothesline({ almanac }: { almanac: Almanac }) {
 
   return (
     <section ref={ref} className={styles.scene} aria-labelledby="words-title">
+      <span className={page.anchor} data-thread="" style={{ left: "3%", top: "0%" }} />
+      <span className={page.anchor} data-thread="" style={{ left: "3%", top: "100%" }} />
       <h2 id="words-title" className={`${page.display} ${styles.title}`}>
         Humari dictionary
       </h2>
@@ -110,7 +110,7 @@ export default function Clothesline({ almanac }: { almanac: Almanac }) {
         Yeh shabd kisi aur ki dictionary mein nahi hain. Kisi pe bhi tap karo.
       </p>
       {rows.map((items, i) => (
-        <Line key={i} items={items} almanac={almanac} sway={sway} anchors={i === 0} />
+        <Line key={i} items={items} almanac={almanac} sway={sway} />
       ))}
     </section>
   );

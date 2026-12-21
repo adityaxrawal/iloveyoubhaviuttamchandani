@@ -72,6 +72,13 @@
   stroke-width: 1.1;
 }
 
+.ring {
+  fill: none;
+  stroke: var(--sindoor);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+
 .pin {
   fill: var(--brass);
   stroke: #6d4c10;

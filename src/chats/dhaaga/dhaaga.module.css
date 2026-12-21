@@ -65,6 +65,7 @@
   font-family: var(--hand);
   font-size: clamp(1.15rem, 2.4vw, 1.45rem);
   line-height: 1.35;
+  text-wrap: balance;
 }
 
 .her {

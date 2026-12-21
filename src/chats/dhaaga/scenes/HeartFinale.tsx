@@ -68,14 +68,14 @@ export default function HeartFinale({ almanac }: { almanac: Almanac }) {
       }
 
       // The pins: brass heads with a glint.
-      const r = Math.max(2, size / 260);
+      const r = Math.max(2.6, size / 200);
       for (let i = 0; i < n; i++) {
         const p = at(i);
-        ctx.fillStyle = "#7a5410";
+        ctx.fillStyle = "rgba(70, 40, 0, 0.55)";
         ctx.beginPath();
-        ctx.arc(p.x + r * 0.25, p.y + r * 0.35, r, 0, Math.PI * 2);
+        ctx.arc(p.x + r * 0.35, p.y + r * 0.5, r, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = "#d4a843";
+        ctx.fillStyle = "#b98a2e";
         ctx.beginPath();
         ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
         ctx.fill();

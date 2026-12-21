@@ -56,6 +56,13 @@ export default function Clock({ almanac }: { almanac: Almanac }) {
   const progress = useTransform(scrollYProgress, [0.05, 0.75], [0, 1], { clamp: true });
   const full = useTransform(scrollYProgress, () => 1);
   const peakGlow = useTransform(progress, [0.85, 1], [0, 1]);
+  // Last of all, the thread is taken once round the outside, pin to pin.
+  const ring = useTransform(progress, [0.9, 1], [0, 1]);
+  const ringPath =
+    Array.from({ length: 25 }, (_, h) => {
+      const p = pin(h % 24);
+      return `${h === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
+    }).join(" ");
 
   const totals = almanac.hours.map((h) => h.him + h.her);
   const max = Math.max(...totals);
@@ -65,7 +72,7 @@ export default function Clock({ almanac }: { almanac: Almanac }) {
 
   return (
     <section ref={ref} className={reduceMotion ? styles.sceneStatic : styles.scene} aria-labelledby="clock-title">
-      <span className={page.anchor} data-thread="" style={{ left: "5%", top: "2%" }} />
+      <span className={page.anchor} data-thread="" style={{ left: "3%", top: "2%" }} />
       <div className={styles.stage}>
         <div className={styles.words}>
           <h2 id="clock-title" className={`${page.display} ${styles.big}`}>
@@ -96,6 +103,7 @@ export default function Clock({ almanac }: { almanac: Almanac }) {
                 peak={h === peak}
               />
             ))}
+            <motion.path d={ringPath} className={styles.ring} style={{ pathLength: reduceMotion ? 1 : ring }} />
             {totals.map((_, h) => {
               const p = pin(h);
               return <circle key={h} cx={p.x} cy={p.y} r={h % 6 === 0 ? 6 : 4.5} className={styles.pin} />;
@@ -121,7 +129,7 @@ export default function Clock({ almanac }: { almanac: Almanac }) {
           </figcaption>
         </figure>
       </div>
-      <span className={page.anchor} data-thread="" style={{ left: "95%", top: "98%" }} />
+      <span className={page.anchor} data-thread="" style={{ left: "3%", top: "98%" }} />
     </section>
   );
 }
