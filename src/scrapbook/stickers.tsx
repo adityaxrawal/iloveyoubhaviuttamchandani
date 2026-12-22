@@ -7,14 +7,16 @@ import t from "./stickers.module.css";
  * recoloured toward the page's red and given a white sticker edge.
  */
 
-export type StickerName =
-  | "heart_with_ribbon"
-  | "heart_on_fire"
-  | "love_letter"
-  | "ribbon"
-  | "rose"
-  | "teddy_bear"
-  | "sparkles";
+export type VintageName =
+  | "floral-heart"
+  | "silhouette-heart"
+  | "hearts-gift"
+  | "cupid-postman"
+  | "cherub-banner"
+  | "forget-me-not";
+
+const srcOf = (name: VintageName) =>
+  `/scrapbook/vintage/${name}.png`;
 
 export function Sticker({
   name,
@@ -22,7 +24,7 @@ export function Sticker({
   tagSide = "bottom",
   tagTilt = -4,
 }: {
-  name: StickerName;
+  name: VintageName;
   /** A handwritten paper tag stuck beside the sticker. */
   tag?: ReactNode;
   tagSide?: "bottom" | "top";
@@ -30,7 +32,7 @@ export function Sticker({
 }) {
   return (
     <div className={t.sticker}>
-      <img src={`/scrapbook/stickers/${name}.png`} alt="" draggable={false} className={t.art} />
+      <img src={srcOf(name)} alt="" draggable={false} className={t.art} />
       {tag && (
         <p className={t.tag} data-side={tagSide} style={{ "--tilt": `${tagTilt}deg` } as CSSProperties}>
           {tag}
@@ -40,7 +42,7 @@ export function Sticker({
   );
 }
 
-/** The love-letter sticker; tap it and the hug note slides out. */
+/** Cupid with his trunk of hearts; tap him and the hug note slides out. */
 export function HugLetterSticker({ open }: { open: boolean }) {
   return (
     <div className={t.hug} data-open={open ? "true" : undefined}>
@@ -48,7 +50,7 @@ export function HugLetterSticker({ open }: { open: boolean }) {
         <p>consider this a really long, really tight hug.</p>
         <span>squeeze ♥</span>
       </div>
-      <img src="/scrapbook/stickers/love_letter.png" alt="" draggable={false} className={t.art} />
+      <img src="/scrapbook/vintage/cupid-postman.png" alt="" draggable={false} className={t.art} />
       <p className={t.tag} data-side="bottom" style={{ "--tilt": "-3deg" } as CSSProperties}>
         open when you need a hug
       </p>

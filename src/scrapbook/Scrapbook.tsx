@@ -177,7 +177,7 @@ const PIECES: PieceSpec[] = [
     depth: 1,
     flat: true,
     render: () => (
-      <Sticker name="heart_with_ribbon" tag={<>so much love for you, it doesn&rsquo;t fit</>} tagTilt={-3} />
+      <Sticker name="floral-heart" tag={<>so much love for you, it doesn&rsquo;t fit</>} tagTilt={-3} />
     ),
   },
   {
@@ -185,7 +185,7 @@ const PIECES: PieceSpec[] = [
     desk: { x: 440, y: 612, w: 106, r: 8 },
     depth: 1,
     flat: true,
-    render: () => <Sticker name="heart_on_fire" tag={<>you&rsquo;re my perfect match</>} tagTilt={5} />,
+    render: () => <Sticker name="silhouette-heart" tag={<>you&rsquo;re my perfect match</>} tagTilt={5} />,
   },
   {
     id: "house",
@@ -258,7 +258,7 @@ const PIECES: PieceSpec[] = [
   },
   {
     id: "envelope",
-    desk: { x: 1452, y: 628, w: 136, r: -6 },
+    desk: { x: 1462, y: 610, w: 120, r: -4 },
     phone: { x: 80, y: 89, w: 26, r: -6 },
     depth: 1,
     z: 5,
@@ -268,7 +268,7 @@ const PIECES: PieceSpec[] = [
   },
   {
     id: "note-right",
-    desk: { x: 1418, y: 818, w: 140, r: 4 },
+    desk: { x: 1330, y: 846, w: 130, r: 4 },
     depth: 0.9,
     z: 6,
     render: () => (
@@ -283,24 +283,24 @@ const PIECES: PieceSpec[] = [
   },
   {
     id: "sparkles",
-    desk: { x: 470, y: 74, w: 72, r: 8 },
-    depth: 0.7,
+    desk: { x: 482, y: 92, w: 140, r: 6 },
+    depth: 0.9,
     flat: true,
-    render: () => <Sticker name="sparkles" />,
+    render: () => <Sticker name="cherub-banner" />,
   },
   {
     id: "teddy",
-    desk: { x: 456, y: 808, w: 80, r: -6 },
+    desk: { x: 450, y: 800, w: 104, r: -6 },
     depth: 0.9,
     flat: true,
-    render: () => <Sticker name="teddy_bear" />,
+    render: () => <Sticker name="forget-me-not" />,
   },
   {
     id: "rose",
-    desk: { x: 1536, y: 790, w: 60, r: 12 },
+    desk: { x: 1520, y: 812, w: 150, r: 8 },
     depth: 0.9,
     flat: true,
-    render: () => <Sticker name="rose" />,
+    render: () => <Sticker name="hearts-gift" />,
   },
   {
     id: "squiggle",
@@ -583,7 +583,6 @@ function ScrapbookPage({ skipIntro, onReplay }: { skipIntro: boolean; onReplay: 
                     onBodyProgress={onBodyProgress}
                   />
                 )}
-                <img src="/scrapbook/stickers/ribbon.png" alt="" draggable={false} className={s.letterBow} />
                 <div className={s.letterKiss} aria-hidden="true">
                   <Kiss id="letter" />
                 </div>
