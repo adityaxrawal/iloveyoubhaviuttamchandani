@@ -38,6 +38,11 @@
 }
 
 /* The usual card, with the body scrolling along as it types. */
+.embedded.scroll .card,
+.embedded.scroll .cardContent {
+  min-height: 0;
+}
+
 .embedded.scroll .body {
   min-height: 0;
   overflow-y: auto;

@@ -85,7 +85,7 @@ const PIECES: PieceSpec[] = [
   {
     id: "polaroid-1",
     desk: { x: 21, y: 30, w: 14, r: -7 },
-    phone: { x: 13, y: 7, w: 26, r: -10 },
+    phone: { x: 15, y: 10, w: 25, r: -10 },
     depth: 1.4,
     render: () => (
       <Polaroid src="/anniversary/photo-1.jpg" alt="Us, close together" caption="you & me ♡" tapeAngle={-8} />
@@ -116,7 +116,7 @@ const PIECES: PieceSpec[] = [
   {
     id: "heart-note",
     desk: { x: 20.5, y: 68, w: 17, r: -5 },
-    phone: { x: 17, y: 94, w: 32, r: 6 },
+    phone: { x: 18, y: 92, w: 30, r: 6 },
     depth: 1.1,
     render: () => <HeartNote />,
   },
@@ -150,7 +150,7 @@ const PIECES: PieceSpec[] = [
   {
     id: "love-card",
     desk: { x: 77, y: 18, w: 10.5, r: 10 },
-    phone: { x: 87, y: 7, w: 21, r: 12 },
+    phone: { x: 86, y: 9, w: 19, r: 12 },
     depth: 1.4,
     render: () => <LoveCard />,
   },
@@ -183,7 +183,7 @@ const PIECES: PieceSpec[] = [
   {
     id: "envelope",
     desk: { x: 90, y: 72, w: 13, r: -7 },
-    phone: { x: 82, y: 94, w: 30, r: -8 },
+    phone: { x: 80, y: 91, w: 29, r: -8 },
     depth: 1.5,
     z: 7,
     tap: "envelope",
