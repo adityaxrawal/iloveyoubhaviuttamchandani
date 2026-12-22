@@ -54,14 +54,61 @@ export default function PlayerProvider({ children }: { children: ReactNode }) {
   const pausedByReader = useRef(false);
   /** The needle starts the song only until it has played once. */
   const hasPlayed = useRef(false);
+  /** How much of the song has downloaded, 0 to 1. */
+  const [loaded, setLoaded] = useState(0);
+  /** True once the whole song is here and ready to play at once. */
+  const [ready, setReady] = useState(!SONG_URL);
 
   useEffect(() => {
     if (!SONG_URL) return;
-    const audio = new Audio(SONG_URL);
+    const audio = new Audio();
     audio.loop = true;
-    // Load it now, so it can start the instant the needle lands.
     audio.preload = "auto";
     audioRef.current = audio;
+
+    // Download the whole song before the page opens, so it can start the
+    // instant the needle lands instead of waiting on the network.
+    let cancelled = false;
+    let objectUrl: string | null = null;
+    let fallback = 0;
+    const finish = () => {
+      if (cancelled) return;
+      window.clearTimeout(fallback);
+      setLoaded(1);
+      setReady(true);
+    };
+    const download = async () => {
+      const response = await fetch(SONG_URL);
+      if (!response.ok || !response.body) throw new Error(`song: ${response.status}`);
+      const total = Number(response.headers.get("content-length")) || 0;
+      const reader = response.body.getReader();
+      const chunks: Uint8Array<ArrayBuffer>[] = [];
+      let received = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (cancelled) return;
+        if (done) break;
+        chunks.push(value);
+        received += value.byteLength;
+        // Without a size from the server, ease towards the end instead.
+        setLoaded(total ? Math.min(0.99, received / total) : Math.min(0.95, received / (received + 2_000_000)));
+      }
+      const blob = new Blob(chunks, { type: response.headers.get("content-type") ?? "audio/mpeg" });
+      objectUrl = URL.createObjectURL(blob);
+      audio.src = objectUrl;
+    };
+    download()
+      .catch(() => {
+        // Stream it the usual way instead; the page must never wait forever.
+        if (!cancelled) audio.src = SONG_URL;
+      })
+      .finally(() => {
+        if (cancelled) return;
+        audio.addEventListener("canplaythrough", finish, { once: true });
+        audio.load();
+        // Some browsers never fire canplaythrough without a gesture.
+        fallback = window.setTimeout(finish, 2500);
+      });
     const onPlaying = () => {
       if (!wantRef.current) return;
       hasPlayed.current = true;
@@ -77,10 +124,15 @@ export default function PlayerProvider({ children }: { children: ReactNode }) {
     audio.addEventListener("playing", onPlaying);
     audio.addEventListener("pause", onPause);
     return () => {
+      cancelled = true;
+      window.clearTimeout(fallback);
       audio.removeEventListener("playing", onPlaying);
       audio.removeEventListener("pause", onPause);
+      audio.removeEventListener("canplaythrough", finish);
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
       wantRef.current = false;
       audio.pause();
+      audio.removeAttribute("src");
       void graphRef.current?.context.close();
       graphRef.current = null;
     };
@@ -168,10 +220,12 @@ export default function PlayerProvider({ children }: { children: ReactNode }) {
   // playing it, so the needle is allowed to start it later.
   useEffect(() => {
     const prepare = () => {
-      for (const type of GESTURES) window.removeEventListener(type, prepare, true);
       const audio = audioRef.current;
       if (!audio) return;
       buildGraph();
+      // Still downloading: prepare it on the next click, tap or key instead.
+      if (!audio.src) return;
+      for (const type of GESTURES) window.removeEventListener(type, prepare, true);
       if (audio.paused && !wantRef.current) {
         // Start and stop in the same moment: nothing is heard, and the
         // browser now trusts this song to play.
@@ -220,8 +274,8 @@ export default function PlayerProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const player = useMemo<Player>(
-    () => ({ playing, volume, available: Boolean(SONG_URL), toggle, autoplay, setVolume, levels }),
-    [playing, volume, toggle, autoplay, setVolume, levels],
+    () => ({ playing, volume, available: Boolean(SONG_URL), loaded, ready, toggle, autoplay, setVolume, levels }),
+    [playing, volume, loaded, ready, toggle, autoplay, setVolume, levels],
   );
 
   return <PlayerContext.Provider value={player}>{children}</PlayerContext.Provider>;

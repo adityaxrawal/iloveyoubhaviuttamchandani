@@ -1,0 +1,89 @@
+/* The loader that plays while our song downloads. It sits over the whole page. */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1.8rem;
+  background: var(--maroon-deep);
+}
+
+.deck {
+  position: relative;
+  z-index: 1;
+  width: min(62vw, 300px);
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 24px 40px rgba(30, 0, 6, 0.55));
+}
+
+.track {
+  fill: none;
+  stroke: rgba(217, 168, 91, 0.18);
+  stroke-width: 2;
+}
+
+.ring {
+  fill: none;
+  stroke: var(--gold-light);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px rgba(241, 207, 142, 0.55));
+}
+
+.groove {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.07);
+  stroke-width: 1.4;
+}
+
+.labelRing {
+  fill: none;
+  stroke: rgba(241, 207, 142, 0.6);
+  stroke-width: 0.8;
+}
+
+.labelTitle {
+  fill: var(--gold-light);
+  font: 11px var(--display);
+  text-anchor: middle;
+}
+
+.labelSmall {
+  fill: var(--cream-dim);
+  font: 600 6px var(--sans);
+  letter-spacing: 0.2em;
+  text-anchor: middle;
+  text-transform: uppercase;
+}
+
+.armTube {
+  fill: none;
+  stroke: url(#loader-metal);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+}
+
+.caption {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(1.4rem, 3.2vw, 1.9rem);
+  color: var(--cream);
+}
+
+.percent {
+  margin: 0;
+  font: 600 0.85rem var(--sans);
+  letter-spacing: 0.24em;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}

@@ -7,6 +7,10 @@ export interface Player {
   volume: number;
   /** False when no song file is in the audio folder. */
   available: boolean;
+  /** How much of the song has downloaded, 0 to 1. */
+  loaded: number;
+  /** True once the whole song has downloaded and can start at once. */
+  ready: boolean;
   toggle: () => void;
   /**
    * The needle has landed on the record. Starts the song if it has never

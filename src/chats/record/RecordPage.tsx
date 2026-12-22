@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef } from "react";
-import { useReducedMotion } from "motion/react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, useReducedMotion } from "motion/react";
 import Lenis from "lenis";
 import metrics from "../data/metrics.json";
 import type { AnalysisResult } from "../lib/types";
 import { buildAlmanac } from "./data";
 import PlayerProvider from "./PlayerProvider";
+import { usePlayer } from "./playerContext";
+import Loader from "./Loader";
 import MiniPlayer from "./MiniPlayer";
 import Tracklist from "./Tracklist";
 import Sleeve from "./tracks/Sleeve";
@@ -25,9 +27,27 @@ function Gap() {
 
 /** /texting: "Tuned to You", our year of messages pressed onto a record. */
 export default function RecordPage() {
+  return (
+    <PlayerProvider>
+      <Record />
+    </PlayerProvider>
+  );
+}
+
+const SCROLL_KEYS = [" ", "PageDown", "PageUp", "ArrowDown", "ArrowUp", "End", "Home"];
+
+function Record() {
   const reduceMotion = useReducedMotion();
+  const player = usePlayer();
   const almanac = useMemo(() => buildAlmanac(metrics as unknown as AnalysisResult), []);
   const lenisRef = useRef<Lenis | null>(null);
+  // The loader stays up until the whole song has downloaded.
+  const [loading, setLoading] = useState(player.available);
+  const loadingRef = useRef(loading);
+  const finishLoading = useCallback(() => {
+    loadingRef.current = false;
+    setLoading(false);
+  }, []);
 
   // Always open at the sleeve, whatever scroll position the browser remembers.
   useEffect(() => {
@@ -35,11 +55,34 @@ export default function RecordPage() {
     window.scrollTo(0, 0);
   }, []);
 
+  // While the song downloads, the page holds still at the sleeve.
+  useEffect(() => {
+    if (!loading) return;
+    const block = (e: Event) => e.preventDefault();
+    const blockKeys = (e: KeyboardEvent) => {
+      if (SCROLL_KEYS.includes(e.key)) e.preventDefault();
+    };
+    const toTop = () => {
+      if (window.scrollY !== 0) window.scrollTo(0, 0);
+    };
+    window.addEventListener("wheel", block, { passive: false });
+    window.addEventListener("touchmove", block, { passive: false });
+    window.addEventListener("keydown", blockKeys);
+    window.addEventListener("scroll", toTop);
+    return () => {
+      window.removeEventListener("wheel", block);
+      window.removeEventListener("touchmove", block);
+      window.removeEventListener("keydown", blockKeys);
+      window.removeEventListener("scroll", toTop);
+    };
+  }, [loading]);
+
   // Heavy, smooth scrolling, like a hand on a platter.
   useEffect(() => {
     if (reduceMotion) return;
     const lenis = new Lenis({ lerp: 0.085, smoothWheel: true, wheelMultiplier: 0.9 });
     lenisRef.current = lenis;
+    if (loadingRef.current) lenis.stop();
     let frame = 0;
     const raf = (time: number) => {
       lenis.raf(time);
@@ -53,6 +96,10 @@ export default function RecordPage() {
     };
   }, [reduceMotion]);
 
+  useEffect(() => {
+    if (!loading) lenisRef.current?.start();
+  }, [loading]);
+
   const jump = useCallback((id: string) => {
     const el = document.getElementById(id);
     if (!el) return;
@@ -61,25 +108,26 @@ export default function RecordPage() {
   }, []);
 
   return (
-    <PlayerProvider>
-      <main className={styles.page}>
-        {/* React hoists this into <head>. */}
-        <link rel="stylesheet" href={FONTS} precedence="default" />
-        <div className={styles.velvet} aria-hidden="true" />
-        <Tracklist onJump={jump} />
-        <MiniPlayer />
-        <Sleeve almanac={almanac} />
-        <Equaliser almanac={almanac} />
-        <Gap />
-        <NoSkips almanac={almanac} />
-        <Gap />
-        <Duet almanac={almanac} />
-        <Gap />
-        <Words almanac={almanac} />
-        <Gap />
-        <Hidden almanac={almanac} />
-        <Outro almanac={almanac} />
-      </main>
-    </PlayerProvider>
+    <main className={styles.page}>
+      {/* React hoists this into <head>. */}
+      <link rel="stylesheet" href={FONTS} precedence="default" />
+      <div className={styles.velvet} aria-hidden="true" />
+      <AnimatePresence>
+        {loading && <Loader key="loader" loaded={player.loaded} ready={player.ready} onDone={finishLoading} />}
+      </AnimatePresence>
+      <Tracklist onJump={jump} />
+      <MiniPlayer />
+      <Sleeve almanac={almanac} />
+      <Equaliser almanac={almanac} />
+      <Gap />
+      <NoSkips almanac={almanac} />
+      <Gap />
+      <Duet almanac={almanac} />
+      <Gap />
+      <Words almanac={almanac} />
+      <Gap />
+      <Hidden almanac={almanac} />
+      <Outro almanac={almanac} />
+    </main>
   );
 }
