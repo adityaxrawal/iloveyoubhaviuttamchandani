@@ -44,9 +44,6 @@ export default function RecordPage() {
 
   useEffect(() => {
     if (unwrapped) return;
-    const root = document.documentElement;
-    const before = root.style.overflow;
-    root.style.overflow = "hidden";
     // Start at the sleeve, whatever scroll position the browser brought back.
     const toTop = () => {
       if (window.scrollY !== 0) window.scrollTo(0, 0);
@@ -71,7 +68,6 @@ export default function RecordPage() {
     window.addEventListener("pointerup", open);
     window.addEventListener("keyup", open);
     return () => {
-      root.style.overflow = before;
       cancelAnimationFrame(frame);
       window.removeEventListener("load", toTop);
       window.removeEventListener("scroll", toTop);
