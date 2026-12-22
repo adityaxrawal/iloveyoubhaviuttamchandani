@@ -124,3 +124,32 @@
     animation: none;
   }
 }
+
+/* two felted hearts, the back one smaller and turned */
+.felt {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.25;
+}
+
+.felt .tag {
+  position: absolute;
+  left: 18%;
+  bottom: -6%;
+}
+
+.feltBack {
+  position: absolute;
+  width: 58%;
+  right: 0;
+  top: 0;
+  transform: rotate(14deg);
+}
+
+.feltFront {
+  position: absolute;
+  width: 70%;
+  left: 0;
+  bottom: 8%;
+  transform: rotate(-8deg);
+}

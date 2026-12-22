@@ -76,27 +76,9 @@ export function IntroEnvelope({ onOpen }: { onOpen: () => void }) {
 }
 
 /** A wax seal, AB1223, pressed with our initials. */
+/** A real-looking wax seal pressed with A♥B (rendered for this page). */
 export function WaxSealArt({ id }: { id: string }) {
-  const blob =
-    "M50 4C62 3 70 9 79 13 88 18 95 28 96 40 98 51 95 60 92 70 87 80 79 88 68 93 58 97 46 98 35 94 24 90 13 84 8 72 3 61 2 50 5 39 9 26 17 16 28 9 35 5 43 4 50 4Z";
-  return (
-    <svg viewBox="0 0 100 100" className={m.waxArt} aria-hidden="true">
-      <defs>
-        <radialGradient id={`wax-${id}`} cx="38%" cy="32%" r="75%">
-          <stop offset="0" stopColor="#d8344b" />
-          <stop offset="0.55" stopColor="#ab1223" />
-          <stop offset="1" stopColor="#6e0b18" />
-        </radialGradient>
-      </defs>
-      <path d={blob} fill={`url(#wax-${id})`} />
-      <circle cx="50" cy="51" r="31" fill="none" stroke="#7a0d1b" strokeWidth="3" opacity="0.7" />
-      <circle cx="50" cy="51" r="31" fill="none" stroke="#ef8796" strokeWidth="1" opacity="0.45" transform="translate(-1 -1)" />
-      <text x="50" y="60" textAnchor="middle" className={m.waxText}>
-        A♥B
-      </text>
-      <ellipse cx="34" cy="26" rx="12" ry="6" fill="#fff" opacity="0.22" transform="rotate(-30 34 26)" />
-    </svg>
-  );
+  return <img src="/scrapbook/art/wax-seal.png" alt="" draggable={false} data-seal={id} className={m.waxArt} />;
 }
 
 /* ------------------------------------------------------------------ */

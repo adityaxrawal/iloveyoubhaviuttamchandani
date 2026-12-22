@@ -158,7 +158,8 @@
   width: 100%;
   height: 100%;
   overflow: visible;
-  filter: drop-shadow(0 2px 2px rgba(50, 0, 8, 0.45));
+  object-fit: contain;
+  filter: drop-shadow(0 2px 2px rgba(50, 0, 8, 0.45)) drop-shadow(0 5px 8px rgba(50, 0, 8, 0.18));
 }
 
 .waxText {
@@ -792,10 +793,10 @@
 
 .letterSeal {
   position: absolute;
-  left: 41.5%;
-  bottom: 10.5%;
+  left: 40.5%;
+  bottom: -5%;
   z-index: 5;
-  width: 17%;
+  width: 19%;
   aspect-ratio: 1;
   pointer-events: none;
   animation: seal-press 0.7s cubic-bezier(0.4, 0, 0.7, 0.2) both;
@@ -916,8 +917,8 @@
   }
 
   .letterSeal {
-    bottom: 14%;
-    width: 15%;
+    bottom: -3%;
+    width: 17%;
   }
 
   .sparkles span {

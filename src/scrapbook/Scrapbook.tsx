@@ -17,7 +17,7 @@ import {
 } from "motion/react";
 import PostCard from "../bu/PostCard/PostCard";
 import { Newsprint, PaperSheet, TitleLettering } from "./collage";
-import { HugLetterSticker, Sticker } from "./stickers";
+import { FeltHearts, HugLetterSticker, Sticker } from "./stickers";
 import {
   Kiss,
   PhotoStrip,
@@ -188,11 +188,11 @@ const PIECES: PieceSpec[] = [
   },
   {
     id: "cupid-string",
-    desk: { x: 78, y: 556, w: 104, r: -6 },
+    desk: { x: 80, y: 548, w: 104, r: -6 },
     depth: 0.9,
     z: 4,
     flat: true,
-    render: () => <Sticker name="cupid-love" tag={<>tied to you since past lives</>} tagTilt={-4} />,
+    render: () => <Sticker name="anatomical-heart" tag={<>tied to you since past lives</>} tagTilt={-4} />,
   },
   {
     id: "house",
@@ -258,11 +258,11 @@ const PIECES: PieceSpec[] = [
   },
   {
     id: "crayon",
-    desk: { x: 1180, y: 716, w: 200, r: -5 },
+    desk: { x: 1180, y: 716, w: 190, r: -4 },
     depth: 1,
     z: 3,
     flat: true,
-    render: () => <Sticker name="couple-heart" />,
+    render: () => <FeltHearts tag={<>all of it is yours</>} />,
   },
   {
     id: "envelope",
@@ -580,7 +580,6 @@ function ScrapbookPage({ skipIntro, onReplay }: { skipIntro: boolean; onReplay: 
                 <div className={s.letterBacking2} aria-hidden="true" />
                 <Tape tone="red" angle={-5} style={{ left: "6%", top: "-1.4%", transform: "rotate(var(--tape-r))" }} />
                 <Tape tone="pink" angle={6} style={{ left: "auto", right: "4%", top: "-1%", transform: "rotate(var(--tape-r))" }} />
-                <Tape tone="kraft" angle={-3} style={{ left: "39%", top: "auto", bottom: "-1.6%", transform: "rotate(var(--tape-r))" }} />
                 {scale > 0 && (
                   <PostCard
                     scale={scale}
