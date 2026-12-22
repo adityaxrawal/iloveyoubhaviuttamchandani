@@ -1355,9 +1355,9 @@ svg[data-draw] path {
 .letterBow {
   position: absolute;
   left: 50%;
-  top: -4.2%;
+  top: -6.2%;
   z-index: 4;
-  width: 24%;
+  width: 21%;
   transform: translateX(-50%) rotate(-4deg);
   filter: drop-shadow(0 1px 0.5px rgba(60, 25, 15, 0.35)) drop-shadow(0 5px 7px rgba(60, 25, 15, 0.18));
   pointer-events: none;
