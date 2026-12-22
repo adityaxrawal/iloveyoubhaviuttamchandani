@@ -898,21 +898,26 @@
   }
 
   .stamp {
-    left: 70%;
-    top: 30%;
-    padding: 1.4cqw 3cqw 1.5cqw;
-    border-width: 0.9cqw;
-    border-radius: 1.6cqw;
+    left: 50%;
+    top: 86%;
+    padding: 1cqw 2.6cqw 1.1cqw;
+    border-width: 0.8cqw;
+    border-radius: 1.4cqw;
   }
 
   .stampTop,
   .stampBottom {
-    font-size: 2.4cqw;
+    font-size: 2cqw;
   }
 
   .stampMain {
-    margin: 0.6cqw 0;
-    font-size: 5.6cqw;
+    margin: 0.5cqw 0;
+    font-size: 4.6cqw;
+  }
+
+  .letterSeal {
+    bottom: 14%;
+    width: 15%;
   }
 
   .sparkles span {
