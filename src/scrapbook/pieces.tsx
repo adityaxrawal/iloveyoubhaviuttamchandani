@@ -48,7 +48,7 @@ export function Polaroid({
   );
 }
 
-export function PhotoStrip({ srcs, caption }: { srcs: string[]; caption: string }) {
+export function PhotoStrip({ srcs }: { srcs: string[] }) {
   return (
     <figure className={s.strip}>
       <Tape tone="kraft" style={{ "--tape-r": "4deg" } as CSSProperties} />

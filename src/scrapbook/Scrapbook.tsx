@@ -104,7 +104,6 @@ const PIECES: PieceSpec[] = [
     render: () => (
       <PhotoStrip
         srcs={["/anniversary/film-1.jpg", "/anniversary/film-2.jpg", "/anniversary/film-3.jpg"]}
-        caption="us <3!"
       />
     ),
   },
@@ -429,7 +428,6 @@ export default function Scrapbook() {
       <div className={s.letterLayer}>
       <motion.div
         className={s.letter}
-        style={{ "--letter-scale": scale } as CSSProperties}
         initial={reduce ? false : { opacity: 0, y: 30, rotate: -2 }}
         animate={{ opacity: scale ? 1 : 0, y: 0, rotate: -1 }}
         transition={{ type: "spring", stiffness: 120, damping: 16 }}
