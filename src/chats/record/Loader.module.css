@@ -38,6 +38,52 @@
   }
 }
 
+.spin[data-stopped] {
+  animation-play-state: paused;
+}
+
+/* The record itself is the button. It glows softly while it waits for her. */
+.recordButton {
+  position: relative;
+  z-index: 1;
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.recordButton[data-waiting] {
+  cursor: pointer;
+  animation: beckon 2.4s ease-in-out infinite;
+}
+
+.recordButton:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 6px;
+}
+
+@keyframes beckon {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 0 rgba(241, 207, 142, 0));
+    transform: scale(1);
+  }
+  50% {
+    filter: drop-shadow(0 0 22px rgba(241, 207, 142, 0.45));
+    transform: scale(1.025);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recordButton[data-waiting] {
+    animation: none;
+  }
+}
+
 .track {
   fill: none;
   stroke: rgba(217, 168, 91, 0.18);
@@ -88,6 +134,10 @@
 .caption {
   position: relative;
   z-index: 1;
+  min-height: 4.2rem;
+}
+
+.captionInner {
   display: grid;
   justify-items: center;
   gap: 0.3rem;

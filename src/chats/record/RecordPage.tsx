@@ -19,7 +19,8 @@ import Outro from "./tracks/Outro";
 import styles from "./record.module.css";
 
 /** Only this page uses these, so they load here rather than in index.html. */
-const FONTS = "https://fonts.googleapis.com/css2?family=Gloock&family=Syne:wght@500;600;700&display=swap";
+const FONTS =
+  "https://fonts.googleapis.com/css2?family=Gloock&family=Syne:wght@500;600;700&display=swap";
 
 function Gap() {
   return <div className={styles.gap} aria-hidden="true" />;
@@ -34,12 +35,23 @@ export default function RecordPage() {
   );
 }
 
-const SCROLL_KEYS = [" ", "PageDown", "PageUp", "ArrowDown", "ArrowUp", "End", "Home"];
+const SCROLL_KEYS = [
+  " ",
+  "PageDown",
+  "PageUp",
+  "ArrowDown",
+  "ArrowUp",
+  "End",
+  "Home",
+];
 
 function Record() {
   const reduceMotion = useReducedMotion();
   const player = usePlayer();
-  const almanac = useMemo(() => buildAlmanac(metrics as unknown as AnalysisResult), []);
+  const almanac = useMemo(
+    () => buildAlmanac(metrics as unknown as AnalysisResult),
+    [],
+  );
   const lenisRef = useRef<Lenis | null>(null);
   // The loader stays up until the whole song has downloaded.
   const [loading, setLoading] = useState(player.available);
@@ -60,6 +72,8 @@ function Record() {
     if (!loading) return;
     const block = (e: Event) => e.preventDefault();
     const blockKeys = (e: KeyboardEvent) => {
+      // Space and Enter still press the loader's record.
+      if (e.target instanceof HTMLButtonElement) return;
       if (SCROLL_KEYS.includes(e.key)) e.preventDefault();
     };
     const toTop = () => {
@@ -80,7 +94,11 @@ function Record() {
   // Heavy, smooth scrolling, like a hand on a platter.
   useEffect(() => {
     if (reduceMotion) return;
-    const lenis = new Lenis({ lerp: 0.085, smoothWheel: true, wheelMultiplier: 0.9 });
+    const lenis = new Lenis({
+      lerp: 0.085,
+      smoothWheel: true,
+      wheelMultiplier: 0.9,
+    });
     lenisRef.current = lenis;
     if (loadingRef.current) lenis.stop();
     let frame = 0;
@@ -113,7 +131,14 @@ function Record() {
       <link rel="stylesheet" href={FONTS} precedence="default" />
       <div className={styles.velvet} aria-hidden="true" />
       <AnimatePresence>
-        {loading && <Loader key="loader" loaded={player.loaded} ready={player.ready} onDone={finishLoading} />}
+        {loading && (
+          <Loader
+            key="loader"
+            loaded={player.loaded}
+            ready={player.ready}
+            onDone={finishLoading}
+          />
+        )}
       </AnimatePresence>
       <Tracklist onJump={jump} />
       <MiniPlayer />
