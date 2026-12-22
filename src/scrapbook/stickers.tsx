@@ -13,7 +13,8 @@ export type VintageName =
   | "hearts-gift"
   | "cupid-postman"
   | "cherub-banner"
-  | "forget-me-not";
+  | "forget-me-not"
+  | "couple-heart";
 
 const srcOf = (name: VintageName) =>
   `/scrapbook/vintage/${name}.png`;

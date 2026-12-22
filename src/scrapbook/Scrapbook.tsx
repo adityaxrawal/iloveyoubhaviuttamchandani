@@ -19,7 +19,6 @@ import PostCard from "../bu/PostCard/PostCard";
 import { Newsprint, PaperSheet, TitleLettering } from "./collage";
 import { HugLetterSticker, Sticker } from "./stickers";
 import {
-  CrayonCouple,
   Kiss,
   PhotoStrip,
   Polaroid,
@@ -251,10 +250,11 @@ const PIECES: PieceSpec[] = [
   },
   {
     id: "crayon",
-    desk: { x: 1176, y: 724, w: 176, r: -4 },
+    desk: { x: 1180, y: 716, w: 200, r: -5 },
     depth: 1,
     z: 3,
-    render: () => <CrayonCouple />,
+    flat: true,
+    render: () => <Sticker name="couple-heart" />,
   },
   {
     id: "envelope",
