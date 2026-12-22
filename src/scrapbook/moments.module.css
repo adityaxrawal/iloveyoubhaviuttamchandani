@@ -793,8 +793,8 @@
 
 .letterSeal {
   position: absolute;
-  left: 40.5%;
-  bottom: -5%;
+  left: 72%;
+  bottom: -4.5%;
   z-index: 5;
   width: 19%;
   aspect-ratio: 1;
@@ -917,6 +917,7 @@
   }
 
   .letterSeal {
+    left: 70%;
     bottom: -3%;
     width: 17%;
   }

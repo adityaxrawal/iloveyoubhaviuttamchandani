@@ -188,7 +188,7 @@ const PIECES: PieceSpec[] = [
   },
   {
     id: "cupid-string",
-    desk: { x: 80, y: 548, w: 104, r: -6 },
+    desk: { x: 78, y: 536, w: 118, r: -6 },
     depth: 0.9,
     z: 4,
     flat: true,
