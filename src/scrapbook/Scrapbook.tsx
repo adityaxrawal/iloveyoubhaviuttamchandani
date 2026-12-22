@@ -41,11 +41,23 @@ import {
 } from "./pieces";
 import s from "./scrapbook.module.css";
 
-/**
- * Where a piece sits. x and y are the centre of the piece in percent of the
- * page; w is its width in page units (about 1% of the width on a laptop, 1%
- * of the width on a phone); r is its tilt in degrees.
+/*
+ * Layout
+ * ------
+ * Wide screens: everything is placed on a 1600 x 900 design stage that is
+ * scaled to fit the window, so the collage keeps the same composition on
+ * every laptop and monitor. The letter takes the middle third (about x 560
+ * to 1040); the pieces fill the side columns without crowding it.
+ *
+ * Tall screens (phones): the stage fills the screen and positions are in
+ * percent of it. Only the pieces with a `phone` spot are shown, around the
+ * top and bottom edges of the letter.
  */
+
+const STAGE_W = 1600;
+const STAGE_H = 900;
+
+/** Wide-screen spot, in design pixels: centre x, centre y, width, tilt. */
 interface Spot {
   x: number;
   y: number;
@@ -53,164 +65,161 @@ interface Spot {
   r: number;
 }
 
+/** Phone spot, in percent of the screen: centre x, centre y, width, tilt. */
+type PhoneSpot = Spot;
+
 interface PieceSpec {
   id: string;
   desk: Spot;
-  /** Leave out to hide the piece on a phone. */
-  phone?: Spot;
+  phone?: PhoneSpot;
   /** How far it drifts with the pointer; bigger feels closer. */
   depth?: number;
   /** Stacking order to start with. */
   z?: number;
-  render: (ctx: { envelopeOpen: boolean }) => ReactNode;
+  /** Doodles drawn straight on the page can't be picked up. */
+  fixed?: boolean;
   tap?: "envelope";
+  render: (ctx: { envelopeOpen: boolean }) => ReactNode;
 }
 
 const PIECES: PieceSpec[] = [
-  /* ---------------- left of the letter ---------------- */
+  /* ================= left column (x 20 to 540) ================= */
   {
     id: "disco",
-    desk: { x: 6.5, y: 11, w: 7, r: 0 },
-    depth: 0.6,
+    desk: { x: 78, y: 150, w: 92, r: 0 },
+    depth: 0.5,
+    fixed: true,
     render: () => <DiscoBall />,
   },
   {
     id: "favorite",
-    desk: { x: 18, y: 8, w: 14, r: -7 },
-    phone: { x: 50, y: 4, w: 34, r: -4 },
+    desk: { x: 330, y: 118, w: 240, r: -5 },
+    phone: { x: 50, y: 6.5, w: 48, r: -3 },
     depth: 1.1,
     z: 6,
-    render: () => <StickerLabel>my favorite person ↘</StickerLabel>,
+    render: () => <StickerLabel>my favorite person</StickerLabel>,
   },
   {
     id: "polaroid-1",
-    desk: { x: 21, y: 30, w: 14, r: -7 },
-    phone: { x: 15, y: 10, w: 25, r: -10 },
-    depth: 1.4,
+    desk: { x: 212, y: 345, w: 236, r: -6 },
+    phone: { x: 17, y: 12, w: 30, r: -9 },
+    depth: 1.3,
+    z: 4,
     render: () => (
-      <Polaroid src="/anniversary/photo-1.jpg" alt="Us, close together" caption="you & me ♡" tapeAngle={-8} />
+      <Polaroid src="/anniversary/photo-1.jpg" alt="Us, close together" caption="you & me ♡" tapeAngle={-7} />
+    ),
+  },
+  {
+    id: "strip",
+    desk: { x: 462, y: 372, w: 118, r: 5 },
+    depth: 1.2,
+    z: 5,
+    render: () => (
+      <PhotoStrip srcs={["/anniversary/film-1.jpg", "/anniversary/film-2.jpg", "/anniversary/film-3.jpg"]} />
     ),
   },
   {
     id: "stars-left",
-    desk: { x: 4, y: 31, w: 7, r: -8 },
-    depth: 0.5,
+    desk: { x: 64, y: 488, w: 90, r: -8 },
+    depth: 0.4,
+    fixed: true,
     render: () => <StarScatter id="left" />,
   },
   {
-    id: "strip",
-    desk: { x: 8, y: 55, w: 8.5, r: 5 },
-    depth: 1.2,
-    render: () => (
-      <PhotoStrip
-        srcs={["/anniversary/film-1.jpg", "/anniversary/film-2.jpg", "/anniversary/film-3.jpg"]}
-      />
-    ),
-  },
-  {
-    id: "matchbox",
-    desk: { x: 29.5, y: 49, w: 7, r: 12 },
-    depth: 1.3,
-    render: () => <Matchbox />,
-  },
-  {
     id: "heart-note",
-    desk: { x: 20.5, y: 68, w: 17, r: -5 },
-    phone: { x: 18, y: 92, w: 30, r: 6 },
+    desk: { x: 212, y: 648, w: 284, r: -4 },
+    phone: { x: 21, y: 91, w: 38, r: 5 },
     depth: 1.1,
     render: () => <HeartNote />,
   },
   {
+    id: "matchbox",
+    desk: { x: 470, y: 640, w: 108, r: 9 },
+    depth: 1.2,
+    render: () => <Matchbox />,
+  },
+  {
     id: "balloons",
-    desk: { x: 8.5, y: 88, w: 13, r: -6 },
-    depth: 0.8,
+    desk: { x: 200, y: 838, w: 290, r: -3 },
+    depth: 0.7,
     render: () => <LoveBalloons />,
   },
   {
     id: "kiss-left",
-    desk: { x: 29, y: 88, w: 6, r: -16 },
-    phone: { x: 92, y: 30, w: 12, r: 24 },
+    desk: { x: 468, y: 812, w: 96, r: -14 },
+    phone: { x: 91, y: 27, w: 15, r: 22 },
     depth: 0.9,
-    render: () => <Kiss />,
-  },
-  {
-    id: "squiggle-left",
-    desk: { x: 30, y: 14, w: 5, r: 8 },
-    depth: 0.7,
-    render: () => <SquiggleHeart id="left" />,
+    render: () => <Kiss id="left" />,
   },
 
-  /* ---------------- right of the letter ---------------- */
-  {
-    id: "read-me",
-    desk: { x: 72, y: 36, w: 10, r: -4 },
-    depth: 0.8,
-    render: () => <ReadMe />,
-  },
+  /* ================= right column (x 1060 to 1580) ================= */
   {
     id: "love-card",
-    desk: { x: 77, y: 18, w: 10.5, r: 10 },
-    phone: { x: 86, y: 9, w: 19, r: 12 },
-    depth: 1.4,
+    desk: { x: 1142, y: 172, w: 150, r: 9 },
+    phone: { x: 84, y: 11.5, w: 24, r: 11 },
+    depth: 1.3,
+    z: 5,
     render: () => <LoveCard />,
   },
   {
     id: "clipping",
-    desk: { x: 90.5, y: 17, w: 12.5, r: -4 },
-    depth: 1,
+    desk: { x: 1420, y: 158, w: 270, r: -3 },
+    depth: 0.9,
     render: () => <NewsClipping />,
   },
   {
+    id: "read-me",
+    desk: { x: 1160, y: 362, w: 180, r: -3 },
+    depth: 0.6,
+    fixed: true,
+    render: () => <ReadMe />,
+  },
+  {
     id: "polaroid-2",
-    desk: { x: 90.5, y: 46, w: 12.5, r: 6 },
+    desk: { x: 1428, y: 432, w: 224, r: 5 },
     depth: 1.3,
+    z: 4,
     render: () => (
-      <Polaroid src="/anniversary/photo-2.jpg" alt="Us, smiling by the lake" caption="my favourite view" tape="mint" tapeAngle={5} />
+      <Polaroid src="/anniversary/photo-2.jpg" alt="Us, smiling by the lake" caption="my favourite view" tape="mint" tapeAngle={4} />
     ),
   },
   {
     id: "bubble",
-    desk: { x: 74, y: 52, w: 11, r: -6 },
+    desk: { x: 1176, y: 520, w: 190, r: -5 },
     depth: 1.1,
     render: () => <SpeechBubble>we should kiss.</SpeechBubble>,
   },
   {
-    id: "crayon",
-    desk: { x: 79, y: 74, w: 12.5, r: 4 },
+    id: "kiss-right",
+    desk: { x: 1560, y: 618, w: 78, r: 20 },
     depth: 0.9,
+    render: () => <Kiss id="right" tone="#c62a45" />,
+  },
+  {
+    id: "crayon",
+    desk: { x: 1166, y: 718, w: 196, r: -4 },
+    depth: 1,
     render: () => <CrayonCouple />,
   },
   {
     id: "envelope",
-    desk: { x: 90, y: 72, w: 13, r: -7 },
-    phone: { x: 80, y: 91, w: 29, r: -8 },
-    depth: 1.5,
+    desk: { x: 1418, y: 700, w: 250, r: -5 },
+    phone: { x: 79, y: 90.5, w: 40, r: -6 },
+    depth: 1.4,
     z: 7,
     tap: "envelope",
     render: ({ envelopeOpen }) => <HugEnvelope open={envelopeOpen} />,
   },
   {
     id: "candies",
-    desk: { x: 72.5, y: 88, w: 9.5, r: 0 },
-    phone: { x: 50, y: 97.5, w: 22, r: 0 },
+    desk: { x: 1300, y: 846, w: 150, r: 0 },
+    phone: { x: 50, y: 95.5, w: 26, r: 0 },
     depth: 1,
     render: () => <CandyHearts />,
   },
   {
-    id: "tulips",
-    desk: { x: 94.5, y: 88, w: 7, r: -10 },
-    depth: 0.8,
-    render: () => <Tulips />,
-  },
-  {
-    id: "kiss-right",
-    desk: { x: 97, y: 33, w: 4.5, r: 22 },
-    depth: 0.9,
-    render: () => <Kiss tone="#d23a55" />,
-  },
-  {
     id: "note-right",
-    desk: { x: 84, y: 91, w: 9, r: 6 },
+    desk: { x: 1100, y: 868, w: 150, r: 5 },
     depth: 0.9,
     render: () => (
       <TornNote seed={11}>
@@ -223,10 +232,17 @@ const PIECES: PieceSpec[] = [
     ),
   },
   {
-    id: "stars-right",
-    desk: { x: 69, y: 70, w: 6, r: 12 },
-    depth: 0.5,
-    render: () => <StarScatter id="right" />,
+    id: "tulips",
+    desk: { x: 1545, y: 845, w: 96, r: -10 },
+    depth: 0.8,
+    render: () => <Tulips />,
+  },
+  {
+    id: "squiggle",
+    desk: { x: 1058, y: 610, w: 54, r: 10 },
+    depth: 0.4,
+    fixed: true,
+    render: () => <SquiggleHeart id="right" />,
   },
 ];
 
@@ -236,39 +252,40 @@ const LETTER_TALL = { w: 528, h: 968 };
 const LETTER_WIDE = { w: 484, h: 792 };
 const LETTER_NARROW = { w: 320, h: 640 };
 /** Below this, the tall card's writing gets too small to read. */
-const MIN_TALL_SCALE = 0.74;
+const MIN_TALL_SCALE = 0.72;
 
-function useLetterFit(boardRef: RefObject<HTMLElement | null>) {
+function useLetterFit(stageRef: RefObject<HTMLElement | null>) {
   const [fit, setFit] = useState<{ scale: number; mode: "tall" | "scroll" }>({
     scale: 0,
     mode: "tall",
   });
   useEffect(() => {
-    const board = boardRef.current;
-    if (!board) return;
+    const stage = stageRef.current;
+    if (!stage) return;
     const measure = () => {
-      const { width, height } = board.getBoundingClientRect();
+      const { width, height } = stage.getBoundingClientRect();
       const narrow = matchMedia("(max-width: 550px)").matches;
-      const portrait = height > width * 1.05;
-      const availW = width * (portrait ? 0.9 : 0.4);
-      const availH = height * (portrait ? 0.8 : 0.93);
+      const portrait = matchMedia("(orientation: portrait)").matches;
+      // Wide: the letter's column is 30% of the stage and 88% of its height.
+      const availW = width * (portrait ? 0.9 : 0.3);
+      const availH = height * (portrait ? 0.74 : 0.88);
       const fitTo = (c: { w: number; h: number }) => Math.min(1.1, availW / c.w, availH / c.h);
       const tall = fitTo(LETTER_TALL);
-      if (!narrow && tall >= MIN_TALL_SCALE) setFit({ scale: tall, mode: "tall" });
+      if (!narrow && !portrait && tall >= MIN_TALL_SCALE) setFit({ scale: tall, mode: "tall" });
       else setFit({ scale: fitTo(narrow ? LETTER_NARROW : LETTER_WIDE), mode: "scroll" });
     };
     measure();
     const ro = new ResizeObserver(measure);
-    ro.observe(board);
+    ro.observe(stage);
     return () => ro.disconnect();
-  }, [boardRef]);
+  }, [stageRef]);
   return fit;
 }
 
 function Piece({
   spec,
   index,
-  boardRef,
+  stageRef,
   px,
   py,
   reduce,
@@ -278,7 +295,7 @@ function Piece({
 }: {
   spec: PieceSpec;
   index: number;
-  boardRef: RefObject<HTMLElement | null>;
+  stageRef: RefObject<HTMLElement | null>;
   px: MotionValue<number>;
   py: MotionValue<number>;
   reduce: boolean;
@@ -288,25 +305,27 @@ function Piece({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const depth = spec.depth ?? 1;
-  const x = useTransform(px, (v) => v * depth * 16);
-  const y = useTransform(py, (v) => v * depth * 11);
+  const x = useTransform(px, (v) => v * depth * 14);
+  const y = useTransform(py, (v) => v * depth * 10);
   const { desk, phone } = spec;
 
   const vars = {
-    "--x": `${desk.x}%`,
-    "--y": `${desk.y}%`,
-    "--w": desk.w,
+    "--x": `${(desk.x / STAGE_W) * 100}%`,
+    "--y": `${(desk.y / STAGE_H) * 100}%`,
+    "--w": (desk.w / STAGE_W) * 100,
+    "--r": `${desk.r}deg`,
     "--z": spec.z ?? 3,
-    "--px": `${phone?.x ?? desk.x}%`,
-    "--py": `${phone?.y ?? desk.y}%`,
-    "--pw": phone?.w ?? desk.w,
-    "--sway-delay": `${(index * 0.37) % 2.5}s`,
-    "--sway-dur": `${5 + (index % 4)}s`,
+    "--px": `${phone?.x ?? 0}%`,
+    "--py": `${phone?.y ?? 0}%`,
+    "--pw": phone?.w ?? 0,
+    "--pr": `${phone?.r ?? desk.r}deg`,
+    "--sway-delay": `${-((index * 0.73) % 4)}s`,
+    "--sway-dur": `${5.5 + (index % 4) * 0.9}s`,
   } as CSSProperties;
 
   // Pieces land one after another, a beat apart, while the letter types.
-  const delay = 0.35 + index * 0.11;
-  const drop = ((index * 47) % 30) - 15;
+  const delay = 0.3 + index * 0.09;
+  const spin = ((index * 47) % 24) - 12;
 
   return (
     <div
@@ -315,49 +334,50 @@ function Piece({
       style={vars}
       data-phone={phone ? "show" : "hide"}
       data-tappable={onTap ? "true" : undefined}
+      data-fixed={spec.fixed ? "true" : undefined}
     >
       <motion.div className={s.parallax} style={{ x, y }}>
         <motion.div
           className={s.handle}
-          drag
-          dragConstraints={boardRef}
-          dragElastic={0.18}
-          dragTransition={{ power: 0.25, timeConstant: 220 }}
-          initial={
-            reduce ? false : { opacity: 0, scale: 1.45, rotate: desk.r + drop, y: -36 }
-          }
-          animate={{ opacity: 1, scale: 1, rotate: desk.r, y: 0 }}
-          transition={{ type: "spring", stiffness: 240, damping: 17, delay: reduce ? 0 : delay }}
-          whileHover={{ scale: 1.05 }}
-          whileDrag={{ scale: 1.1, rotate: desk.r * 0.4 }}
+          drag={!spec.fixed}
+          dragConstraints={stageRef}
+          dragElastic={0.12}
+          dragMomentum={false}
+          initial={reduce ? false : { opacity: 0, scale: 1.3, rotate: spin, y: -28 }}
+          animate={{ opacity: 1, scale: 1, rotate: 0, y: 0 }}
+          transition={{ type: "spring", stiffness: 260, damping: 19, delay: reduce ? 0 : delay }}
+          whileHover={spec.fixed ? undefined : { scale: 1.04 }}
+          whileDrag={{ scale: 1.08 }}
           onPointerDown={() => {
-            if (ref.current) ref.current.style.zIndex = String(raise());
+            if (!spec.fixed && ref.current) ref.current.style.zIndex = String(raise());
           }}
           onTap={onTap}
         >
-          <div className={s.sway}>{children}</div>
+          <div className={s.tilt}>
+            <div className={s.sway}>{children}</div>
+          </div>
         </motion.div>
       </motion.div>
     </div>
   );
 }
 
-const FLOATERS = Array.from({ length: 10 }, (_, i) => ({
+const FLOATERS = Array.from({ length: 9 }, (_, i) => ({
   left: `${(i * 37 + 7) % 100}%`,
-  delay: `${(i * 1.9) % 12}s`,
-  dur: `${11 + (i % 5) * 2}s`,
-  size: `${10 + (i % 4) * 5}px`,
+  delay: `${-((i * 1.9) % 12)}s`,
+  dur: `${13 + (i % 5) * 2}s`,
+  size: `${10 + (i % 3) * 4}px`,
 }));
 
 /**
  * The landing page: a scrapbook page with the love letter taped in the
  * middle and cut-outs, stickers and doodles all around it. Everything but
- * the letter can be picked up and moved.
+ * the letter and the doodles drawn on the page can be picked up and moved.
  */
 export default function Scrapbook() {
-  const boardRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLElement>(null);
   const reduce = useReducedMotion() ?? false;
-  const { scale, mode } = useLetterFit(boardRef);
+  const { scale, mode } = useLetterFit(stageRef);
   const [envelopeOpen, setEnvelopeOpen] = useState(false);
   const [moved, setMoved] = useState(false);
   const top = useRef(20);
@@ -370,8 +390,8 @@ export default function Scrapbook() {
   // Pointer (or phone tilt) drifts the whole collage a little.
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
-  const px = useSpring(mx, { stiffness: 60, damping: 18 });
-  const py = useSpring(my, { stiffness: 60, damping: 18 });
+  const px = useSpring(mx, { stiffness: 50, damping: 18 });
+  const py = useSpring(my, { stiffness: 50, damping: 18 });
 
   useEffect(() => {
     if (reduce) return;
@@ -394,64 +414,58 @@ export default function Scrapbook() {
   }, [mx, my, reduce]);
 
   return (
-    <main ref={boardRef} className={s.board} data-reduce={reduce ? "true" : undefined}>
+    <div className={s.board} data-reduce={reduce ? "true" : undefined}>
       <div className={s.grid} aria-hidden="true" />
-      <div className={s.backScribbles} aria-hidden="true" />
       <Bunting />
 
       <div className={s.floaters} aria-hidden="true">
         {FLOATERS.map((f, i) => (
           <span
             key={i}
-            style={
-              {
-                left: f.left,
-                "--delay": f.delay,
-                "--dur": f.dur,
-                fontSize: f.size,
-              } as CSSProperties
-            }
+            style={{ left: f.left, "--delay": f.delay, "--dur": f.dur, fontSize: f.size } as CSSProperties}
           >
             ♥
           </span>
         ))}
       </div>
 
-      {PIECES.map((spec, i) => (
-        <Piece
-          key={spec.id}
-          spec={spec}
-          index={i}
-          boardRef={boardRef}
-          px={px}
-          py={py}
-          reduce={reduce}
-          raise={raise}
-          onTap={spec.tap === "envelope" ? () => setEnvelopeOpen((o) => !o) : undefined}
-        >
-          {spec.render({ envelopeOpen })}
-        </Piece>
-      ))}
+      <main ref={stageRef} className={s.stage}>
+        {PIECES.map((spec, i) => (
+          <Piece
+            key={spec.id}
+            spec={spec}
+            index={i}
+            stageRef={stageRef}
+            px={px}
+            py={py}
+            reduce={reduce}
+            raise={raise}
+            onTap={spec.tap === "envelope" ? () => setEnvelopeOpen((o) => !o) : undefined}
+          >
+            {spec.render({ envelopeOpen })}
+          </Piece>
+        ))}
 
-      <div className={s.letterLayer}>
-      <motion.div
-        className={s.letter}
-        initial={reduce ? false : { opacity: 0, y: 30, rotate: -2 }}
-        animate={{ opacity: scale ? 1 : 0, y: 0, rotate: -1 }}
-        transition={{ type: "spring", stiffness: 120, damping: 16 }}
-      >
-        <div className={s.letterBacking} aria-hidden="true" />
-        <div className={s.letterBacking2} aria-hidden="true" />
-        <Tape tone="red" style={{ "--tape-r": "-4deg", left: "8%", top: "-1.2%" } as CSSProperties} />
-        <Tape tone="pink" style={{ "--tape-r": "6deg", right: "6%", top: "-0.6%", left: "auto" } as CSSProperties} />
-        <Tape tone="kraft" style={{ "--tape-r": "-3deg", left: "40%", top: "auto", bottom: "-1.4%" } as CSSProperties} />
-        {scale > 0 && <PostCard scale={scale} fit={mode} />}
-      </motion.div>
-      </div>
+        <div className={s.letterLayer}>
+          <motion.div
+            className={s.letter}
+            initial={reduce ? false : { opacity: 0, y: 30, rotate: -2.5 }}
+            animate={{ opacity: scale ? 1 : 0, y: 0, rotate: -1 }}
+            transition={{ type: "spring", stiffness: 120, damping: 16 }}
+          >
+            <div className={s.letterBacking} aria-hidden="true" />
+            <div className={s.letterBacking2} aria-hidden="true" />
+            <Tape tone="red" angle={-5} style={{ left: "6%", top: "-1.4%", transform: "rotate(var(--tape-r))" }} />
+            <Tape tone="pink" angle={6} style={{ left: "auto", right: "4%", top: "-1%", transform: "rotate(var(--tape-r))" }} />
+            <Tape tone="kraft" angle={-3} style={{ left: "39%", top: "auto", bottom: "-1.6%", transform: "rotate(var(--tape-r))" }} />
+            {scale > 0 && <PostCard scale={scale} fit={mode} />}
+          </motion.div>
+        </div>
 
-      <p className={s.hint} data-hidden={moved ? "true" : undefined}>
-        psst… you can pick things up and move them around ♡
-      </p>
-    </main>
+        <p className={s.hint} data-hidden={moved ? "true" : undefined}>
+          psst… you can pick things up and move them around ♡
+        </p>
+      </main>
+    </div>
   );
 }
