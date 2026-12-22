@@ -76,9 +76,9 @@ export function IntroEnvelope({ onOpen }: { onOpen: () => void }) {
 }
 
 /** A wax seal, AB1223, pressed with our initials. */
-/** A real-looking wax seal pressed with A♥B (rendered for this page). */
+/** A real wax seal with a heart, cut from the sticker sheet. */
 export function WaxSealArt({ id }: { id: string }) {
-  return <img src="/scrapbook/art/wax-seal.png" alt="" draggable={false} data-seal={id} className={m.waxArt} />;
+  return <img src="/scrapbook/sheet/wax-seal-sheet.png" alt="" draggable={false} data-seal={id} className={m.waxArt} />;
 }
 
 /* ------------------------------------------------------------------ */

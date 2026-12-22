@@ -176,15 +176,15 @@ const PIECES: PieceSpec[] = [
     depth: 1,
     flat: true,
     render: () => (
-      <Sticker name="floral-heart" tag={<>so much love for you, it doesn&rsquo;t fit</>} tagTilt={-3} />
+      <Sticker name="painted-heart" tag={<>so much love for you, it doesn&rsquo;t fit</>} tagTilt={-3} />
     ),
   },
   {
     id: "matchbox",
-    desk: { x: 440, y: 612, w: 106, r: 8 },
+    desk: { x: 444, y: 620, w: 112, r: 7 },
     depth: 1,
     flat: true,
-    render: () => <Sticker name="silhouette-heart" tag={<>you&rsquo;re my perfect match</>} tagTilt={5} />,
+    render: () => <Sticker name="happy-place-heart" />,
   },
   {
     id: "cupid-string",
@@ -266,7 +266,7 @@ const PIECES: PieceSpec[] = [
   },
   {
     id: "envelope",
-    desk: { x: 1462, y: 610, w: 120, r: -4 },
+    desk: { x: 1468, y: 620, w: 124, r: -4 },
     phone: { x: 80, y: 89, w: 26, r: -6 },
     depth: 1,
     z: 5,
@@ -291,24 +291,45 @@ const PIECES: PieceSpec[] = [
   },
   {
     id: "sparkles",
-    desk: { x: 482, y: 92, w: 140, r: 6 },
+    desk: { x: 492, y: 96, w: 170, r: 5 },
     depth: 0.9,
     flat: true,
-    render: () => <Sticker name="cherub-banner" />,
+    render: () => <Sticker name="favorite-person" />,
   },
   {
     id: "teddy",
-    desk: { x: 450, y: 800, w: 104, r: -6 },
+    desk: { x: 452, y: 806, w: 100, r: -6 },
     depth: 0.9,
     flat: true,
-    render: () => <Sticker name="forget-me-not" />,
+    render: () => <Sticker name="heart-stamp" />,
   },
   {
     id: "rose",
-    desk: { x: 1520, y: 812, w: 150, r: 8 },
+    desk: { x: 1522, y: 806, w: 140, r: 5 },
     depth: 0.9,
     flat: true,
-    render: () => <Sticker name="hearts-gift" />,
+    render: () => <Sticker name="teddy-hug" />,
+  },
+  {
+    id: "lucky",
+    desk: { x: 262, y: 500, w: 160, r: -3 },
+    depth: 0.8,
+    flat: true,
+    render: () => <Sticker name="lucky-label" />,
+  },
+  {
+    id: "quote",
+    desk: { x: 1140, y: 846, w: 190, r: -3 },
+    depth: 0.8,
+    flat: true,
+    render: () => <Sticker name="quote-kraft" />,
+  },
+  {
+    id: "want-you",
+    desk: { x: 1516, y: 448, w: 150, r: 5 },
+    depth: 0.8,
+    flat: true,
+    render: () => <Sticker name="want-you-note" />,
   },
   {
     id: "squiggle",

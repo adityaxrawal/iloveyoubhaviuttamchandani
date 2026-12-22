@@ -2,26 +2,29 @@ import type { CSSProperties, ReactNode } from "react";
 import t from "./stickers.module.css";
 
 /*
- * Vintage die-cut valentines stuck on the page like stickers. The scans are
- * public domain (see public/scrapbook/vintage/CREDITS.md), cut out with a
- * white sticker edge.
+ * Paper stickers stuck on the page. Most are cut from the sticker sheet
+ * Aditya shared; the felted hearts and the hug couple sit beside them
+ * (see public/scrapbook/art/CREDITS.md).
  */
 
-export type VintageName =
-  | "floral-heart"
-  | "silhouette-heart"
-  | "hearts-gift"
-  | "cupid-postman"
-  | "cherub-banner"
-  | "forget-me-not";
-
-/** Pieces made for this page (felted hearts), kept beside the vintage scans. */
-export type ArtName = "fuzzy-heart" | "fuzzy-heart-2" | "hug-couple";
+export type StickerName =
+  | "favorite-person"
+  | "painted-heart"
+  | "happy-place-heart"
+  | "heart-stamp"
+  | "teddy-hug"
+  | "love-envelope"
+  | "lucky-label"
+  | "quote-kraft"
+  | "want-you-note"
+  | "fuzzy-heart"
+  | "fuzzy-heart-2"
+  | "hug-couple";
 
 const ART: readonly string[] = ["fuzzy-heart", "fuzzy-heart-2", "hug-couple"];
 
-const srcOf = (name: VintageName | ArtName) =>
-  ART.includes(name) ? `/scrapbook/art/${name}.png` : `/scrapbook/vintage/${name}.png`;
+const srcOf = (name: StickerName) =>
+  ART.includes(name) ? `/scrapbook/art/${name}.png` : `/scrapbook/sheet/${name}.png`;
 
 export function Sticker({
   name,
@@ -29,7 +32,7 @@ export function Sticker({
   tagSide = "bottom",
   tagTilt = -4,
 }: {
-  name: VintageName | ArtName;
+  name: StickerName;
   /** A handwritten paper tag stuck beside the sticker. */
   tag?: ReactNode;
   tagSide?: "bottom" | "top";
@@ -62,7 +65,7 @@ export function FeltHearts({ tag }: { tag?: ReactNode }) {
   );
 }
 
-/** Cupid with his trunk of hearts; tap him and the hug note slides out. */
+/** A kraft envelope with a paper heart; tap it and the hug note slides out. */
 export function HugLetterSticker({ open }: { open: boolean }) {
   return (
     <div className={t.hug} data-open={open ? "true" : undefined}>
@@ -70,7 +73,7 @@ export function HugLetterSticker({ open }: { open: boolean }) {
         <p>consider this a really long, really tight hug.</p>
         <span>squeeze ♥</span>
       </div>
-      <img src="/scrapbook/vintage/cupid-postman.png" alt="" draggable={false} className={t.art} />
+      <img src={srcOf("love-envelope")} alt="" draggable={false} className={t.art} />
       <p className={t.tag} data-side="bottom" style={{ "--tilt": "-3deg" } as CSSProperties}>
         open when you need a hug
       </p>
