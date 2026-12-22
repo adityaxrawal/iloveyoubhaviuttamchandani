@@ -2,9 +2,9 @@ import type { CSSProperties, ReactNode } from "react";
 import t from "./stickers.module.css";
 
 /*
- * Glossy die-cut stickers stuck on the page. The art is Microsoft's Fluent
- * Emoji 3D set (MIT licence; see public/scrapbook/stickers/CREDITS.md),
- * recoloured toward the page's red and given a white sticker edge.
+ * Vintage die-cut valentines stuck on the page like stickers. The scans are
+ * public domain (see public/scrapbook/vintage/CREDITS.md), cut out with a
+ * white sticker edge.
  */
 
 export type VintageName =
