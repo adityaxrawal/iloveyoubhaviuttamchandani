@@ -170,34 +170,8 @@
   position: relative;
 }
 
-.needle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.65rem 1.2rem;
-  border: 1px solid rgba(217, 168, 91, 0.6);
-  border-radius: 999px;
-  background: rgba(70, 5, 14, 0.55);
-  color: var(--cream);
-  font: 600 0.82rem var(--sans);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  cursor: pointer;
-  backdrop-filter: blur(6px);
-  transition: background 0.3s, border-color 0.3s;
-}
 
-.needle:hover {
-  border-color: var(--gold);
-  background: rgba(120, 10, 25, 0.8);
-}
 
-.needleDot {
-  width: 0.55rem;
-  height: 0.55rem;
-  border-radius: 50%;
-  background: var(--cream-dim);
-}
 
 /* Phones: a smaller record so the tonearm fits, and room for the song player below. */
 @media (max-width: 700px) {

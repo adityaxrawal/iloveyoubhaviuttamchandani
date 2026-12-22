@@ -178,25 +178,6 @@ export default function Sleeve({ almanac }: { almanac: Almanac }) {
               </motion.p>
             )}
           </AnimatePresence>
-
-          {/* Once the needle is down, a way in if the browser kept the song silent.
-              Pausing is the player's job, so a stray click here never stops the music. */}
-          <AnimatePresence>
-            {player.available && !player.playing && day && (
-              <motion.button
-                key="needle"
-                type="button"
-                className={styles.needle}
-                onClick={player.toggle}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1, transition: { delay: 0.8 } }}
-                exit={{ opacity: 0 }}
-              >
-                <span className={styles.needleDot} />
-                Play our song
-              </motion.button>
-            )}
-          </AnimatePresence>
         </div>
       </div>
     </header>
