@@ -793,10 +793,10 @@
 
 .letterSeal {
   position: absolute;
-  left: 44%;
-  bottom: 16%;
+  left: 43%;
+  bottom: 15.5%;
   z-index: 5;
-  width: 12%;
+  width: 14%;
   aspect-ratio: 1;
   pointer-events: none;
   animation: seal-press 0.7s cubic-bezier(0.4, 0, 0.7, 0.2) both;

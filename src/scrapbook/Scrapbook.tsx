@@ -258,7 +258,7 @@ const PIECES: PieceSpec[] = [
   },
   {
     id: "crayon",
-    desk: { x: 1180, y: 716, w: 190, r: -4 },
+    desk: { x: 1160, y: 694, w: 186, r: -4 },
     depth: 1,
     z: 3,
     flat: true,
@@ -291,7 +291,7 @@ const PIECES: PieceSpec[] = [
   },
   {
     id: "sparkles",
-    desk: { x: 492, y: 96, w: 170, r: 5 },
+    desk: { x: 476, y: 176, w: 132, r: 6 },
     depth: 0.9,
     flat: true,
     render: () => <Sticker name="favorite-person" />,
@@ -319,14 +319,14 @@ const PIECES: PieceSpec[] = [
   },
   {
     id: "quote",
-    desk: { x: 1140, y: 846, w: 190, r: -3 },
+    desk: { x: 1168, y: 858, w: 168, r: -3 },
     depth: 0.8,
     flat: true,
     render: () => <Sticker name="quote-kraft" />,
   },
   {
     id: "want-you",
-    desk: { x: 1516, y: 448, w: 150, r: 5 },
+    desk: { x: 1528, y: 482, w: 146, r: 5 },
     depth: 0.8,
     flat: true,
     render: () => <Sticker name="want-you-note" />,
