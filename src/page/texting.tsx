@@ -1,5 +1,5 @@
-import DhaagaPage from "../chats/dhaaga/DhaagaPage";
+import RecordPage from "../chats/record/RecordPage";
 
 export default function TextingPage() {
-  return <DhaagaPage />;
+  return <RecordPage />;
 }

@@ -1,0 +1,174 @@
+/*
+ * After Eleven: our year, pressed onto a record.
+ * Maroon velvet, gold foil, black vinyl. Gloock for anything printed on the
+ * sleeve, Syne for the small type.
+ */
+
+.page {
+  --maroon: #5c0f1f;
+  --maroon-deep: #3a0812;
+  --wine: #7a1428;
+  --cream: #f3e6d3;
+  --cream-dim: rgba(243, 230, 211, 0.68);
+  --gold: #d9a85b;
+  --gold-light: #f1cf8e;
+  --blush: #ee9fac;
+  --vinyl: #121014;
+
+  --display: "Gloock", "Didot", Georgia, serif;
+  --sans: "Syne", "Avenir Next", system-ui, sans-serif;
+
+  position: relative;
+  min-height: 100vh;
+  overflow-x: clip;
+  color: var(--cream);
+  background: var(--maroon-deep);
+  font-family: var(--sans);
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+
+/* Crushed velvet: a soft sheen across a deep pile, fixed behind everything. */
+.velvet {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 55% at 22% 18%, rgba(255, 120, 140, 0.16), transparent 70%),
+    radial-gradient(ellipse 60% 50% at 85% 75%, rgba(255, 90, 110, 0.1), transparent 70%),
+    radial-gradient(ellipse 120% 100% at 50% 50%, var(--maroon) 30%, var(--maroon-deep) 100%);
+}
+
+.velvet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.5;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='v'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.04' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.8 0 0 0 0 0.85 0 0 0 0.6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23v)'/%3E%3C/svg%3E");
+}
+
+.page > section,
+.page > header,
+.page > footer {
+  position: relative;
+  z-index: 1;
+}
+
+.page ::selection {
+  background: var(--gold);
+  color: var(--maroon-deep);
+}
+
+.page :focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+}
+
+.display {
+  font-family: var(--display);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.015em;
+}
+
+/* Gold foil: a warm metallic gradient with a faint highlight. */
+.foil {
+  background: linear-gradient(100deg, #a8732f 0%, #f1cf8e 28%, #c8913f 46%, #f6dba3 62%, #b07a33 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Track number and title, the way they're printed on a record's back cover. */
+.trackLabel {
+  display: flex;
+  align-items: baseline;
+  gap: 0.9rem;
+  margin: 0 0 0.6rem;
+  color: var(--gold);
+  font-family: var(--sans);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.trackLabel span:last-child {
+  color: var(--cream-dim);
+  font-weight: 500;
+}
+
+.lede {
+  max-width: 26rem;
+  margin: 1rem 0 0;
+  color: var(--cream-dim);
+  font-size: clamp(1rem, 1.6vw, 1.15rem);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.lede strong {
+  color: var(--cream);
+  font-weight: 700;
+}
+
+.her {
+  color: var(--blush);
+}
+
+.him {
+  color: var(--gold-light);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A pinned scene: the section is tall, the stage sticks while it scrolls by. */
+.scene {
+  height: var(--length, 300vh);
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  display: grid;
+  place-items: center;
+  height: 100svh;
+  padding: clamp(1rem, 4vw, 3rem);
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene {
+    height: auto;
+  }
+
+  .stage {
+    position: relative;
+    height: auto;
+    min-height: 100svh;
+  }
+}
+
+/* The space between two tracks: a smooth run of groove with the next number on it. */
+.gap {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  height: 22vh;
+}
+
+.gap::before {
+  content: "";
+  position: absolute;
+  inset: 50% 8% auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(217, 168, 91, 0.45), transparent);
+}
