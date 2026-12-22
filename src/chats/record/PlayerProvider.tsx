@@ -17,6 +17,9 @@ const SONG_URL = Object.values(SONGS)[0];
 /** Starts at 30%, as Aditya asked; the fader changes it. */
 const START_VOLUME = 30;
 
+/** Anything browsers count as the reader asking for sound. */
+const GESTURES = ["pointerdown", "pointerup", "click", "touchend", "keydown"] as const;
+
 interface Graph {
   context: AudioContext;
   gain: GainNode;
@@ -24,6 +27,19 @@ interface Graph {
   bins: Uint8Array<ArrayBuffer>;
 }
 
+/*
+ * How the song gets permission to play.
+ *
+ * Browsers (Safari above all) only allow sound that starts inside a tap,
+ * click or key press, and scrolling doesn't count. So on the reader's very
+ * first tap, click or key anywhere on the page, we build the audio graph and
+ * unlock the song by starting it silently, inside that gesture. After that
+ * the needle drop may start it for real. If the needle drops before any tap
+ * at all, the page asks for one, and that tap starts the song.
+ *
+ * Inside a gesture, resume() and play() are both called straight away, never
+ * after an await, because Safari forgets the gesture once anything waits.
+ */
 export default function PlayerProvider({ children }: { children: ReactNode }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   // Volume goes through Web Audio, because iPhones ignore audio.volume. The
@@ -32,12 +48,22 @@ export default function PlayerProvider({ children }: { children: ReactNode }) {
   const [playing, setPlaying] = useState(false);
   const [volume, setVolumeState] = useState(START_VOLUME);
   const volumeRef = useRef(START_VOLUME);
+  const [waiting, setWaiting] = useState(false);
+  const waitingRef = useRef(false);
+  /** Whether the song should be heard right now. */
+  const wantRef = useRef(false);
+  /** Once the reader has paused the song, the needle drop doesn't start it again. */
+  const stoppedByReader = useRef(false);
+  /** The needle drop tries once; scrolling on must not try again and again. */
+  const autoTried = useRef(false);
+  /** When a tap last started the song for the page, so that same tap on a play button doesn't stop it. */
+  const tapStartedAt = useRef(-Infinity);
 
   useEffect(() => {
     if (!SONG_URL) return;
     const audio = new Audio(SONG_URL);
     audio.loop = true;
-    audio.preload = "none";
+    audio.preload = "metadata";
     audioRef.current = audio;
     return () => {
       audio.pause();
@@ -46,106 +72,172 @@ export default function PlayerProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const graph = useCallback((): Graph | null => {
-    const audio = audioRef.current;
-    if (!audio) return null;
-    if (!graphRef.current) {
-      const context = new AudioContext();
-      const gain = context.createGain();
-      const analyser = context.createAnalyser();
-      analyser.fftSize = 64;
-      analyser.smoothingTimeConstant = 0.78;
-      gain.gain.value = 0;
-      context.createMediaElementSource(audio).connect(analyser).connect(gain).connect(context.destination);
-      graphRef.current = { context, gain, analyser, bins: new Uint8Array(analyser.frequencyBinCount) };
-    }
-    return graphRef.current;
+  /** Set the level now, through the graph when there is one. */
+  const setLevel = useCallback((level: number) => {
+    const g = graphRef.current;
+    if (g) {
+      g.gain.gain.cancelScheduledValues(g.context.currentTime);
+      g.gain.gain.value = level;
+    } else if (audioRef.current) audioRef.current.volume = level;
   }, []);
 
   /** Glide the volume, so the song never starts or stops abruptly. */
-  const rampTo = useCallback((level: number, seconds: number) => {
-    const g = graphRef.current;
-    if (!g) return;
-    const now = g.context.currentTime;
-    g.gain.gain.cancelScheduledValues(now);
-    g.gain.gain.setValueAtTime(g.gain.gain.value, now);
-    g.gain.gain.linearRampToValueAtTime(level, now + seconds);
+  const rampTo = useCallback(
+    (level: number, seconds: number) => {
+      const g = graphRef.current;
+      if (!g) {
+        setLevel(level);
+        return;
+      }
+      const now = g.context.currentTime;
+      g.gain.gain.cancelScheduledValues(now);
+      g.gain.gain.setValueAtTime(g.gain.gain.value, now);
+      g.gain.gain.linearRampToValueAtTime(level, now + seconds);
+    },
+    [setLevel],
+  );
+
+  const markWaiting = useCallback((on: boolean) => {
+    waitingRef.current = on;
+    setWaiting(on);
   }, []);
 
-  const [waiting, setWaiting] = useState(false);
-  // Once the reader has paused the song, the needle drop doesn't start it again.
-  const stoppedByReader = useRef(false);
-  // The needle drop tries once; scrolling on must not try again and again.
-  const autoTried = useRef(false);
-
+  /**
+   * Starts the song. Call it straight from a gesture where there is one.
+   * Resolves true once it plays, false if the browser said no.
+   */
   const start = useCallback((): Promise<boolean> => {
     const audio = audioRef.current;
-    const g = graph();
-    if (!audio || !g) return Promise.resolve(false);
-    if (!audio.paused) return Promise.resolve(true);
-    // play() first: it refuses at once when the browser wants a tap first.
+    if (!audio) return Promise.resolve(false);
+    wantRef.current = true;
+    const g = graphRef.current;
+    if (g && g.context.state !== "running") void g.context.resume();
+    const begin = () => {
+      setPlaying(true);
+      markWaiting(false);
+      rampTo(volumeRef.current / 100, 2.5);
+    };
+    if (!audio.paused) {
+      begin();
+      return Promise.resolve(true);
+    }
+    if (!g) audio.volume = 0;
     return audio
       .play()
-      .then(() => g.context.resume())
       .then(() => {
-        setPlaying(true);
-        setWaiting(false);
-        rampTo(volumeRef.current / 100, 2.5);
+        if (wantRef.current) begin();
         return true;
       })
-      .catch(() => false);
-  }, [graph, rampTo]);
+      .catch(() => {
+        wantRef.current = false;
+        return false;
+      });
+  }, [rampTo, markWaiting]);
 
   const stop = useCallback(() => {
     const audio = audioRef.current;
-    if (!audio || audio.paused) return;
+    wantRef.current = false;
     setPlaying(false);
+    if (!audio || audio.paused) return;
     rampTo(0, 0.8);
-    window.setTimeout(() => audio.pause(), 850);
+    window.setTimeout(() => {
+      if (!wantRef.current) audio.pause();
+    }, 850);
   }, [rampTo]);
 
+  // The first tap, click or key press anywhere: build the graph and unlock the song.
+  useEffect(() => {
+    const unlock = () => {
+      for (const type of GESTURES) window.removeEventListener(type, unlock, true);
+      const audio = audioRef.current;
+      if (!audio) return;
+      if (!graphRef.current) {
+        try {
+          const context = new AudioContext();
+          const gain = context.createGain();
+          const analyser = context.createAnalyser();
+          analyser.fftSize = 64;
+          analyser.smoothingTimeConstant = 0.78;
+          gain.gain.value = audio.paused ? 0 : audio.volume;
+          audio.volume = 1;
+          context.createMediaElementSource(audio).connect(analyser).connect(gain).connect(context.destination);
+          graphRef.current = { context, gain, analyser, bins: new Uint8Array(analyser.frequencyBinCount) };
+          void context.resume();
+        } catch {
+          // No Web Audio: the element still plays, with its own volume.
+        }
+      }
+      if (waitingRef.current && !stoppedByReader.current) {
+        tapStartedAt.current = performance.now();
+        void start();
+        return;
+      }
+      if (audio.paused && !wantRef.current) {
+        // Start silently inside the gesture, so later starts are allowed, then stop again.
+        setLevel(0);
+        void audio
+          .play()
+          .then(() => {
+            if (!wantRef.current) audio.pause();
+          })
+          .catch(() => {});
+      }
+    };
+    for (const type of GESTURES) window.addEventListener(type, unlock, true);
+    return () => {
+      for (const type of GESTURES) window.removeEventListener(type, unlock, true);
+    };
+  }, [start, setLevel]);
+
+  // While the page waits for a tap after the needle dropped, any tap starts the song.
+  useEffect(() => {
+    if (!waiting) return;
+    const go = () => {
+      for (const type of GESTURES) window.removeEventListener(type, go, true);
+      if (!stoppedByReader.current) {
+        tapStartedAt.current = performance.now();
+        void start();
+      }
+      markWaiting(false);
+    };
+    for (const type of GESTURES) window.addEventListener(type, go, true);
+    return () => {
+      for (const type of GESTURES) window.removeEventListener(type, go, true);
+    };
+  }, [waiting, start, markWaiting]);
+
   const toggle = useCallback(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    if (audio.paused) {
-      stoppedByReader.current = false;
-      void start();
-    } else {
+    if (wantRef.current) {
+      // The tap that just started the song was meant to start it.
+      if (performance.now() - tapStartedAt.current < 800) return;
       stoppedByReader.current = true;
       stop();
+    } else {
+      stoppedByReader.current = false;
+      void start();
     }
   }, [start, stop]);
 
   const autoplay = useCallback(() => {
-    if (autoTried.current || stoppedByReader.current || !audioRef.current?.paused) return;
+    if (autoTried.current || stoppedByReader.current || wantRef.current) return;
     autoTried.current = true;
     void start().then((ok) => {
-      if (ok) return;
-      // Not allowed yet: start on the reader's next tap, click or key.
-      setWaiting(true);
-      const go = () => {
-        window.removeEventListener("pointerdown", go);
-        window.removeEventListener("keydown", go);
-        if (!stoppedByReader.current) void start();
-        else setWaiting(false);
-      };
-      window.addEventListener("pointerdown", go);
-      window.addEventListener("keydown", go);
+      if (!ok && !stoppedByReader.current) markWaiting(true);
     });
-  }, [start]);
+  }, [start, markWaiting]);
 
   const setVolume = useCallback(
     (next: number) => {
       volumeRef.current = next;
       setVolumeState(next);
-      if (audioRef.current && !audioRef.current.paused) rampTo(next / 100, 0.15);
+      if (wantRef.current) rampTo(next / 100, 0.15);
     },
     [rampTo],
   );
 
   const levels = useCallback(() => {
     const g = graphRef.current;
-    if (!g || audioRef.current?.paused) return null;
+    if (!g || !wantRef.current || audioRef.current?.paused) return null;
     g.analyser.getByteFrequencyData(g.bins);
     return g.bins;
   }, []);
