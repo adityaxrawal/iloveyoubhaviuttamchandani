@@ -23,7 +23,7 @@ function Gap() {
   return <div className={styles.gap} aria-hidden="true" />;
 }
 
-/** /texting: "After Eleven", our year of messages pressed onto a record. */
+/** /texting: "Tuned to You", our year of messages pressed onto a record. */
 export default function RecordPage() {
   const reduceMotion = useReducedMotion();
   const almanac = useMemo(() => buildAlmanac(metrics as unknown as AnalysisResult), []);

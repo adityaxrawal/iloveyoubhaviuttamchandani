@@ -1,13 +1,14 @@
 /*
- * After Eleven: our year, pressed onto a record.
- * Maroon velvet, gold foil, black vinyl. Gloock for anything printed on the
+ * Tuned to You: our year, pressed onto a record.
+ * Our red (#AB1223), gold foil, black vinyl. Gloock for anything printed on the
  * sleeve, Syne for the small type.
  */
 
 .page {
-  --maroon: #5c0f1f;
-  --maroon-deep: #3a0812;
-  --wine: #7a1428;
+  /* Our colour. */
+  --maroon: #ab1223;
+  --maroon-deep: #5c0711;
+  --wine: #c81b30;
   --cream: #f3e6d3;
   --cream-dim: rgba(243, 230, 211, 0.68);
   --gold: #d9a85b;
@@ -28,26 +29,59 @@
   line-height: 1.55;
 }
 
-/* Crushed velvet: a soft sheen across a deep pile, fixed behind everything. */
+/*
+ * The backdrop: our red, lit like silk under a soft lamp. A wide band of
+ * light drifts slowly across it, and a fine grain keeps it from looking flat.
+ */
 .velvet {
   position: fixed;
   inset: 0;
   z-index: 0;
+  overflow: hidden;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 70% 55% at 22% 18%, rgba(255, 120, 140, 0.16), transparent 70%),
-    radial-gradient(ellipse 60% 50% at 85% 75%, rgba(255, 90, 110, 0.1), transparent 70%),
-    radial-gradient(ellipse 120% 100% at 50% 50%, var(--maroon) 30%, var(--maroon-deep) 100%);
+    radial-gradient(ellipse 55% 45% at 28% 18%, rgba(255, 176, 176, 0.2), transparent 70%),
+    radial-gradient(ellipse 70% 55% at 82% 92%, rgba(40, 0, 6, 0.5), transparent 70%),
+    radial-gradient(ellipse 140% 115% at 50% 42%, var(--maroon) 22%, #860d1b 62%, var(--maroon-deep) 100%);
+}
+
+.velvet::before {
+  content: "";
+  position: absolute;
+  inset: -50%;
+  background: linear-gradient(
+    115deg,
+    transparent 38%,
+    rgba(255, 214, 214, 0.08) 46%,
+    rgba(255, 230, 230, 0.13) 50%,
+    rgba(255, 214, 214, 0.08) 54%,
+    transparent 62%
+  );
+  animation: sheen 22s ease-in-out infinite alternate;
 }
 
 .velvet::after {
   content: "";
   position: absolute;
   inset: 0;
-  opacity: 0.45;
-  mix-blend-mode: soft-light;
-  background-size: 900px 900px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='v'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004 0.03' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.8 0 0 0 0 0.85 0 0 0 0.6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23v)'/%3E%3C/svg%3E");
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+@keyframes sheen {
+  from {
+    transform: translate(-18%, -6%);
+  }
+  to {
+    transform: translate(18%, 6%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .velvet::before {
+    animation: none;
+  }
 }
 
 .page > section,

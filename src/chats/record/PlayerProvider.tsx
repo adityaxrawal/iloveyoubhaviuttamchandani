@@ -72,25 +72,67 @@ export default function PlayerProvider({ children }: { children: ReactNode }) {
     g.gain.gain.linearRampToValueAtTime(level, now + seconds);
   }, []);
 
-  const toggle = useCallback(() => {
+  const [waiting, setWaiting] = useState(false);
+  // Once the reader has paused the song, the needle drop doesn't start it again.
+  const stoppedByReader = useRef(false);
+  // The needle drop tries once; scrolling on must not try again and again.
+  const autoTried = useRef(false);
+
+  const start = useCallback((): Promise<boolean> => {
     const audio = audioRef.current;
     const g = graph();
-    if (!audio || !g) return;
-    if (audio.paused) {
-      void g.context
-        .resume()
-        .then(() => audio.play())
-        .then(() => {
-          setPlaying(true);
-          rampTo(volumeRef.current / 100, 2.5);
-        })
-        .catch(() => setPlaying(false));
-    } else {
-      setPlaying(false);
-      rampTo(0, 0.8);
-      window.setTimeout(() => audio.pause(), 850);
-    }
+    if (!audio || !g) return Promise.resolve(false);
+    if (!audio.paused) return Promise.resolve(true);
+    // play() first: it refuses at once when the browser wants a tap first.
+    return audio
+      .play()
+      .then(() => g.context.resume())
+      .then(() => {
+        setPlaying(true);
+        setWaiting(false);
+        rampTo(volumeRef.current / 100, 2.5);
+        return true;
+      })
+      .catch(() => false);
   }, [graph, rampTo]);
+
+  const stop = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio || audio.paused) return;
+    setPlaying(false);
+    rampTo(0, 0.8);
+    window.setTimeout(() => audio.pause(), 850);
+  }, [rampTo]);
+
+  const toggle = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (audio.paused) {
+      stoppedByReader.current = false;
+      void start();
+    } else {
+      stoppedByReader.current = true;
+      stop();
+    }
+  }, [start, stop]);
+
+  const autoplay = useCallback(() => {
+    if (autoTried.current || stoppedByReader.current || !audioRef.current?.paused) return;
+    autoTried.current = true;
+    void start().then((ok) => {
+      if (ok) return;
+      // Not allowed yet: start on the reader's next tap, click or key.
+      setWaiting(true);
+      const go = () => {
+        window.removeEventListener("pointerdown", go);
+        window.removeEventListener("keydown", go);
+        if (!stoppedByReader.current) void start();
+        else setWaiting(false);
+      };
+      window.addEventListener("pointerdown", go);
+      window.addEventListener("keydown", go);
+    });
+  }, [start]);
 
   const setVolume = useCallback(
     (next: number) => {
@@ -109,8 +151,8 @@ export default function PlayerProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const player = useMemo<Player>(
-    () => ({ playing, volume, available: Boolean(SONG_URL), toggle, setVolume, levels }),
-    [playing, volume, toggle, setVolume, levels],
+    () => ({ playing, volume, available: Boolean(SONG_URL), toggle, autoplay, waiting, setVolume, levels }),
+    [playing, volume, toggle, autoplay, waiting, setVolume, levels],
   );
 
   return <PlayerContext.Provider value={player}>{children}</PlayerContext.Provider>;

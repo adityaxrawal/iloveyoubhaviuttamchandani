@@ -27,7 +27,7 @@
   background:
     radial-gradient(ellipse 80% 60% at 30% 20%, rgba(255, 140, 150, 0.22), transparent 70%),
     radial-gradient(ellipse 100% 100% at 70% 90%, rgba(20, 0, 5, 0.5), transparent 70%),
-    linear-gradient(160deg, #7c1529, #4a0a17);
+    linear-gradient(160deg, #c4192d, #ab1223 45%, #6e0915);
   box-shadow:
     0 40px 60px -20px rgba(10, 0, 3, 0.8),
     inset 0 0 0 1px rgba(255, 255, 255, 0.06);
@@ -48,7 +48,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  opacity: 0.55;
+  opacity: 0.3;
   mix-blend-mode: soft-light;
   pointer-events: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='v'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23v)'/%3E%3C/svg%3E");
@@ -170,6 +170,15 @@
   position: relative;
 }
 
+.tap {
+  margin: 0;
+  color: var(--gold-light);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
 .needle {
   display: inline-flex;
   align-items: center;
@@ -177,7 +186,7 @@
   padding: 0.65rem 1.2rem;
   border: 1px solid rgba(217, 168, 91, 0.6);
   border-radius: 999px;
-  background: rgba(58, 8, 18, 0.6);
+  background: rgba(70, 5, 14, 0.55);
   color: var(--cream);
   font: 600 0.82rem var(--sans);
   letter-spacing: 0.12em;
@@ -189,7 +198,7 @@
 
 .needle:hover {
   border-color: var(--gold);
-  background: rgba(92, 15, 31, 0.8);
+  background: rgba(120, 10, 25, 0.8);
 }
 
 .needleDot {

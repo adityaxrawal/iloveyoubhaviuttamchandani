@@ -8,6 +8,15 @@ export interface Player {
   /** False when no song file is in the audio folder. */
   available: boolean;
   toggle: () => void;
+  /**
+   * Start the song for the record's needle drop. It does nothing if the
+   * reader stopped the song themselves. Browsers only allow sound after the
+   * reader has tapped or pressed a key, so until then it waits, and
+   * `waiting` says so.
+   */
+  autoplay: () => void;
+  /** True while the needle has dropped but the browser is waiting for a tap. */
+  waiting: boolean;
   setVolume: (volume: number) => void;
   /**
    * How loud the song is right now, 0 to 1, per frequency band. Read it in

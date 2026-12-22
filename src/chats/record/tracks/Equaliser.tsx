@@ -98,7 +98,7 @@ export default function Equaliser({ almanac }: { almanac: Almanac }) {
         <motion.div className={styles.text} style={{ y: textY, opacity: textOpacity }}>
           <p className={page.trackLabel}>
             <span>01</span>
-            <span>After Eleven</span>
+            <span>Late Nights</span>
           </p>
           <h2 id="track-1-title" className={`${page.display} ${page.foil} ${styles.big}`}>
             {hourLabel(almanac.peakHour)}

@@ -10,7 +10,27 @@ import page from "../record.module.css";
 import styles from "./Duet.module.css";
 
 const SWING = 48;
-const TICKS = Array.from({ length: 11 }, (_, i) => i / 10);
+/** The top of the scale, in messages. */
+const SCALE = 90_000;
+const RED_FROM = 80_000;
+const MAJOR = [0, 20_000, 40_000, 60_000, 80_000];
+const MINOR = Array.from({ length: SCALE / 5_000 + 1 }, (_, i) => i * 5_000);
+
+/** Where on the dial a number of messages sits, in degrees from straight up. */
+function angleFor(n: number): number {
+  return -SWING + (n / SCALE) * SWING * 2;
+}
+
+function polar(deg: number, r: number): { x: number; y: number } {
+  const a = ((deg - 90) * Math.PI) / 180;
+  return { x: 100 + Math.cos(a) * r, y: 110 + Math.sin(a) * r };
+}
+
+function arc(fromDeg: number, toDeg: number, r: number): string {
+  const a = polar(fromDeg, r);
+  const b = polar(toDeg, r);
+  return `M${a.x} ${a.y} A${r} ${r} 0 0 1 ${b.x} ${b.y}`;
+}
 
 interface MeterProps {
   name: string;
@@ -22,36 +42,43 @@ interface MeterProps {
   first: number;
 }
 
-/** One analog VU meter, its needle swinging to how much one of us said. */
+/**
+ * One analog meter, its needle swinging to how many messages one of us
+ * sent, on a scale of 0 to 90k. The lamp in the corner lights in the red.
+ */
 function Meter({ name, value, level, jitter, tone, count, first }: MeterProps) {
-  const rotate = useTransform([level, jitter], ([l, j]: number[]) => {
-    const v = Math.min(1.04, Math.max(0, value * l + j));
-    return -SWING + v * SWING * 2;
-  });
+  const reading = useTransform([level, jitter], ([l, j]: number[]) => Math.min(1.03, Math.max(0, value * l + j)));
+  const rotate = useTransform(reading, (v) => -SWING + v * SWING * 2);
+  const lamp = useTransform(reading, (v) => (v * SCALE >= RED_FROM ? 1 : 0.18));
   return (
     <figure className={styles.meter} data-tone={tone}>
       <div className={styles.face}>
         <svg viewBox="0 0 200 120" className={styles.dial} aria-hidden="true">
-          <path d="M28 96 A86 86 0 0 1 172 96" className={styles.arc} />
-          <path d="M146 44 A86 86 0 0 1 172 96" className={styles.red} />
-          {TICKS.map((t) => {
-            const a = ((-SWING + t * SWING * 2 - 90) * Math.PI) / 180;
-            const long = t % 0.5 === 0;
+          <path d={arc(angleFor(0), angleFor(SCALE), 86)} className={styles.arc} />
+          <path d={arc(angleFor(RED_FROM), angleFor(SCALE), 89)} className={styles.red} />
+          {MINOR.map((n) => {
+            const major = n % 20_000 === 0;
+            const a = polar(angleFor(n), 86);
+            const b = polar(angleFor(n), major ? 77 : 81);
+            return <line key={n} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className={major ? styles.major : styles.tick} />;
+          })}
+          {MAJOR.map((n) => {
+            const p = polar(angleFor(n), 69);
             return (
-              <line
-                key={t}
-                x1={100 + Math.cos(a) * 86}
-                y1={110 + Math.sin(a) * 86}
-                x2={100 + Math.cos(a) * (long ? 74 : 79)}
-                y2={110 + Math.sin(a) * (long ? 74 : 79)}
-                className={styles.tick}
-              />
+              <text key={n} x={p.x} y={p.y + 2.5} className={styles.num}>
+                {n / 1000}
+                {n ? "k" : ""}
+              </text>
             );
           })}
-          <text x="100" y="80" className={styles.vu}>
-            VU
+          <text x="100" y="80" className={styles.unit}>
+            LUV
+          </text>
+          <text x="100" y="91" className={styles.small}>
+            messages
           </text>
         </svg>
+        <motion.span className={styles.lamp} style={{ opacity: lamp }} />
         <motion.span className={styles.needle} style={{ rotate }} />
         <span className={styles.pivot} />
         <span className={styles.glass} />
@@ -66,7 +93,7 @@ function Meter({ name, value, level, jitter, tone, count, first }: MeterProps) {
 }
 
 /**
- * Track 3. A duet, metered like a mixing desk: one VU meter each, needles
+ * Track 3. A duet, metered like a mixing desk: one meter each, needles
  * swinging to how many messages we each sent. They twitch with the music
  * when the record is on.
  */
@@ -88,7 +115,6 @@ export default function Duet({ almanac }: { almanac: Almanac }) {
     himJitter.set(levels ? (levels[6] / 255 - 0.5) * 0.18 + loud * 0.05 : 0);
   });
 
-  const top = Math.max(almanac.messages.her, almanac.messages.him) / 0.9;
   const reply = Math.round((almanac.replySeconds.him + almanac.replySeconds.her) / 2);
 
   return (
@@ -113,7 +139,7 @@ export default function Duet({ almanac }: { almanac: Almanac }) {
           <Meter
             name="Bhavi"
             tone="her"
-            value={almanac.messages.her / top}
+            value={almanac.messages.her / SCALE}
             level={level}
             jitter={herJitter}
             count={almanac.messages.her}
@@ -122,7 +148,7 @@ export default function Duet({ almanac }: { almanac: Almanac }) {
           <Meter
             name="Aditya"
             tone="him"
-            value={almanac.messages.him / top}
+            value={almanac.messages.him / SCALE}
             level={level}
             jitter={himJitter}
             count={almanac.messages.him}

@@ -64,6 +64,8 @@ export default function Sleeve({ almanac }: { almanac: Almanac }) {
   const [dayIndex, setDayIndex] = useState(-1);
   const n = almanac.days.length;
   useMotionValueEvent(p, "change", (v) => {
+    // The song starts as the needle touches the record.
+    if (v >= 0.5) player.autoplay();
     setDayIndex(v < 0.52 ? -1 : Math.min(n - 1, Math.floor(span(v, 0.52, 0.97) * (n - 1) + 0.5)));
   });
   const day = dayIndex >= 0 ? almanac.days[dayIndex] : null;
@@ -106,14 +108,14 @@ export default function Sleeve({ almanac }: { almanac: Almanac }) {
               style={{ x: sleeveX, rotate: sleeveRotate, opacity: sleeveOpacity }}
               aria-hidden="true"
             >
-              <span className={styles.catalogue}>AB&ndash;0803 &middot; 33&#8531; RPM</span>
+              <span className={styles.catalogue}>AB&ndash;1223 &middot; 92.7 FM</span>
               <span className={styles.sticker}>
                 Includes
                 <strong>{formatCount(almanac.kisses.him + almanac.kisses.her)}</strong>
                 kisses
               </span>
               <div className={styles.cover}>
-                <p className={`${page.display} ${page.foil} ${styles.title}`}>After Eleven</p>
+                <p className={`${page.display} ${page.foil} ${styles.title}`}>Tuned to You</p>
                 <p className={styles.artists}>Aditya &amp; Bhavi</p>
               </div>
               <span className={styles.spine}>
@@ -124,7 +126,7 @@ export default function Sleeve({ almanac }: { almanac: Almanac }) {
         </div>
 
         <h1 className={page.srOnly}>
-          After Eleven, by Aditya and Bhavi: our year of texting, {formatCount(almanac.totalMessages)} messages.
+          Tuned to You, by Aditya and Bhavi: our year of texting, {formatCount(almanac.totalMessages)} messages.
         </h1>
 
         <div className={styles.below}>
@@ -160,6 +162,20 @@ export default function Sleeve({ almanac }: { almanac: Almanac }) {
                 exit={{ opacity: 0, filter: "blur(6px)" }}
               >
                 {note.text}
+              </motion.p>
+            )}
+          </AnimatePresence>
+
+          <AnimatePresence>
+            {player.waiting && (
+              <motion.p
+                key="tap"
+                className={styles.tap}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+              >
+                Tap anywhere to hear our song
               </motion.p>
             )}
           </AnimatePresence>

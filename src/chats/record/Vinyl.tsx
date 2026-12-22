@@ -97,8 +97,8 @@ export default function Vinyl({ days, angle, label, className }: VinylProps) {
       // The label.
       const L = R * GROOVE_INNER * 0.86;
       const paper = ctx.createRadialGradient(c - L * 0.3, c - L * 0.3, L * 0.1, c, c, L);
-      paper.addColorStop(0, "#8a1c31");
-      paper.addColorStop(1, "#4f0c1a");
+      paper.addColorStop(0, "#c81b30");
+      paper.addColorStop(1, "#7a0b18");
       ctx.fillStyle = paper;
       ctx.beginPath();
       ctx.arc(c, c, L, 0, Math.PI * 2);
@@ -112,8 +112,8 @@ export default function Vinyl({ days, angle, label, className }: VinylProps) {
       ctx.fillStyle = "#f1cf8e";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.font = `${Math.round(L * 0.26)}px Gloock, Georgia, serif`;
-      ctx.fillText("After Eleven", c, c - L * 0.42);
+      ctx.font = `${Math.round(L * 0.24)}px Gloock, Georgia, serif`;
+      ctx.fillText("Tuned to You", c, c - L * 0.42);
       ctx.font = `600 ${Math.round(L * 0.11)}px Syne, system-ui, sans-serif`;
       ctx.fillStyle = "rgba(243, 230, 211, 0.85)";
       ctx.fillText("Aditya & Bhavi", c, c + L * 0.4);

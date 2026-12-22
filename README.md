@@ -8,7 +8,7 @@ A small React site of love letters and keepsakes for Bhavi, built with React 19,
 | --- | --- | --- |
 | `/` (any unknown path) | The love letter postcard | `src/bu` |
 | `/anniversary` | First-anniversary scrapbook, built section by section | `src/anniversary` |
-| `/texting` | "After Eleven": our year of messages, pressed onto a record | `src/chats/record` |
+| `/texting` | "Tuned to You": our year of messages, pressed onto a record, in our colour #AB1223 | `src/chats/record` |
 | `/love` | 3D heart | `src/page/3d-heart.tsx`, `src/components/3d-heart` |
 | `/rose` | Pixel rose | `src/components/pixel-rose` |
 | `/heart-test` | Showcase of the hand-drawn illustration components | `src/page/heart-test.tsx`, `src/components` |

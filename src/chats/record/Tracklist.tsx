@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import styles from "./Tracklist.module.css";
 
 const TRACKS = [
-  { id: "track-1", title: "After Eleven" },
+  { id: "track-1", title: "Late Nights" },
   { id: "track-2", title: "No Skips" },
   { id: "track-3", title: "Duet" },
   { id: "track-4", title: "Our Words" },

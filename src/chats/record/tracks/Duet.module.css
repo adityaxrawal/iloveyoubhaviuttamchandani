@@ -56,35 +56,67 @@
 .arc,
 .red {
   fill: none;
-  stroke-width: 2.2;
 }
 
 .arc {
   stroke: #3a1a10;
+  stroke-width: 1.4;
 }
 
 .red {
-  stroke: #a4122c;
-  stroke-width: 5;
+  stroke: #ab1223;
+  stroke-width: 4;
 }
 
 .tick {
   stroke: #3a1a10;
-  stroke-width: 1.6;
+  stroke-width: 0.9;
 }
 
-.vu {
+.major {
+  stroke: #2a1008;
+  stroke-width: 1.8;
+}
+
+.num {
   fill: #3a1a10;
-  font: 400 20px var(--display);
+  font: 600 7.5px var(--sans);
   text-anchor: middle;
+}
+
+.unit {
+  fill: #ab1223;
+  font: 400 17px var(--display);
+  letter-spacing: 0.06em;
+  text-anchor: middle;
+}
+
+.small {
+  fill: #5a3420;
+  font: 600 5.5px var(--sans);
+  letter-spacing: 0.24em;
+  text-anchor: middle;
+  text-transform: uppercase;
+}
+
+/* The peak lamp, lit when the needle is in the red. */
+.lamp {
+  position: absolute;
+  top: 9%;
+  right: 6%;
+  width: 7%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffb3bd, #ab1223 60%, #5c0711);
+  box-shadow: 0 0 10px 2px rgba(255, 70, 90, 0.75);
 }
 
 .needle {
   position: absolute;
   left: calc(50% - 1px);
   bottom: 8.33%;
-  width: 2px;
-  height: 78%;
+  width: 1.5px;
+  height: 76%;
   border-radius: 2px;
   background: #1a0a06;
   transform-origin: 50% 100%;
@@ -92,7 +124,7 @@
 }
 
 [data-tone="her"] .needle {
-  background: linear-gradient(#a4122c 0 22%, #1a0a06 22%);
+  background: linear-gradient(#ab1223 0 22%, #1a0a06 22%);
 }
 
 .pivot {
