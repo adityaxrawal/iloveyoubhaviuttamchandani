@@ -97,7 +97,7 @@ function inkFor(
     return {
       color: hsl(h, sat, light),
       glow: hsl(h, clamp(sat + 0.1, 0, 1), clamp(light + 0.16, 0, 0.95)),
-      alpha: 0.72 + cell.level * 0.28,
+      alpha: 0.88 + cell.level * 0.12,
     };
   }
   // Paper: ink a little deeper than the source, pressed unevenly like print.
@@ -250,7 +250,7 @@ const AsciiRose: FC<AsciiRoseProps> = ({
     const layout = () => {
       const rect = stage.getBoundingClientRect();
       // Fewer, bigger characters on a phone so each one stays readable.
-      cols = Math.round(clamp(rect.width / 9.5, 60, 96));
+      cols = Math.round(clamp(rect.width / 11, 54, 86));
 
       ctx.font = font(100);
       const charRatio = ctx.measureText("M").width / 100;
