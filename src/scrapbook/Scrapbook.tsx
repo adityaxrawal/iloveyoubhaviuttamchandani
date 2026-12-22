@@ -16,8 +16,8 @@ import {
   type MotionValue,
 } from "motion/react";
 import PostCard from "../bu/PostCard/PostCard";
-import { Newsprint, PaperSheet, PenMarks, TitleLettering } from "./collage";
-import { ScribbleEnvelope, ScribbleHeartNote, ScribbleMatchbox } from "./scribbles";
+import { Newsprint, PaperSheet, TitleLettering } from "./collage";
+import { HugLetterSticker, Sticker } from "./stickers";
 import {
   CrayonCouple,
   Kiss,
@@ -172,18 +172,20 @@ const PIECES: PieceSpec[] = [
   },
   {
     id: "heart-note",
-    desk: { x: 196, y: 680, w: 236, r: -5 },
-    phone: { x: 21, y: 90, w: 34, r: 4 },
-    depth: 0.9,
+    desk: { x: 196, y: 664, w: 150, r: -8 },
+    phone: { x: 20, y: 89, w: 24, r: -6 },
+    depth: 1,
     flat: true,
-    render: () => <ScribbleHeartNote />,
+    render: () => (
+      <Sticker name="heart_with_ribbon" tag={<>so much love for you, it doesn&rsquo;t fit</>} tagTilt={-3} />
+    ),
   },
   {
     id: "matchbox",
-    desk: { x: 452, y: 676, w: 190, r: 4 },
-    depth: 0.9,
+    desk: { x: 448, y: 664, w: 118, r: 8 },
+    depth: 1,
     flat: true,
-    render: () => <ScribbleMatchbox />,
+    render: () => <Sticker name="heart_on_fire" tag={<>you&rsquo;re my perfect match</>} tagTilt={5} />,
   },
   {
     id: "house",
@@ -256,13 +258,13 @@ const PIECES: PieceSpec[] = [
   },
   {
     id: "envelope",
-    desk: { x: 1440, y: 690, w: 210, r: -4 },
-    phone: { x: 79, y: 89, w: 34, r: -4 },
-    depth: 0.9,
+    desk: { x: 1448, y: 684, w: 150, r: -6 },
+    phone: { x: 80, y: 89, w: 26, r: -6 },
+    depth: 1,
     z: 5,
     flat: true,
     tap: "envelope",
-    render: ({ envelopeOpen }) => <ScribbleEnvelope open={envelopeOpen} />,
+    render: ({ envelopeOpen }) => <HugLetterSticker open={envelopeOpen} />,
   },
   {
     id: "note-right",
@@ -278,6 +280,27 @@ const PIECES: PieceSpec[] = [
         </p>
       </TornNote>
     ),
+  },
+  {
+    id: "sparkles",
+    desk: { x: 470, y: 74, w: 72, r: 8 },
+    depth: 0.7,
+    flat: true,
+    render: () => <Sticker name="sparkles" />,
+  },
+  {
+    id: "teddy",
+    desk: { x: 452, y: 852, w: 96, r: -6 },
+    depth: 0.9,
+    flat: true,
+    render: () => <Sticker name="teddy_bear" />,
+  },
+  {
+    id: "rose",
+    desk: { x: 1566, y: 842, w: 70, r: 14 },
+    depth: 0.9,
+    flat: true,
+    render: () => <Sticker name="rose" />,
   },
   {
     id: "squiggle",
@@ -515,7 +538,6 @@ function ScrapbookPage({ skipIntro, onReplay }: { skipIntro: boolean; onReplay: 
         {opened && (
           <>
             <RedString pulse={pulse} />
-            <PenMarks />
 
             {PIECES.map((spec, i) => (
               <Piece
@@ -561,6 +583,7 @@ function ScrapbookPage({ skipIntro, onReplay }: { skipIntro: boolean; onReplay: 
                     onBodyProgress={onBodyProgress}
                   />
                 )}
+                <img src="/scrapbook/stickers/ribbon.png" alt="" draggable={false} className={s.letterBow} />
                 <div className={s.letterKiss} aria-hidden="true">
                   <Kiss id="letter" />
                 </div>

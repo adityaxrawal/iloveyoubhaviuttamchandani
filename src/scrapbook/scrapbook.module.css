@@ -1350,3 +1350,23 @@ svg[data-draw] path {
   width: 100%;
   height: auto;
 }
+
+/* a red bow stuck at the top of the letter */
+.letterBow {
+  position: absolute;
+  left: 50%;
+  top: -4.2%;
+  z-index: 4;
+  width: 24%;
+  transform: translateX(-50%) rotate(-4deg);
+  filter: drop-shadow(0 1px 0.5px rgba(60, 25, 15, 0.35)) drop-shadow(0 5px 7px rgba(60, 25, 15, 0.18));
+  pointer-events: none;
+  animation: bow-in 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) 0.5s both;
+}
+
+@keyframes bow-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) rotate(-30deg) scale(1.6);
+  }
+}
