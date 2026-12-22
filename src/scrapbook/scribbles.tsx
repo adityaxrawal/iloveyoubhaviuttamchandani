@@ -19,9 +19,9 @@ const FINE = { ...PEN, strokeWidth: 1.5, wobble: 1.4, bowing: 0.8 };
 
 /** Short pen hatching down the left lobe, like shading in a notebook. */
 const HEART_HATCH = Array.from({ length: 9 }, (_, i) => {
-  const x = 34 + i * 7;
-  const top = 40 + Math.abs(i - 3) * 3;
-  return { d: `M${x} ${top + 4}L${x - 12} ${top + 22 + i * 2}` };
+  const x = 30 + i * 6;
+  const top = 128 + i * 6;
+  return { d: `M${x} ${top}L${x - 8} ${top + 14}` };
 });
 
 export function ScribbleHeartNote() {

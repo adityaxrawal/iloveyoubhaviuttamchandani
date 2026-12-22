@@ -172,13 +172,14 @@
 }
 
 .env[data-open] .envNote {
-  transform: translateY(-66%) rotate(-4deg);
+  transform: translateY(-74%) rotate(-4deg);
+  z-index: 2;
 }
 
 .envNote p {
   margin: 0;
   font-family: "Gochi Hand", cursive;
-  font-size: 7.2cqw;
+  font-size: 6cqw;
   line-height: 1.05;
   color: #231819;
 }
@@ -214,8 +215,8 @@
 
 .envTap {
   position: absolute;
-  right: 0;
-  top: 2%;
+  right: -8%;
+  top: 80%;
   font-family: "Gochi Hand", cursive;
   font-size: 7cqw;
   color: #ab1223;
