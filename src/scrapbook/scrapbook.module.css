@@ -314,10 +314,78 @@ svg[data-draw] path {
 }
 
 .polaroid {
+  position: relative;
   margin: 0;
-  padding: 6.5% 6.5% 0;
+  perspective: 1200px;
+}
+
+.flipInner {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.8s cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+
+.polaroid[data-flipped] .flipInner {
+  transform: rotateY(180deg);
+}
+
+.polaroidFront,
+.polaroidBack {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   background: var(--card);
   border-radius: 1.5%;
+}
+
+.polaroidFront {
+  padding: 6.5% 6.5% 0;
+}
+
+/* the back of the print: a note in pen on faint lines */
+.polaroidBack {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.4em;
+  padding: 12% 11%;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 calc(9cqw - 1px), rgba(120, 140, 190, 0.22) calc(9cqw - 1px) 9cqw),
+    #f8f2e6;
+  font-family: "Gochi Hand", cursive;
+  font-size: 9.2cqw;
+  line-height: 1.05;
+  color: var(--pen);
+  text-align: left;
+}
+
+.polaroidBack p {
+  margin: 0;
+}
+
+.polaroidBack .sign {
+  align-self: flex-end;
+  color: var(--red);
+  transform: rotate(-4deg);
+}
+
+.flipHint {
+  position: absolute;
+  left: 50%;
+  top: 101%;
+  transform: translateX(-50%) rotate(-2deg);
+  font-family: "Gochi Hand", cursive;
+  font-size: 7cqw;
+  white-space: nowrap;
+  color: var(--red);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.piece:hover .flipHint {
+  opacity: 0.8;
 }
 
 .polaroid .photo {

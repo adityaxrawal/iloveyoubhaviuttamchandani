@@ -20,11 +20,9 @@ import {
   Bunting,
   CandyHearts,
   CrayonCouple,
-  DiscoBall,
   HeartNote,
   HugEnvelope,
   Kiss,
-  LoveBalloons,
   LoveCard,
   Matchbox,
   NewsClipping,
@@ -33,13 +31,58 @@ import {
   ReadMe,
   SpeechBubble,
   SquiggleHeart,
-  StarScatter,
   StickerLabel,
   Tape,
   TornNote,
   Tulips,
 } from "./pieces";
+import {
+  CursorTrail,
+  DreamSparkles,
+  GiftBox,
+  HeartBurst,
+  HouseDoodle,
+  IntroEnvelope,
+  LetterSeal,
+  NightSky,
+  RedString,
+  ShootingStar,
+  TrueLoveStamp,
+} from "./moments";
+import m from "./moments.module.css";
 import s from "./scrapbook.module.css";
+
+/*
+ * The letter, written for this page as a love letter. As each line that
+ * matters is written, something on the page answers it (see moments.tsx).
+ */
+const LETTER = `The day you entered my life, it felt like a dream. A woman so charming, so kind, so beautiful, with a personality so unique that even the stars couldn't compare.
+You made me realize that yes, true love does exist. And with you, baby, it feels like we've been together since past of the past lives, like my soul already knew yours before we ever met.
+You are the most important person in my world. The one I want to tell everything to. The one whose laugh feels like home. The one I'd choose again, in every lifetime, without a second thought.
+You didn't just walk into my life, you completed it. And every single day with you feels like a gift I never want to stop unwrapping.
+I love you, Bhavi. In this life and every one after it; you're the most beautiful soul I've ever known.`;
+
+type Moment = "dream" | "stars" | "truelove" | "pastlives" | "home" | "lifetime" | "gift" | "end";
+
+/** The line in the letter each moment waits for. */
+const CUES: { key: Moment; phrase: string }[] = [
+  { key: "dream", phrase: "it felt like a dream" },
+  { key: "stars", phrase: "even the stars couldn't compare" },
+  { key: "truelove", phrase: "true love does exist" },
+  { key: "pastlives", phrase: "since past of the past lives" },
+  { key: "home", phrase: "whose laugh feels like home" },
+  { key: "lifetime", phrase: "in every lifetime" },
+  { key: "gift", phrase: "a gift I never want to stop unwrapping" },
+  { key: "end", phrase: "the most beautiful soul I've ever known." },
+];
+const CUE_ENDS = CUES.map((c) => ({ key: c.key, at: LETTER.indexOf(c.phrase) + c.phrase.length }));
+const HIGHLIGHTS = CUES.filter((c) => c.key !== "end").map((c) => c.phrase).concat("I love you, Bhavi.");
+
+interface Ctx {
+  envelopeOpen: boolean;
+  flipped: ReadonlySet<string>;
+  moments: ReadonlySet<Moment>;
+}
 
 /*
  * Layout
@@ -78,18 +121,18 @@ interface PieceSpec {
   z?: number;
   /** Doodles drawn straight on the page can't be picked up. */
   fixed?: boolean;
-  tap?: "envelope";
-  render: (ctx: { envelopeOpen: boolean }) => ReactNode;
+  tap?: "envelope" | "flip";
+  render: (ctx: Ctx) => ReactNode;
 }
 
 const PIECES: PieceSpec[] = [
   /* ================= left column (x 20 to 540) ================= */
   {
-    id: "disco",
-    desk: { x: 78, y: 150, w: 92, r: 0 },
-    depth: 0.5,
-    fixed: true,
-    render: () => <DiscoBall />,
+    id: "sky",
+    desk: { x: 104, y: 128, w: 172, r: -4 },
+    depth: 0.8,
+    z: 3,
+    render: ({ moments }) => <NightSky lit={moments.has("stars")} />,
   },
   {
     id: "favorite",
@@ -105,8 +148,21 @@ const PIECES: PieceSpec[] = [
     phone: { x: 14, y: 12.5, w: 21, r: -8 },
     depth: 1.3,
     z: 4,
-    render: () => (
-      <Polaroid src="/anniversary/photo-1.jpg" alt="Us, close together" caption="you & me ♡" tapeAngle={-7} />
+    tap: "flip",
+    render: ({ flipped }) => (
+      <Polaroid
+        src="/anniversary/photo-1.jpg"
+        alt="Us, close together"
+        caption="you & me ♡"
+        tapeAngle={-7}
+        flipped={flipped.has("polaroid-1")}
+        back={
+          <>
+            <p>if i could keep one moment forever, i&rsquo;d keep this one.</p>
+            <p className={s.sign}>~ A</p>
+          </>
+        }
+      />
     ),
   },
   {
@@ -119,15 +175,8 @@ const PIECES: PieceSpec[] = [
     ),
   },
   {
-    id: "stars-left",
-    desk: { x: 64, y: 488, w: 90, r: -8 },
-    depth: 0.4,
-    fixed: true,
-    render: () => <StarScatter id="left" />,
-  },
-  {
     id: "heart-note",
-    desk: { x: 212, y: 648, w: 284, r: -4 },
+    desk: { x: 222, y: 664, w: 262, r: -4 },
     phone: { x: 19, y: 91, w: 30, r: 5 },
     depth: 1.1,
     render: () => <HeartNote />,
@@ -139,10 +188,18 @@ const PIECES: PieceSpec[] = [
     render: () => <Matchbox />,
   },
   {
-    id: "balloons",
-    desk: { x: 200, y: 838, w: 290, r: -3 },
-    depth: 0.7,
-    render: () => <LoveBalloons />,
+    id: "house",
+    desk: { x: 120, y: 836, w: 118, r: -3 },
+    depth: 0.5,
+    fixed: true,
+    render: ({ moments }) => <HouseDoodle lit={moments.has("home")} />,
+  },
+  {
+    id: "gift",
+    desk: { x: 318, y: 840, w: 104, r: 4 },
+    depth: 0.5,
+    fixed: true,
+    render: ({ moments }) => <GiftBox open={moments.has("gift")} />,
   },
   {
     id: "kiss-left",
@@ -179,8 +236,22 @@ const PIECES: PieceSpec[] = [
     desk: { x: 1428, y: 432, w: 224, r: 5 },
     depth: 1.3,
     z: 4,
-    render: () => (
-      <Polaroid src="/anniversary/photo-2.jpg" alt="Us, smiling by the lake" caption="my favourite view" tape="mint" tapeAngle={4} />
+    tap: "flip",
+    render: ({ flipped }) => (
+      <Polaroid
+        src="/anniversary/photo-2.jpg"
+        alt="Us, smiling by the lake"
+        caption="my favourite view"
+        tape="mint"
+        tapeAngle={4}
+        flipped={flipped.has("polaroid-2")}
+        back={
+          <>
+            <p>the lake was pretty, they said. i wouldn&rsquo;t know. i was looking at you.</p>
+            <p className={s.sign}>~ A</p>
+          </>
+        }
+      />
     ),
   },
   {
@@ -370,21 +441,55 @@ const FLOATERS = Array.from({ length: 9 }, (_, i) => ({
 }));
 
 /**
- * The landing page: a scrapbook page with the love letter taped in the
- * middle and cut-outs, stickers and doodles all around it. Everything but
- * the letter and the doodles drawn on the page can be picked up and moved.
+ * The landing page. It opens on a sealed envelope; breaking the seal lets
+ * the letter out, the scrapbook page fills in around it, and the pieces on
+ * the page answer the letter line by line as it is written.
  */
 export default function Scrapbook() {
+  const [run, setRun] = useState(0);
+  return <ScrapbookPage key={run} skipIntro={run > 0} onReplay={() => setRun((r) => r + 1)} />;
+}
+
+function ScrapbookPage({ skipIntro, onReplay }: { skipIntro: boolean; onReplay: () => void }) {
   const stageRef = useRef<HTMLElement>(null);
   const reduce = useReducedMotion() ?? false;
   const { scale, mode } = useLetterFit(stageRef);
+  const [opened, setOpened] = useState(skipIntro);
   const [envelopeOpen, setEnvelopeOpen] = useState(false);
+  const [flipped, setFlipped] = useState<ReadonlySet<string>>(new Set());
+  const [moments, setMoments] = useState<ReadonlySet<Moment>>(new Set());
+  const [pulse, setPulse] = useState(0);
+  const [shake, setShake] = useState(false);
   const [moved, setMoved] = useState(false);
   const top = useRef(20);
   const raise = useCallback(() => {
     top.current += 1;
     setMoved(true);
     return top.current;
+  }, []);
+
+  const toggleFlip = (id: string) =>
+    setFlipped((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  // Fire each moment once, when the letter has been written past its line.
+  const fired = useRef(new Set<Moment>());
+  const onBodyProgress = useCallback((shown: number) => {
+    const fresh = CUE_ENDS.filter((c) => shown >= c.at && !fired.current.has(c.key));
+    if (!fresh.length) return;
+    for (const c of fresh) fired.current.add(c.key);
+    setMoments(new Set(fired.current));
+    for (const c of fresh) {
+      if (c.key === "pastlives" || c.key === "lifetime") setPulse((p) => p + 1);
+      if (c.key === "truelove") {
+        setShake(true);
+        window.setTimeout(() => setShake(false), 900);
+      }
+    }
   }, []);
 
   // Pointer (or phone tilt) drifts the whole collage a little.
@@ -413,10 +518,14 @@ export default function Scrapbook() {
     };
   }, [mx, my, reduce]);
 
+  const ctx: Ctx = { envelopeOpen, flipped, moments };
+  const done = moments.has("end");
+
   return (
     <div className={s.board} data-reduce={reduce ? "true" : undefined}>
       <div className={s.grid} aria-hidden="true" />
       <Bunting />
+      <CursorTrail />
 
       <div className={s.floaters} aria-hidden="true">
         {FLOATERS.map((f, i) => (
@@ -429,42 +538,77 @@ export default function Scrapbook() {
         ))}
       </div>
 
-      <main ref={stageRef} className={s.stage}>
-        {PIECES.map((spec, i) => (
-          <Piece
-            key={spec.id}
-            spec={spec}
-            index={i}
-            stageRef={stageRef}
-            px={px}
-            py={py}
-            reduce={reduce}
-            raise={raise}
-            onTap={spec.tap === "envelope" ? () => setEnvelopeOpen((o) => !o) : undefined}
-          >
-            {spec.render({ envelopeOpen })}
-          </Piece>
-        ))}
+      <main ref={stageRef} className={`${s.stage} ${shake ? m.shake : ""}`}>
+        {!opened && <IntroEnvelope onOpen={() => setOpened(true)} />}
 
-        <div className={s.letterLayer}>
-          <motion.div
-            className={s.letter}
-            initial={reduce ? false : { opacity: 0, y: 30, rotate: -2.5 }}
-            animate={{ opacity: scale ? 1 : 0, y: 0, rotate: -1 }}
-            transition={{ type: "spring", stiffness: 120, damping: 16 }}
-          >
-            <div className={s.letterBacking} aria-hidden="true" />
-            <div className={s.letterBacking2} aria-hidden="true" />
-            <Tape tone="red" angle={-5} style={{ left: "6%", top: "-1.4%", transform: "rotate(var(--tape-r))" }} />
-            <Tape tone="pink" angle={6} style={{ left: "auto", right: "4%", top: "-1%", transform: "rotate(var(--tape-r))" }} />
-            <Tape tone="kraft" angle={-3} style={{ left: "39%", top: "auto", bottom: "-1.6%", transform: "rotate(var(--tape-r))" }} />
-            {scale > 0 && <PostCard scale={scale} fit={mode} />}
-          </motion.div>
-        </div>
+        {opened && (
+          <>
+            <RedString pulse={pulse} />
 
-        <p className={s.hint} data-hidden={moved ? "true" : undefined}>
-          psst… you can pick things up and move them around ♡
-        </p>
+            {PIECES.map((spec, i) => (
+              <Piece
+                key={spec.id}
+                spec={spec}
+                index={i}
+                stageRef={stageRef}
+                px={px}
+                py={py}
+                reduce={reduce}
+                raise={raise}
+                onTap={
+                  spec.tap === "envelope"
+                    ? () => setEnvelopeOpen((o) => !o)
+                    : spec.tap === "flip"
+                      ? () => toggleFlip(spec.id)
+                      : undefined
+                }
+              >
+                {spec.render(ctx)}
+              </Piece>
+            ))}
+
+            <div className={s.letterLayer}>
+              <motion.div
+                className={s.letter}
+                initial={reduce ? false : { opacity: 0, y: 60, scale: 0.9, rotate: -4 }}
+                animate={{ opacity: scale ? 1 : 0, y: 0, scale: 1, rotate: -1 }}
+                transition={{ type: "spring", stiffness: 110, damping: 15 }}
+              >
+                <div className={s.letterBacking} aria-hidden="true" />
+                <div className={s.letterBacking2} aria-hidden="true" />
+                <Tape tone="red" angle={-5} style={{ left: "6%", top: "-1.4%", transform: "rotate(var(--tape-r))" }} />
+                <Tape tone="pink" angle={6} style={{ left: "auto", right: "4%", top: "-1%", transform: "rotate(var(--tape-r))" }} />
+                <Tape tone="kraft" angle={-3} style={{ left: "39%", top: "auto", bottom: "-1.6%", transform: "rotate(var(--tape-r))" }} />
+                {scale > 0 && (
+                  <PostCard
+                    scale={scale}
+                    fit={mode}
+                    bodyText={LETTER}
+                    greeting={{ top: "forever", bottom: "Yours, Always" }}
+                    highlights={HIGHLIGHTS}
+                    onBodyProgress={onBodyProgress}
+                  />
+                )}
+                <LetterSeal active={done} />
+              </motion.div>
+            </div>
+
+            <DreamSparkles active={moments.has("dream")} />
+            <ShootingStar active={moments.has("stars")} />
+            <TrueLoveStamp active={moments.has("truelove")} />
+            <HeartBurst active={done} count={30} spread={0.42} className={m.letterBurst} />
+
+            {done ? (
+              <button type="button" className={m.replay} onClick={onReplay}>
+                read it again ↻
+              </button>
+            ) : (
+              <p className={s.hint} data-hidden={moved ? "true" : undefined}>
+                psst… tap the photos, open the little envelope, move anything around ♡
+              </p>
+            )}
+          </>
+        )}
       </main>
     </div>
   );

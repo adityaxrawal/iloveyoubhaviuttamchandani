@@ -28,6 +28,12 @@ interface PostCardProps {
    * 'scroll' keeps the usual card and scrolls the body along as it types.
    */
   fit?: 'tall' | 'scroll';
+  /** The two lines of the sign-off in the footer. */
+  greeting?: { top: string; bottom: string };
+  /** Called with the number of body characters typed so far. */
+  onBodyProgress?: (shown: number) => void;
+  /** Phrases in the body to mark with a highlighter as they are typed. */
+  highlights?: string[];
 }
 
 /** Typing order: each line starts once the previous one has finished. */
@@ -43,6 +49,9 @@ export default function PostCard({
   id,
   scale,
   fit = 'tall',
+  greeting = { top: 'happy', bottom: 'Birthday Love' },
+  onBodyProgress,
+  highlights,
 }: PostCardProps) {
   const [phase, setPhase] = useState<number>(Phase.To);
   const advanceTo = (next: Phase) => () => setPhase((p) => Math.max(p, next));
@@ -151,6 +160,9 @@ export default function PostCard({
               shouldStart={phase >= Phase.Body}
               speed={25}
               onComplete={advanceTo(Phase.Done)}
+              onProgress={onBodyProgress}
+              highlights={highlights}
+              highlightClassName={styles.highlight}
             />
           </div>
 
@@ -162,9 +174,9 @@ export default function PostCard({
           {/* SECTION 5 — Footer */}
           <footer className={styles.footer}>
             <span className={styles.date}>{date}</span>
-            <div className={styles.greeting} aria-label="Happy Birthday Love">
-              <span className={styles.happyText}>happy</span>
-              <span className={styles.valentinesText}>Birthday Love</span>
+            <div className={styles.greeting} aria-label={`${greeting.top} ${greeting.bottom}`}>
+              <span className={styles.happyText}>{greeting.top}</span>
+              <span className={styles.valentinesText}>{greeting.bottom}</span>
             </div>
             <Postmark />
           </footer>

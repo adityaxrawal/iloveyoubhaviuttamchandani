@@ -43,20 +43,35 @@ export function Polaroid({
   alt,
   tape = "pink",
   tapeAngle = -6,
+  back,
+  flipped = false,
 }: {
   src: string;
   caption: string;
   alt: string;
   tape?: TapeTone;
   tapeAngle?: number;
+  /** A note written on the back; tapping the photo turns it over. */
+  back?: ReactNode;
+  flipped?: boolean;
 }) {
   return (
-    <figure className={`${s.paperGrain} ${s.polaroid}`}>
+    <figure className={s.polaroid} data-flipped={flipped ? "true" : undefined}>
       <Tape tone={tape} angle={tapeAngle} />
-      <div className={s.photo}>
-        <img src={src} alt={alt} draggable={false} />
+      <div className={s.flipInner}>
+        <div className={`${s.paperGrain} ${s.polaroidFront}`}>
+          <div className={s.photo}>
+            <img src={src} alt={alt} draggable={false} />
+          </div>
+          <figcaption>{caption}</figcaption>
+        </div>
+        {back && (
+          <div className={`${s.paperGrain} ${s.polaroidBack}`} aria-hidden={!flipped}>
+            {back}
+          </div>
+        )}
       </div>
-      <figcaption>{caption}</figcaption>
+      {back && !flipped && <span className={s.flipHint}>tap to turn over</span>}
     </figure>
   );
 }

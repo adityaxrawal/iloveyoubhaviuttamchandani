@@ -378,3 +378,14 @@
     font-size: 8px;
   }
 }
+
+/* A highlighter swipe that follows the pen over the lines that matter. */
+.highlight {
+  color: inherit;
+  background: linear-gradient(transparent 52%, rgba(246, 168, 186, 0.62) 52%, rgba(246, 168, 186, 0.62) 92%, transparent 92%);
+  border-radius: 0.2em;
+  padding: 0 0.08em;
+  margin: 0 -0.08em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
