@@ -172,7 +172,7 @@ const PIECES: PieceSpec[] = [
   },
   {
     id: "heart-note",
-    desk: { x: 196, y: 664, w: 150, r: -8 },
+    desk: { x: 196, y: 600, w: 136, r: -8 },
     phone: { x: 20, y: 89, w: 24, r: -6 },
     depth: 1,
     flat: true,
@@ -182,21 +182,21 @@ const PIECES: PieceSpec[] = [
   },
   {
     id: "matchbox",
-    desk: { x: 448, y: 664, w: 118, r: 8 },
+    desk: { x: 440, y: 612, w: 106, r: 8 },
     depth: 1,
     flat: true,
     render: () => <Sticker name="heart_on_fire" tag={<>you&rsquo;re my perfect match</>} tagTilt={5} />,
   },
   {
     id: "house",
-    desk: { x: 108, y: 852, w: 100, r: -3 },
+    desk: { x: 112, y: 790, w: 92, r: -3 },
     depth: 0.5,
     fixed: true,
     render: ({ moments }) => <HouseDoodle lit={moments.has("home")} />,
   },
   {
     id: "gift",
-    desk: { x: 300, y: 856, w: 88, r: 4 },
+    desk: { x: 300, y: 796, w: 82, r: 4 },
     depth: 0.5,
     fixed: true,
     render: ({ moments }) => <GiftBox open={moments.has("gift")} />,
@@ -251,14 +251,14 @@ const PIECES: PieceSpec[] = [
   },
   {
     id: "crayon",
-    desk: { x: 1178, y: 742, w: 186, r: -4 },
+    desk: { x: 1176, y: 724, w: 176, r: -4 },
     depth: 1,
     z: 3,
     render: () => <CrayonCouple />,
   },
   {
     id: "envelope",
-    desk: { x: 1448, y: 684, w: 150, r: -6 },
+    desk: { x: 1452, y: 628, w: 136, r: -6 },
     phone: { x: 80, y: 89, w: 26, r: -6 },
     depth: 1,
     z: 5,
@@ -268,7 +268,7 @@ const PIECES: PieceSpec[] = [
   },
   {
     id: "note-right",
-    desk: { x: 1432, y: 852, w: 150, r: 4 },
+    desk: { x: 1418, y: 818, w: 140, r: 4 },
     depth: 0.9,
     z: 6,
     render: () => (
@@ -290,14 +290,14 @@ const PIECES: PieceSpec[] = [
   },
   {
     id: "teddy",
-    desk: { x: 452, y: 852, w: 96, r: -6 },
+    desk: { x: 456, y: 808, w: 80, r: -6 },
     depth: 0.9,
     flat: true,
     render: () => <Sticker name="teddy_bear" />,
   },
   {
     id: "rose",
-    desk: { x: 1566, y: 842, w: 70, r: 14 },
+    desk: { x: 1536, y: 790, w: 60, r: 12 },
     depth: 0.9,
     flat: true,
     render: () => <Sticker name="rose" />,

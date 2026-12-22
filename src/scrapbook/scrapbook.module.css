@@ -65,8 +65,10 @@
 .stage {
   position: relative;
   z-index: 2;
-  width: min(100vw, calc(100vh * 16 / 9));
-  width: min(100vw, calc(100dvh * 16 / 9));
+  /* a little margin all round, so nothing at the edges is cut off by the
+     browser's window, on a 14-inch laptop as much as a big monitor */
+  width: min(94vw, calc(94vh * 16 / 9));
+  width: min(94vw, calc(94dvh * 16 / 9));
   aspect-ratio: 16 / 9;
   container-type: size;
 }
