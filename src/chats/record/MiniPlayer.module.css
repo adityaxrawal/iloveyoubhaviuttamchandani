@@ -1,0 +1,120 @@
+.player {
+  position: fixed;
+  left: clamp(0.75rem, 2vw, 1.5rem);
+  bottom: clamp(0.75rem, 2vw, 1.5rem);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.45rem 0.9rem 0.45rem 0.45rem;
+  border: 1px solid rgba(217, 168, 91, 0.35);
+  border-radius: 999px;
+  background: rgba(60, 4, 12, 0.7);
+  color: var(--cream);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+}
+
+/* A tiny record that spins while the song plays. */
+.disc {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #e9dcc8 0 6%, #ab1223 7% 28%, transparent 29%),
+    repeating-radial-gradient(circle, #141014 0 2px, #1e181b 2px 3px);
+  cursor: pointer;
+  animation: spin 1.8s linear infinite paused;
+}
+
+.disc[data-playing] {
+  animation-play-state: running;
+}
+
+.icon {
+  color: var(--gold-light);
+  font-size: 0.7rem;
+  text-shadow: 0 0 4px #000;
+}
+
+.disc[data-playing] .icon {
+  opacity: 0;
+}
+
+.disc:hover .icon {
+  opacity: 1;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.info {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.song {
+  font-family: var(--display);
+  font-size: 0.95rem;
+  line-height: 1.1;
+}
+
+.fader {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.fader input {
+  width: 5.5rem;
+  height: 3px;
+  appearance: none;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--gold) var(--level), rgba(243, 230, 211, 0.2) var(--level));
+  cursor: pointer;
+}
+
+.fader input::-webkit-slider-thumb {
+  width: 12px;
+  height: 12px;
+  appearance: none;
+  border-radius: 50%;
+  background: var(--gold-light);
+}
+
+.fader input::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--gold-light);
+}
+
+.level {
+  min-width: 1.6rem;
+  color: var(--cream-dim);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .disc {
+    animation: none;
+  }
+}

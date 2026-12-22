@@ -1,0 +1,68 @@
+.stage {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 1.5rem;
+  max-width: 80rem;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+}
+
+.counter {
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+}
+
+.run {
+  min-width: 2ch;
+  color: var(--gold-light);
+  font-size: clamp(5rem, 14vw, 10rem);
+  line-height: 0.8;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.3s;
+}
+
+.run[data-skip] {
+  color: var(--blush);
+}
+
+.unit {
+  display: grid;
+  padding-bottom: 0.3rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.unit small {
+  color: var(--cream-dim);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.wave {
+  width: 100%;
+  height: min(100%, 40svh);
+}
+
+.caption {
+  min-height: 3.2em;
+  max-width: 34rem;
+  margin: 0;
+  text-align: center;
+}
+
+@media (max-width: 700px) {
+  .top {
+    justify-content: center;
+    text-align: center;
+  }
+}
