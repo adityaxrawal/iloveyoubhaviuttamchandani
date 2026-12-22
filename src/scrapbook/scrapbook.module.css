@@ -1319,3 +1319,33 @@ svg[data-draw] path {
       drop-shadow(0 -1.5px 0 #fff);
   }
 }
+
+/* red pen heart scribbled over the corner of a print */
+.photoScribble {
+  position: absolute;
+  right: -4%;
+  bottom: 14%;
+  width: 26%;
+  overflow: visible;
+  color: var(--red);
+  transform: rotate(12deg);
+  pointer-events: none;
+}
+
+/* a lipstick kiss pressed on the corner of the letter */
+.letterKiss {
+  position: absolute;
+  left: -7%;
+  bottom: 13%;
+  z-index: 3;
+  width: 20%;
+  transform: rotate(-22deg);
+  opacity: 0.88;
+  pointer-events: none;
+}
+
+.letterKiss svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}

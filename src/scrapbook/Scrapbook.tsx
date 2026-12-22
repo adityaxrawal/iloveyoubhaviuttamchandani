@@ -16,25 +16,18 @@ import {
   type MotionValue,
 } from "motion/react";
 import PostCard from "../bu/PostCard/PostCard";
+import { MatchboxReal, Newsprint, PaperSheet, PenMarks, TitleLettering } from "./collage";
 import {
-  Bunting,
-  CandyHearts,
   CrayonCouple,
   HeartNote,
   HugEnvelope,
   Kiss,
-  LoveCard,
-  Matchbox,
-  NewsClipping,
   PhotoStrip,
   Polaroid,
   ReadMe,
-  SpeechBubble,
   SquiggleHeart,
-  StickerLabel,
   Tape,
   TornNote,
-  Tulips,
 } from "./pieces";
 import {
   CursorTrail,
@@ -44,7 +37,6 @@ import {
   HouseDoodle,
   IntroEnvelope,
   LetterSeal,
-  NightSky,
   RedString,
   ShootingStar,
   TrueLoveStamp,
@@ -126,27 +118,29 @@ interface PieceSpec {
 }
 
 const PIECES: PieceSpec[] = [
-  /* ================= left column (x 20 to 540) ================= */
+  /* ================= left: photos on kraft, the heart note ================= */
   {
-    id: "sky",
-    desk: { x: 104, y: 128, w: 172, r: -4 },
-    depth: 0.8,
-    z: 3,
-    render: ({ moments }) => <NightSky lit={moments.has("stars")} />,
+    id: "sheet-left",
+    desk: { x: 292, y: 362, w: 430, r: -3 },
+    depth: 0.3,
+    z: 1,
+    fixed: true,
+    render: () => <PaperSheet tone="kraft" seed={5} ratio={1.3} />,
   },
   {
-    id: "favorite",
-    desk: { x: 330, y: 118, w: 240, r: -5 },
-    phone: { x: 52, y: 11, w: 40, r: -3 },
-    depth: 1.1,
-    z: 6,
-    render: () => <StickerLabel>my favorite person</StickerLabel>,
+    id: "title",
+    desk: { x: 262, y: 104, w: 300, r: -2 },
+    phone: { x: 50, y: 8, w: 56, r: -2 },
+    depth: 0.6,
+    z: 2,
+    fixed: true,
+    render: ({ moments }) => <TitleLettering stars={moments.has("stars")} />,
   },
   {
     id: "polaroid-1",
-    desk: { x: 212, y: 345, w: 236, r: -6 },
-    phone: { x: 14, y: 12.5, w: 21, r: -8 },
-    depth: 1.3,
+    desk: { x: 222, y: 352, w: 246, r: -5 },
+    phone: { x: 14, y: 13, w: 22, r: -8 },
+    depth: 1.2,
     z: 4,
     tap: "flip",
     render: ({ flipped }) => (
@@ -155,6 +149,7 @@ const PIECES: PieceSpec[] = [
         alt="Us, close together"
         caption="you & me ♡"
         tapeAngle={-7}
+        scribble
         flipped={flipped.has("polaroid-1")}
         back={
           <>
@@ -167,74 +162,70 @@ const PIECES: PieceSpec[] = [
   },
   {
     id: "strip",
-    desk: { x: 462, y: 372, w: 118, r: 5 },
-    depth: 1.2,
-    z: 5,
+    desk: { x: 446, y: 388, w: 112, r: 6 },
+    depth: 1.1,
+    z: 3,
     render: () => (
       <PhotoStrip srcs={["/anniversary/film-1.jpg", "/anniversary/film-2.jpg", "/anniversary/film-3.jpg"]} />
     ),
   },
   {
     id: "heart-note",
-    desk: { x: 222, y: 664, w: 262, r: -4 },
+    desk: { x: 206, y: 676, w: 246, r: -5 },
     phone: { x: 19, y: 91, w: 30, r: 5 },
-    depth: 1.1,
+    depth: 1,
     render: () => <HeartNote />,
   },
   {
     id: "matchbox",
-    desk: { x: 470, y: 640, w: 108, r: 9 },
-    depth: 1.2,
-    render: () => <Matchbox />,
+    desk: { x: 448, y: 668, w: 168, r: 7 },
+    phone: { x: 51, y: 92, w: 24, r: 6 },
+    depth: 1.1,
+    render: () => <MatchboxReal />,
   },
   {
     id: "house",
-    desk: { x: 120, y: 836, w: 118, r: -3 },
+    desk: { x: 108, y: 852, w: 100, r: -3 },
     depth: 0.5,
     fixed: true,
     render: ({ moments }) => <HouseDoodle lit={moments.has("home")} />,
   },
   {
     id: "gift",
-    desk: { x: 318, y: 840, w: 104, r: 4 },
+    desk: { x: 300, y: 856, w: 88, r: 4 },
     depth: 0.5,
     fixed: true,
     render: ({ moments }) => <GiftBox open={moments.has("gift")} />,
   },
-  {
-    id: "kiss-left",
-    desk: { x: 468, y: 812, w: 96, r: -14 },
-    phone: { x: 92, y: 33, w: 13, r: 22 },
-    depth: 0.9,
-    render: () => <Kiss id="left" />,
-  },
 
-  /* ================= right column (x 1060 to 1580) ================= */
+  /* ================= right: the paper, a photo on grid paper, the envelope ================= */
   {
-    id: "love-card",
-    desk: { x: 1142, y: 172, w: 150, r: 9 },
-    phone: { x: 87, y: 12, w: 17, r: 11 },
-    depth: 1.3,
-    z: 5,
-    render: () => <LoveCard />,
+    id: "sheet-right",
+    desk: { x: 1300, y: 640, w: 380, r: 3 },
+    depth: 0.3,
+    z: 1,
+    fixed: true,
+    render: () => <PaperSheet tone="grid" seed={12} ratio={1.22} />,
   },
   {
     id: "clipping",
-    desk: { x: 1420, y: 158, w: 270, r: -3 },
-    depth: 0.9,
-    render: () => <NewsClipping />,
+    desk: { x: 1392, y: 196, w: 330, r: -2 },
+    depth: 0.8,
+    z: 3,
+    render: () => <Newsprint />,
   },
   {
     id: "read-me",
-    desk: { x: 1160, y: 362, w: 180, r: -3 },
+    desk: { x: 1098, y: 318, w: 150, r: -3 },
     depth: 0.6,
     fixed: true,
     render: () => <ReadMe />,
   },
   {
     id: "polaroid-2",
-    desk: { x: 1428, y: 432, w: 224, r: 5 },
-    depth: 1.3,
+    desk: { x: 1262, y: 492, w: 212, r: 5 },
+    phone: { x: 86, y: 13, w: 21, r: 7 },
+    depth: 1.2,
     z: 4,
     tap: "flip",
     render: ({ flipped }) => (
@@ -255,37 +246,26 @@ const PIECES: PieceSpec[] = [
     ),
   },
   {
-    id: "bubble",
-    desk: { x: 1176, y: 520, w: 190, r: -5 },
-    depth: 1.1,
-    render: () => <SpeechBubble>we should kiss.</SpeechBubble>,
-  },
-  {
     id: "crayon",
-    desk: { x: 1166, y: 718, w: 196, r: -4 },
+    desk: { x: 1178, y: 742, w: 186, r: -4 },
     depth: 1,
+    z: 3,
     render: () => <CrayonCouple />,
   },
   {
     id: "envelope",
-    desk: { x: 1418, y: 700, w: 250, r: -5 },
+    desk: { x: 1440, y: 680, w: 236, r: -6 },
     phone: { x: 80, y: 91, w: 34, r: -6 },
-    depth: 1.4,
-    z: 7,
+    depth: 1.3,
+    z: 5,
     tap: "envelope",
     render: ({ envelopeOpen }) => <HugEnvelope open={envelopeOpen} />,
   },
   {
-    id: "candies",
-    desk: { x: 1300, y: 846, w: 150, r: 0 },
-    phone: { x: 50, y: 92.5, w: 21, r: 0 },
-    depth: 1,
-    render: () => <CandyHearts />,
-  },
-  {
     id: "note-right",
-    desk: { x: 1112, y: 866, w: 146, r: 5 },
+    desk: { x: 1432, y: 852, w: 150, r: 4 },
     depth: 0.9,
+    z: 6,
     render: () => (
       <TornNote seed={11}>
         <p>
@@ -297,14 +277,8 @@ const PIECES: PieceSpec[] = [
     ),
   },
   {
-    id: "tulips",
-    desk: { x: 1545, y: 845, w: 96, r: -10 },
-    depth: 0.8,
-    render: () => <Tulips />,
-  },
-  {
     id: "squiggle",
-    desk: { x: 1058, y: 610, w: 54, r: 10 },
+    desk: { x: 1062, y: 612, w: 50, r: 10 },
     depth: 0.4,
     fixed: true,
     render: () => <SquiggleHeart id="right" />,
@@ -518,7 +492,6 @@ function ScrapbookPage({ skipIntro, onReplay }: { skipIntro: boolean; onReplay: 
   return (
     <div className={s.board} data-reduce={reduce ? "true" : undefined}>
       <div className={s.grid} aria-hidden="true" />
-      <Bunting />
       <CursorTrail />
 
       <div className={s.floaters} aria-hidden="true">
@@ -538,6 +511,7 @@ function ScrapbookPage({ skipIntro, onReplay }: { skipIntro: boolean; onReplay: 
         {opened && (
           <>
             <RedString pulse={pulse} />
+            <PenMarks />
 
             {PIECES.map((spec, i) => (
               <Piece
@@ -583,6 +557,9 @@ function ScrapbookPage({ skipIntro, onReplay }: { skipIntro: boolean; onReplay: 
                     onBodyProgress={onBodyProgress}
                   />
                 )}
+                <div className={s.letterKiss} aria-hidden="true">
+                  <Kiss id="letter" />
+                </div>
                 <LetterSeal active={done} />
               </motion.div>
             </div>

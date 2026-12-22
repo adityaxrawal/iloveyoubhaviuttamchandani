@@ -45,6 +45,7 @@ export function Polaroid({
   tapeAngle = -6,
   back,
   flipped = false,
+  scribble = false,
 }: {
   src: string;
   caption: string;
@@ -54,6 +55,8 @@ export function Polaroid({
   /** A note written on the back; tapping the photo turns it over. */
   back?: ReactNode;
   flipped?: boolean;
+  /** A red pen heart scribbled over the corner of the print. */
+  scribble?: boolean;
 }) {
   return (
     <figure className={s.polaroid} data-flipped={flipped ? "true" : undefined}>
@@ -64,6 +67,16 @@ export function Polaroid({
             <img src={src} alt={alt} draggable={false} />
           </div>
           <figcaption>{caption}</figcaption>
+          {scribble && (
+            <Ink
+              id={`polaroid-scribble-${src}`}
+              box="0 0 100 100"
+              className={s.photoScribble}
+              draw
+              pen={{ ...PEN, strokeWidth: 2.4, wobble: 1.5 }}
+              parts={[{ d: heartPath(50, 50, 70, 64) }, { d: heartPath(50, 50, 76, 70), seed: 21, opacity: 0.7 }]}
+            />
+          )}
         </div>
         {back && (
           <div className={`${s.paperGrain} ${s.polaroidBack}`} aria-hidden={!flipped}>
