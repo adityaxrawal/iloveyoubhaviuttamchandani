@@ -879,19 +879,19 @@
 
 @media (orientation: portrait) {
   .introEnv {
-    width: 78cqw;
+    width: calc(78 * min(1cqw, 0.56cqh));
   }
 
   .introOver {
-    font-size: 6.5cqw;
+    font-size: calc(6.5 * min(1cqw, 0.56cqh));
   }
 
   .introHint {
-    font-size: 4.4cqw;
+    font-size: calc(4.4 * min(1cqw, 0.56cqh));
   }
 
   .envTo {
-    font-size: 5.4cqw;
+    font-size: calc(5.4 * min(1cqw, 0.56cqh));
   }
 
   .stringLayer {
@@ -901,19 +901,19 @@
   .stamp {
     left: 50%;
     top: 86%;
-    padding: 1cqw 2.6cqw 1.1cqw;
-    border-width: 0.8cqw;
-    border-radius: 1.4cqw;
+    padding: calc(1 * min(1cqw, 0.56cqh)) calc(2.6 * min(1cqw, 0.56cqh)) calc(1.1 * min(1cqw, 0.56cqh));
+    border-width: calc(0.8 * min(1cqw, 0.56cqh));
+    border-radius: calc(1.4 * min(1cqw, 0.56cqh));
   }
 
   .stampTop,
   .stampBottom {
-    font-size: 2cqw;
+    font-size: calc(2 * min(1cqw, 0.56cqh));
   }
 
   .stampMain {
-    margin: 0.5cqw 0;
-    font-size: 4.6cqw;
+    margin: calc(0.5 * min(1cqw, 0.56cqh)) 0;
+    font-size: calc(4.6 * min(1cqw, 0.56cqh));
   }
 
   .letterSeal {
@@ -923,12 +923,12 @@
   }
 
   .sparkles span {
-    font-size: calc(var(--s) * 3.6cqw);
+    font-size: calc(var(--s) * calc(3.6 * min(1cqw, 0.56cqh)));
   }
 
   .shootingStar {
-    width: 40cqw;
-    height: 0.6cqw;
+    width: calc(40 * min(1cqw, 0.56cqh));
+    height: calc(0.6 * min(1cqw, 0.56cqh));
   }
 }
 

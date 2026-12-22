@@ -1298,10 +1298,12 @@ svg[data-draw] path {
     aspect-ratio: auto;
   }
 
+  /* on a phone 1cqw and 0.56cqh are the same; on squarer screens
+     (tablets, folded phones) the height wins, so pieces don't swamp it */
   .piece {
     left: var(--px);
     top: var(--py);
-    width: calc(var(--pw) * 1cqw);
+    width: calc(var(--pw) * min(1cqw, 0.56cqh));
   }
 
   .piece[data-phone="hide"] {
