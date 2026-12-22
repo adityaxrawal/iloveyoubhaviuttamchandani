@@ -165,7 +165,7 @@ export default function Sleeve({ almanac, unwrapped }: { almanac: Almanac; unwra
                 key="hint"
                 className={styles.hint}
                 data-wait={unwrapped ? undefined : ""}
-                style={{ opacity: hintOpacity }}
+                style={{ opacity: unwrapped ? hintOpacity : 1 }}
                 exit={{ opacity: 0 }}
               >
                 {unwrapped ? "Scroll to play" : "Tap anywhere to unwrap"}

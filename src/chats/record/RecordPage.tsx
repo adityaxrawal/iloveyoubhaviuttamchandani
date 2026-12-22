@@ -40,7 +40,6 @@ export default function RecordPage() {
 
   useEffect(() => {
     if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-    window.scrollTo(0, 0);
   }, []);
 
   useEffect(() => {
@@ -48,6 +47,15 @@ export default function RecordPage() {
     const root = document.documentElement;
     const before = root.style.overflow;
     root.style.overflow = "hidden";
+    // Start at the sleeve, whatever scroll position the browser brought back.
+    const toTop = () => {
+      if (window.scrollY !== 0) window.scrollTo(0, 0);
+      lenisRef.current?.scrollTo(0, { immediate: true, force: true });
+    };
+    toTop();
+    const frame = requestAnimationFrame(toTop);
+    window.addEventListener("load", toTop);
+    window.addEventListener("scroll", toTop);
     const block = (e: Event) => e.preventDefault();
     const blockKeys = (e: KeyboardEvent) => {
       if ([" ", "PageDown", "PageUp", "ArrowDown", "ArrowUp", "End", "Home"].includes(e.key)) e.preventDefault();
@@ -64,6 +72,9 @@ export default function RecordPage() {
     window.addEventListener("keyup", open);
     return () => {
       root.style.overflow = before;
+      cancelAnimationFrame(frame);
+      window.removeEventListener("load", toTop);
+      window.removeEventListener("scroll", toTop);
       window.removeEventListener("wheel", block);
       window.removeEventListener("touchmove", block);
       window.removeEventListener("keydown", blockKeys);
