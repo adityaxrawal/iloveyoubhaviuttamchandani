@@ -100,9 +100,9 @@ export function HeartNote() {
         id="heart-note-edge"
         box="0 0 200 184"
         className={s.heartNoteEdge}
-        pen={{ ...CRAYON, strokeWidth: 2.4 }}
+        pen={{ ...PEN, wobble: 0.8, bowing: 0.3, strokeWidth: 1.6 }}
         draw
-        parts={[{ d: heartPath(100, 93, 180, 166) }]}
+        parts={[{ d: heartPath(100, 92, 176, 162) }, { d: heartPath(100, 92, 176, 162), seed: 9, opacity: 0.5 }]}
       />
       <p>
         i have so so so much love for you in my heart that it doesn&rsquo;t
@@ -145,15 +145,10 @@ export function CrayonCouple() {
             { d: "M110 76c-2 8 0 16 4 20M134 76c2 8 0 16-4 20", strokeWidth: 2.2, wobble: 0.8 },
           ]}
         />
-        <Ink
-          id="crayon-couple-hearts"
-          box="0 0 200 186"
-          pen={PAINT}
-          parts={[
-            { d: heartPath(100, 48, 20) },
-            { d: heartPath(118, 34, 11), seed: 77 },
-          ]}
-        />
+        <svg viewBox="0 0 200 186" aria-hidden="true">
+          <path d={heartPath(100, 50, 20)} fill="currentColor" />
+          <path d={heartPath(119, 36, 11)} fill="currentColor" opacity="0.8" />
+        </svg>
       </div>
     </div>
   );

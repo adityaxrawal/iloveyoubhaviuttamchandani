@@ -383,7 +383,7 @@ svg[data-draw] path {
 }
 
 .heartNoteEdge {
-  color: var(--red);
+  color: #c2334c;
 }
 
 .heartNote p {
@@ -585,8 +585,8 @@ svg[data-draw] path {
 
 .envTap {
   position: absolute;
-  left: -2%;
-  bottom: -15%;
+  left: 2%;
+  top: -15%;
   font-family: "Gochi Hand", cursive;
   font-size: 6.6cqw;
   color: var(--red);
@@ -1043,7 +1043,7 @@ svg[data-draw] path {
   position: absolute;
   left: -1%;
   top: -0.5%;
-  z-index: 3;
+  z-index: 1;
   width: 102%;
   height: clamp(44px, 8vh, 80px);
   pointer-events: none;

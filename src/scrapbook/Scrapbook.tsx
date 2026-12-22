@@ -94,7 +94,7 @@ const PIECES: PieceSpec[] = [
   {
     id: "favorite",
     desk: { x: 330, y: 118, w: 240, r: -5 },
-    phone: { x: 50, y: 6.5, w: 48, r: -3 },
+    phone: { x: 52, y: 11, w: 40, r: -3 },
     depth: 1.1,
     z: 6,
     render: () => <StickerLabel>my favorite person</StickerLabel>,
@@ -102,7 +102,7 @@ const PIECES: PieceSpec[] = [
   {
     id: "polaroid-1",
     desk: { x: 212, y: 345, w: 236, r: -6 },
-    phone: { x: 17, y: 12, w: 30, r: -9 },
+    phone: { x: 14, y: 12.5, w: 21, r: -8 },
     depth: 1.3,
     z: 4,
     render: () => (
@@ -128,7 +128,7 @@ const PIECES: PieceSpec[] = [
   {
     id: "heart-note",
     desk: { x: 212, y: 648, w: 284, r: -4 },
-    phone: { x: 21, y: 91, w: 38, r: 5 },
+    phone: { x: 19, y: 91, w: 30, r: 5 },
     depth: 1.1,
     render: () => <HeartNote />,
   },
@@ -147,7 +147,7 @@ const PIECES: PieceSpec[] = [
   {
     id: "kiss-left",
     desk: { x: 468, y: 812, w: 96, r: -14 },
-    phone: { x: 91, y: 27, w: 15, r: 22 },
+    phone: { x: 92, y: 33, w: 13, r: 22 },
     depth: 0.9,
     render: () => <Kiss id="left" />,
   },
@@ -156,7 +156,7 @@ const PIECES: PieceSpec[] = [
   {
     id: "love-card",
     desk: { x: 1142, y: 172, w: 150, r: 9 },
-    phone: { x: 84, y: 11.5, w: 24, r: 11 },
+    phone: { x: 87, y: 12, w: 17, r: 11 },
     depth: 1.3,
     z: 5,
     render: () => <LoveCard />,
@@ -191,7 +191,7 @@ const PIECES: PieceSpec[] = [
   },
   {
     id: "kiss-right",
-    desk: { x: 1560, y: 618, w: 78, r: 20 },
+    desk: { x: 1266, y: 312, w: 72, r: 18 },
     depth: 0.9,
     render: () => <Kiss id="right" tone="#c62a45" />,
   },
@@ -204,7 +204,7 @@ const PIECES: PieceSpec[] = [
   {
     id: "envelope",
     desk: { x: 1418, y: 700, w: 250, r: -5 },
-    phone: { x: 79, y: 90.5, w: 40, r: -6 },
+    phone: { x: 80, y: 91, w: 34, r: -6 },
     depth: 1.4,
     z: 7,
     tap: "envelope",
@@ -213,7 +213,7 @@ const PIECES: PieceSpec[] = [
   {
     id: "candies",
     desk: { x: 1300, y: 846, w: 150, r: 0 },
-    phone: { x: 50, y: 95.5, w: 26, r: 0 },
+    phone: { x: 50, y: 92.5, w: 21, r: 0 },
     depth: 1,
     render: () => <CandyHearts />,
   },
@@ -268,7 +268,7 @@ function useLetterFit(stageRef: RefObject<HTMLElement | null>) {
       const portrait = matchMedia("(orientation: portrait)").matches;
       // Wide: the letter's column is 30% of the stage and 88% of its height.
       const availW = width * (portrait ? 0.9 : 0.3);
-      const availH = height * (portrait ? 0.74 : 0.88);
+      const availH = height * (portrait ? 0.66 : 0.88);
       const fitTo = (c: { w: number; h: number }) => Math.min(1.1, availW / c.w, availH / c.h);
       const tall = fitTo(LETTER_TALL);
       if (!narrow && !portrait && tall >= MIN_TALL_SCALE) setFit({ scale: tall, mode: "tall" });

@@ -66,7 +66,7 @@ export default function PostCard({
       if (userMoved) return;
       const cursor = body.querySelector<HTMLElement>('[data-typing-rest]');
       if (!cursor) return;
-      const target = Math.max(0, cursor.offsetTop - body.offsetTop - body.clientHeight * 0.62);
+      const target = Math.max(0, cursor.offsetTop - body.offsetTop - body.clientHeight * 0.8);
       if (target > body.scrollTop + 1) {
         body.scrollTop = target;
         lastSet = body.scrollTop;
