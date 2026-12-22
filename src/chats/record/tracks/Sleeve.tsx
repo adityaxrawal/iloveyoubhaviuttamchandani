@@ -179,17 +179,17 @@ export default function Sleeve({ almanac }: { almanac: Almanac }) {
             )}
           </AnimatePresence>
 
-          {/* A way in while the song is silent. Pausing is the player's job, so a
-              stray click on the record never stops the music. */}
+          {/* Once the needle is down, a way in if the browser kept the song silent.
+              Pausing is the player's job, so a stray click here never stops the music. */}
           <AnimatePresence>
-            {player.available && !player.playing && (
+            {player.available && !player.playing && day && (
               <motion.button
                 key="needle"
                 type="button"
                 className={styles.needle}
                 onClick={player.toggle}
                 initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
+                animate={{ opacity: 1, transition: { delay: 0.8 } }}
                 exit={{ opacity: 0 }}
               >
                 <span className={styles.needleDot} />
