@@ -8,7 +8,7 @@ A small React site of love letters and keepsakes for Bhavi, built with React 19,
 | --- | --- | --- |
 | `/` (any unknown path) | The love letter postcard | `src/bu` |
 | `/anniversary` | First-anniversary scrapbook, built section by section | `src/anniversary` |
-| `/texting` | "एक धागा" (one thread): our year of messages, told along one red thread | `src/chats/dhaaga` |
+| `/texting` | "After Eleven": our year of messages, pressed onto a record | `src/chats/record` |
 | `/love` | 3D heart | `src/page/3d-heart.tsx`, `src/components/3d-heart` |
 | `/rose` | Pixel rose | `src/components/pixel-rose` |
 | `/heart-test` | Showcase of the hand-drawn illustration components | `src/page/heart-test.tsx`, `src/components` |
@@ -41,7 +41,7 @@ In development, open `/anniversary?edit` to get a drag-to-place editor around th
 
 The raw chat export is never committed. Metrics are precomputed offline into `src/chats/data/metrics.json`; `src/chats/lib/analysis.ts` holds the analysis code and its tests.
 
-`src/chats/dhaaga` turns those metrics into the page: `data.ts` shapes them, `GlobalThread.tsx` sews one red thread down the whole page as you scroll, and each scene lives in `scenes/` (string-art clock, embroidery hoop, tug of war, clothesline of words, kiss ribbons, and the string-art heart at the end). Motion comes from `motion`, smooth scrolling from `lenis`. To change the song, replace the file in `src/chats/dhaaga/audio/`.
+`src/chats/record` turns those metrics into the page: `data.ts` shapes them, `Vinyl.tsx` draws the record whose groove is the year (one day per stretch of groove), and `Tonearm.tsx` plays it as you scroll. Each track lives in `tracks/`: the album sleeve opening, a round equaliser of our hours, a soundwave of every day with the streak counter, two VU meters, a karaoke lyric sheet of our words, a rolling kiss counter, and the run-out groove that unwinds into the string-art heart. Motion comes from `motion`, smooth scrolling from `lenis`. To change the song, replace the file in `src/chats/record/audio/`; it starts at 30% volume.
 
 ## Branches
 
