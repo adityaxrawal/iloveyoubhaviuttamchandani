@@ -13,13 +13,12 @@ export type VintageName =
   | "hearts-gift"
   | "cupid-postman"
   | "cherub-banner"
-  | "forget-me-not"
-  | "anatomical-heart";
+  | "forget-me-not";
 
 /** Pieces made for this page (felted hearts), kept beside the vintage scans. */
-export type ArtName = "fuzzy-heart" | "fuzzy-heart-2";
+export type ArtName = "fuzzy-heart" | "fuzzy-heart-2" | "hug-couple";
 
-const ART: readonly string[] = ["fuzzy-heart", "fuzzy-heart-2"];
+const ART: readonly string[] = ["fuzzy-heart", "fuzzy-heart-2", "hug-couple"];
 
 const srcOf = (name: VintageName | ArtName) =>
   ART.includes(name) ? `/scrapbook/art/${name}.png` : `/scrapbook/vintage/${name}.png`;

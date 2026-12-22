@@ -188,11 +188,11 @@ const PIECES: PieceSpec[] = [
   },
   {
     id: "cupid-string",
-    desk: { x: 78, y: 536, w: 118, r: -6 },
+    desk: { x: 84, y: 526, w: 140, r: -5 },
     depth: 0.9,
     z: 4,
     flat: true,
-    render: () => <Sticker name="anatomical-heart" tag={<>tied to you since past lives</>} tagTilt={-4} />,
+    render: () => <Sticker name="hug-couple" tag={<>tied to you since past lives</>} tagTilt={-4} />,
   },
   {
     id: "house",
