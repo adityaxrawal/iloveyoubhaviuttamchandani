@@ -257,7 +257,7 @@ const PIECES: PieceSpec[] = [
   {
     id: "envelope",
     desk: { x: 1515, y: 604, w: 116, r: -4 },
-    phone: { x: 80, y: 89, w: 26, r: -6 },
+    phone: { x: 79, y: 89, w: 24, r: -6 },
     depth: 1,
     z: 5,
     flat: true,
@@ -282,6 +282,7 @@ const PIECES: PieceSpec[] = [
   {
     id: "sparkles",
     desk: { x: 478, y: 164, w: 118, r: 6 },
+    phone: { x: 17, y: 90, w: 22, r: -6 },
     depth: 0.9,
     flat: true,
     render: () => <Sticker name="you-are-loved" />,
