@@ -116,10 +116,6 @@ export function RedString({ pulse }: { pulse: number }) {
         <circle cx="30" cy="500" r="7" className={m.pin} />
         <circle cx="1572" cy="600" r="7" className={m.pin} />
       </svg>
-      <div className={m.stringTag}>
-        <span>red string of fate</span>
-        <small>tied to you since past lives</small>
-      </div>
     </div>
   );
 }

@@ -187,6 +187,14 @@ const PIECES: PieceSpec[] = [
     render: () => <Sticker name="silhouette-heart" tag={<>you&rsquo;re my perfect match</>} tagTilt={5} />,
   },
   {
+    id: "cupid-string",
+    desk: { x: 78, y: 556, w: 104, r: -6 },
+    depth: 0.9,
+    z: 4,
+    flat: true,
+    render: () => <Sticker name="cupid-love" tag={<>tied to you since past lives</>} tagTilt={-4} />,
+  },
+  {
     id: "house",
     desk: { x: 112, y: 790, w: 92, r: -3 },
     depth: 0.5,
