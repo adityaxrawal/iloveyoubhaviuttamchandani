@@ -17,7 +17,7 @@ import {
 } from "motion/react";
 import PostCard from "../bu/PostCard/PostCard";
 import { Newsprint, PaperSheet, TitleLettering } from "./collage";
-import { FeltHearts, HugLetterSticker, Sticker } from "./stickers";
+import { CameraSticker, HugLetterSticker, Sticker } from "./stickers";
 import {
   Kiss,
   PhotoStrip,
@@ -171,24 +171,24 @@ const PIECES: PieceSpec[] = [
   },
   {
     id: "heart-note",
-    desk: { x: 196, y: 600, w: 136, r: -8 },
+    desk: { x: 186, y: 668, w: 116, r: -6 },
     phone: { x: 20, y: 89, w: 24, r: -6 },
     depth: 1,
     flat: true,
     render: () => (
-      <Sticker name="painted-heart" tag={<>so much love for you, it doesn&rsquo;t fit</>} tagTilt={-3} />
+      <Sticker name="heart-seal" tag={<>so much love for you, it doesn&rsquo;t fit</>} tagTilt={-3} />
     ),
   },
   {
     id: "matchbox",
-    desk: { x: 444, y: 620, w: 112, r: 7 },
+    desk: { x: 438, y: 628, w: 118, r: 6 },
     depth: 1,
     flat: true,
-    render: () => <Sticker name="happy-place-heart" />,
+    render: () => <Sticker name="my-man" />,
   },
   {
     id: "cupid-string",
-    desk: { x: 84, y: 526, w: 140, r: -5 },
+    desk: { x: 82, y: 520, w: 128, r: -5 },
     depth: 0.9,
     z: 4,
     flat: true,
@@ -196,14 +196,14 @@ const PIECES: PieceSpec[] = [
   },
   {
     id: "house",
-    desk: { x: 112, y: 790, w: 92, r: -3 },
+    desk: { x: 300, y: 820, w: 80, r: -3 },
     depth: 0.5,
     fixed: true,
     render: ({ moments }) => <HouseDoodle lit={moments.has("home")} />,
   },
   {
     id: "gift",
-    desk: { x: 300, y: 796, w: 82, r: 4 },
+    desk: { x: 66, y: 810, w: 70, r: 4 },
     depth: 0.5,
     fixed: true,
     render: ({ moments }) => <GiftBox open={moments.has("gift")} />,
@@ -220,7 +220,7 @@ const PIECES: PieceSpec[] = [
   },
   {
     id: "clipping",
-    desk: { x: 1392, y: 196, w: 330, r: -2 },
+    desk: { x: 1410, y: 198, w: 300, r: -2 },
     depth: 0.8,
     z: 3,
     render: () => <Newsprint />,
@@ -258,15 +258,15 @@ const PIECES: PieceSpec[] = [
   },
   {
     id: "crayon",
-    desk: { x: 1160, y: 694, w: 186, r: -4 },
+    desk: { x: 1176, y: 716, w: 214, r: -4 },
     depth: 1,
     z: 3,
     flat: true,
-    render: () => <FeltHearts tag={<>all of it is yours</>} />,
+    render: () => <Sticker name="truly-love" />,
   },
   {
     id: "envelope",
-    desk: { x: 1468, y: 620, w: 124, r: -4 },
+    desk: { x: 1476, y: 640, w: 116, r: -4 },
     phone: { x: 80, y: 89, w: 26, r: -6 },
     depth: 1,
     z: 5,
@@ -276,7 +276,7 @@ const PIECES: PieceSpec[] = [
   },
   {
     id: "note-right",
-    desk: { x: 1330, y: 846, w: 130, r: 4 },
+    desk: { x: 1350, y: 860, w: 120, r: 4 },
     depth: 0.9,
     z: 6,
     render: () => (
@@ -291,45 +291,66 @@ const PIECES: PieceSpec[] = [
   },
   {
     id: "sparkles",
-    desk: { x: 476, y: 176, w: 132, r: 6 },
+    desk: { x: 488, y: 168, w: 118, r: 6 },
     depth: 0.9,
     flat: true,
-    render: () => <Sticker name="favorite-person" />,
+    render: () => <Sticker name="you-are-loved" />,
   },
   {
     id: "teddy",
-    desk: { x: 452, y: 806, w: 100, r: -6 },
+    desk: { x: 452, y: 810, w: 128, r: -5 },
     depth: 0.9,
     flat: true,
-    render: () => <Sticker name="heart-stamp" />,
+    render: () => <Sticker name="monkeys" />,
   },
   {
     id: "rose",
-    desk: { x: 1522, y: 806, w: 140, r: 5 },
+    desk: { x: 1520, y: 818, w: 146, r: 5 },
     depth: 0.9,
     flat: true,
-    render: () => <Sticker name="teddy-hug" />,
+    render: () => <Sticker name="teddy-photo" />,
   },
   {
     id: "lucky",
-    desk: { x: 262, y: 500, w: 160, r: -3 },
+    desk: { x: 236, y: 512, w: 196, r: -3 },
     depth: 0.8,
     flat: true,
-    render: () => <Sticker name="lucky-label" />,
+    render: () => <Sticker name="stars-scars" />,
   },
   {
     id: "quote",
-    desk: { x: 1168, y: 858, w: 168, r: -3 },
+    desk: { x: 1172, y: 862, w: 196, r: -3 },
     depth: 0.8,
     flat: true,
-    render: () => <Sticker name="quote-kraft" />,
+    render: () => <Sticker name="sunshine" />,
   },
   {
     id: "want-you",
-    desk: { x: 1528, y: 482, w: 146, r: 5 },
+    desk: { x: 1540, y: 468, w: 104, r: 5 },
     depth: 0.8,
     flat: true,
-    render: () => <Sticker name="want-you-note" />,
+    render: () => <Sticker name="sunflowers" />,
+  },
+  {
+    id: "camera",
+    desk: { x: 1176, y: 96, w: 176, r: -6 },
+    depth: 0.9,
+    flat: true,
+    render: () => <CameraSticker src="/anniversary/sunset.jpg" alt="A sunset we watched" />,
+  },
+  {
+    id: "soulmate",
+    desk: { x: 1352, y: 368, w: 176, r: 3 },
+    depth: 0.8,
+    flat: true,
+    render: () => <Sticker name="soulmate" />,
+  },
+  {
+    id: "stick-couple",
+    desk: { x: 78, y: 690, w: 84, r: 4 },
+    depth: 0.8,
+    flat: true,
+    render: () => <Sticker name="stick-couple" />,
   },
   {
     id: "squiggle",

@@ -8,20 +8,22 @@ import t from "./stickers.module.css";
  */
 
 export type StickerName =
-  | "favorite-person"
-  | "painted-heart"
-  | "happy-place-heart"
-  | "heart-stamp"
-  | "teddy-hug"
+  | "camera"
+  | "heart-seal"
+  | "monkeys"
+  | "my-man"
+  | "soulmate"
+  | "stars-scars"
+  | "stick-couple"
+  | "sunflowers"
+  | "sunshine"
+  | "teddy-photo"
+  | "truly-love"
+  | "you-are-loved"
   | "love-envelope"
-  | "lucky-label"
-  | "quote-kraft"
-  | "want-you-note"
-  | "fuzzy-heart"
-  | "fuzzy-heart-2"
   | "hug-couple";
 
-const ART: readonly string[] = ["fuzzy-heart", "fuzzy-heart-2", "hug-couple"];
+const ART: readonly string[] = ["hug-couple"];
 
 const srcOf = (name: StickerName) =>
   ART.includes(name) ? `/scrapbook/art/${name}.png` : `/scrapbook/sheet/${name}.png`;
@@ -50,17 +52,12 @@ export function Sticker({
   );
 }
 
-/** Two felted red hearts, one tucked behind the other. */
-export function FeltHearts({ tag }: { tag?: ReactNode }) {
+/** The camera sticker with one of our photos in its screen. */
+export function CameraSticker({ src, alt }: { src: string; alt: string }) {
   return (
-    <div className={t.felt}>
-      <img src={srcOf("fuzzy-heart-2")} alt="" draggable={false} className={`${t.art} ${t.feltBack}`} />
-      <img src={srcOf("fuzzy-heart")} alt="" draggable={false} className={`${t.art} ${t.feltFront}`} />
-      {tag && (
-        <p className={t.tag} data-side="bottom" style={{ "--tilt": "3deg" } as CSSProperties}>
-          {tag}
-        </p>
-      )}
+    <div className={t.camera}>
+      <img src={src} alt={alt} draggable={false} className={t.cameraShot} />
+      <img src={srcOf("camera")} alt="" draggable={false} className={t.art} />
     </div>
   );
 }
