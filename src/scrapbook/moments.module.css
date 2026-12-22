@@ -793,10 +793,10 @@
 
 .letterSeal {
   position: absolute;
-  left: 72%;
-  bottom: -4.5%;
+  left: 44%;
+  bottom: 16%;
   z-index: 5;
-  width: 19%;
+  width: 12%;
   aspect-ratio: 1;
   pointer-events: none;
   animation: seal-press 0.7s cubic-bezier(0.4, 0, 0.7, 0.2) both;
@@ -917,9 +917,9 @@
   }
 
   .letterSeal {
-    left: 70%;
-    bottom: -3%;
-    width: 17%;
+    left: 43.5%;
+    bottom: 16%;
+    width: 13%;
   }
 
   .sparkles span {
