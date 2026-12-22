@@ -1,0 +1,69 @@
+.ascii-rose {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 4vh 4vw;
+  box-sizing: border-box;
+  overflow: hidden;
+  transition:
+    background-color 0.6s ease,
+    color 0.6s ease;
+}
+
+.ascii-rose--night {
+  /* #AB1223 is our colour: it glows faintly behind the bloom */
+  background:
+    radial-gradient(ellipse 55% 45% at 50% 30%, rgba(171, 18, 35, 0.22), transparent 70%),
+    #0b0809;
+  color: #f3d9dc;
+}
+
+.ascii-rose--paper {
+  background: #f9ebd1;
+  color: #ab1223;
+}
+
+.ascii-rose__stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(92vw, 940px);
+  height: 88vh;
+  height: 88dvh;
+}
+
+.ascii-rose__canvas {
+  display: block;
+  touch-action: none;
+}
+
+.ascii-rose--night .ascii-rose__canvas {
+  filter: drop-shadow(0 0 6px rgba(171, 18, 35, 0.45));
+}
+
+.ascii-rose__toggle {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 2;
+  padding: 6px 12px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: 500 12px/1 ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: 0.08em;
+  text-transform: lowercase;
+  opacity: 0.7;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.ascii-rose__toggle:hover,
+.ascii-rose__toggle:focus-visible {
+  opacity: 1;
+}
