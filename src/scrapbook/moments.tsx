@@ -34,11 +34,17 @@ function scatter(n: number, seed: number) {
 
 export function IntroEnvelope({ onOpen }: { onOpen: () => void }) {
   const [opening, setOpening] = useState(false);
-  const open = () => {
-    if (opening) return;
-    setOpening(true);
-    window.setTimeout(onOpen, 1650);
-  };
+  const onOpenRef = useRef(onOpen);
+  useEffect(() => {
+    onOpenRef.current = onOpen;
+  }, [onOpen]);
+  // Let the seal break and the flap open before the page takes over.
+  useEffect(() => {
+    if (!opening) return;
+    const t = window.setTimeout(() => onOpenRef.current(), 1650);
+    return () => window.clearTimeout(t);
+  }, [opening]);
+  const open = () => setOpening(true);
   return (
     <div className={m.intro} data-opening={opening ? "true" : undefined}>
       <p className={m.introOver}>a letter, for you</p>

@@ -55,8 +55,9 @@
   inset: 0;
   z-index: 60;
   pointer-events: none;
-  opacity: 0.22;
-  mix-blend-mode: multiply;
+  /* plain alpha, not a blend mode: a blended layer over the whole page
+     makes phones redo the page for every letter typed */
+  opacity: 0.12;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.32 0 0 0 0 0.2 0 0 0 0.5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
@@ -114,6 +115,7 @@
 
 /* resting on the page: a tight contact shadow and a soft one */
 .sway {
+  will-change: transform;
   animation: sway var(--sway-dur) ease-in-out var(--sway-delay) infinite alternate;
   transform-origin: 50% 8%;
   filter: drop-shadow(0 1px 1px rgba(50, 25, 15, 0.22)) drop-shadow(0 6px 10px rgba(50, 25, 15, 0.14));
@@ -205,7 +207,6 @@ svg[data-draw] path {
   pointer-events: auto;
   user-select: text;
   -webkit-user-select: text;
-  filter: drop-shadow(0 2px 2px rgba(50, 25, 15, 0.16));
 }
 
 .letter > .tape {
@@ -1276,6 +1277,15 @@ svg[data-draw] path {
    Phone and other tall screens: the stage fills the screen and a few
    pieces frame the letter at the top and bottom.
    ------------------------------------------------------------------ */
+
+/* Touch screens: pieces rest still. Each swaying piece is redrawn with its
+   shadows every frame, which is what made phones stutter. */
+@media (hover: none) {
+  .sway {
+    animation: none;
+    will-change: auto;
+  }
+}
 
 @media (orientation: portrait) {
   .stage {

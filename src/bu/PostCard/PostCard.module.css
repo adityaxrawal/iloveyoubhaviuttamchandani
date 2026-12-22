@@ -37,6 +37,16 @@
   line-height: 1.5;
 }
 
+/* Inside the scrapbook the letter is redrawn as every letter is typed, so
+   keep that cheap: the card gets its own layer (the scallop mask is then
+   applied when layers are put together, not on every redraw) and no blur
+   shadows, which phones would otherwise recompute for each character. The
+   coloured paper behind the card gives it its depth there. */
+.embedded .card {
+  filter: none;
+  will-change: transform;
+}
+
 /* The usual card, with the body scrolling along as it types. */
 .embedded.scroll .card,
 .embedded.scroll .cardContent {
@@ -44,6 +54,7 @@
 }
 
 .embedded.scroll .body {
+  position: relative;
   min-height: 0;
   overflow-y: auto;
   scrollbar-width: none;

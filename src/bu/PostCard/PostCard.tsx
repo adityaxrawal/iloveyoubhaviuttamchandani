@@ -58,33 +58,50 @@ export default function PostCard({
   const bodyRef = useRef<HTMLDivElement>(null);
   const scrolls = scale !== undefined && fit === 'scroll';
 
-  // In a scrolling body, keep the line being typed in view, unless the reader
-  // has scrolled back up to reread something.
+  // In a scrolling body, glide along so the line being typed stays in view.
+  // If the reader scrolls or touches the letter, stop following until they
+  // have left it alone for a moment, then pick up again.
   useEffect(() => {
     const body = bodyRef.current;
-    if (!scrolls || !body || phase !== Phase.Body) return;
+    if (!scrolls || !body || phase < Phase.Body) return;
     let raf = 0;
-    let lastSet = -1;
-    let userMoved = false;
-    const onScroll = () => {
-      if (Math.abs(body.scrollTop - lastSet) > 4) userMoved = true;
+    let lastInput = -Infinity;
+    const RESUME_AFTER = 2500;
+    const onInput = () => {
+      lastInput = performance.now();
     };
-    body.addEventListener('scroll', onScroll, { passive: true });
-    const follow = () => {
-      raf = requestAnimationFrame(follow);
-      if (userMoved) return;
-      const cursor = body.querySelector<HTMLElement>('[data-typing-rest]');
-      if (!cursor) return;
-      const target = Math.max(0, cursor.offsetTop - body.offsetTop - body.clientHeight * 0.8);
-      if (target > body.scrollTop + 1) {
-        body.scrollTop = target;
-        lastSet = body.scrollTop;
+    const opts = { passive: true } as const;
+    body.addEventListener('wheel', onInput, opts);
+    body.addEventListener('touchstart', onInput, opts);
+    body.addEventListener('touchmove', onInput, opts);
+    body.addEventListener('pointerdown', onInput, opts);
+    const done = phase >= Phase.Done;
+    const follow = (now: number) => {
+      const max = body.scrollHeight - body.clientHeight;
+      let target = max;
+      if (!done) {
+        const cursor = body.querySelector<HTMLElement>('[data-typing-rest]');
+        if (cursor) {
+          // the body is positioned, so this is the typing line's place in it
+          const line = cursor.offsetTop;
+          target = Math.min(max, Math.max(0, line - body.clientHeight * 0.72));
+        }
       }
+      const diff = target - body.scrollTop;
+      const reading = now - lastInput <= RESUME_AFTER;
+      if (!reading && diff > 0.5) body.scrollTop += Math.max(0.5, diff * 0.12);
+      // Once the letter is finished, stop when it reaches the end or the
+      // reader takes over.
+      if (done && (diff <= 0.5 || reading)) return;
+      raf = requestAnimationFrame(follow);
     };
     raf = requestAnimationFrame(follow);
     return () => {
       cancelAnimationFrame(raf);
-      body.removeEventListener('scroll', onScroll);
+      body.removeEventListener('wheel', onInput);
+      body.removeEventListener('touchstart', onInput);
+      body.removeEventListener('touchmove', onInput);
+      body.removeEventListener('pointerdown', onInput);
     };
   }, [scrolls, phase]);
 
