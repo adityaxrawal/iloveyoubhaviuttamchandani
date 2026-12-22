@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { heartPath } from "../anniversary/lib/rough";
 import { tornPolygon } from "../anniversary/lib/torn";
 import { Ink } from "./ink";
-import { CRAYON, PEN } from "./pens";
+import { PEN } from "./pens";
 import c from "./collage.module.css";
 
 /*
@@ -115,7 +115,20 @@ export function Newsprint() {
         </header>
 
         <h3 className={c.newsHeadline}>
-          Local boy still <em>hopelessly</em> in love
+          Local boy still
+          <br />
+          <em>
+            hopelessly
+            <Ink
+              id="news-circle"
+              box="0 0 200 70"
+              className={c.newsCircle}
+              draw
+              pen={{ ...PEN, strokeWidth: 2.4, wobble: 1 }}
+              parts={[{ d: "M28 18C60 2 170 4 188 26 202 46 150 64 94 64 34 64 2 50 12 32 18 20 40 12 62 10" }]}
+            />
+          </em>{" "}
+          in love
         </h3>
         <p className={c.newsDeck}>Experts baffled. No cure expected, none requested.</p>
 
@@ -135,19 +148,6 @@ export function Newsprint() {
         </div>
       </article>
 
-      {/* the red pen goes over the print */}
-      <Ink
-        id="news-circle"
-        box="0 0 300 260"
-        className={c.newsPen}
-        draw
-        pen={{ ...PEN, strokeWidth: 2.2, wobble: 1.1 }}
-        parts={[
-          { d: "M134 92C150 74 236 74 250 90 262 104 214 114 168 112 128 110 112 100 140 84" },
-          { d: "M262 110C276 126 280 140 272 156" },
-          { d: "M266 148 272 158 282 150" },
-        ]}
-      />
       <span className={c.newsNote}>100% true</span>
     </div>
   );
@@ -188,58 +188,43 @@ export function MatchboxReal() {
 /* Pen marks drawn straight on the page, linking the pieces            */
 /* ------------------------------------------------------------------ */
 
-const GARLAND = Array.from({ length: 13 }, (_, i) => {
-  const x = 40 + i * 126;
-  const y = 30 + Math.sin((i / 12) * Math.PI) * 26;
-  return { x, y };
-});
+/** A thin string of small hearts across the top, and a few clean pen
+ *  lines that lead the eye from one group of pieces to the next. Plain
+ *  paths rather than sketched ones, so they stay crisp at page size. */
+const GARLAND_PTS = Array.from({ length: 9 }, (_, i) => ({ x: 70 + i * 120, y: 34 + Math.sin((i / 8) * Math.PI) * 14 }));
 
 export function PenMarks() {
-  const sag = GARLAND.map((p, i) => {
+  const string = GARLAND_PTS.map((p, i) => {
     if (!i) return `M${p.x} ${p.y}`;
-    const prev = GARLAND[i - 1];
-    return `Q${(prev.x + p.x) / 2} ${(prev.y + p.y) / 2 + 16} ${p.x} ${p.y}`;
+    const q = GARLAND_PTS[i - 1];
+    return `Q${(q.x + p.x) / 2} ${(q.y + p.y) / 2 + 12} ${p.x} ${p.y}`;
   }).join("");
+  const lines = [
+    { d: string, w: 1.4 },
+    /* title to the first photo */
+    { d: "M440 132C478 150 480 186 452 204", w: 2 },
+    { d: "M444 190 450 206 466 200", w: 2 },
+    /* the clipping's corner down to the second photo */
+    { d: "M1500 410C1520 440 1506 470 1480 480", w: 2 },
+    { d: "M1488 468 1478 482 1494 488", w: 2 },
+  ];
   return (
     <div className={c.marks} aria-hidden="true">
-      <Ink
-        id="page-garland"
-        box="0 0 1600 900"
-        className={c.marksSvg}
-        draw
-        pen={{ ...PEN, strokeWidth: 1.8, wobble: 0.5 }}
-        parts={[
-          { d: sag },
-          ...GARLAND.slice(1, -1).map((p) => ({ d: heartPath(p.x, p.y + 20, 16, 15) })),
-        ]}
-      />
-      <Ink
-        id="page-links"
-        box="0 0 1600 900"
-        className={c.marksSvg}
-        draw
-        pen={{ ...PEN, strokeWidth: 2, wobble: 1.2 }}
-        parts={[
-          /* from the title down to the first photo */
-          { d: "M420 120C470 140 470 196 420 214" },
-          { d: "M432 202 418 216 436 222" },
-          /* a loop from the heart note over to the matchbox */
-          { d: "M330 560C360 520 402 540 392 566C384 588 352 580 372 556C392 534 430 546 448 572" },
-          /* little marks in the gaps */
-          { d: heartPath(66, 506, 18, 17) },
-          { d: heartPath(1562, 760, 20, 18) },
-          { d: "M1084 160l6 14M1078 170l14-2" },
-          { d: "M528 860c10-8 22-8 30 0s20 8 30 0" },
-        ]}
-      />
-      <Ink
-        id="page-crayon"
-        box="0 0 1600 900"
-        className={c.marksCrayon}
-        draw
-        pen={{ ...CRAYON, strokeWidth: 3.2 }}
-        parts={[{ d: "M1110 846C1140 836 1170 860 1200 846" }]}
-      />
+      <svg viewBox="0 0 1600 900" className={c.marksSvg} data-draw="true" fill="none" strokeLinecap="round" strokeLinejoin="round">
+        {lines.map((l, i) => (
+          <path key={i} d={l.d} stroke="currentColor" strokeWidth={l.w} pathLength={1} style={{ "--i": i } as CSSProperties} />
+        ))}
+        {GARLAND_PTS.slice(1, -1).map((p, i) => (
+          <path
+            key={`h${i}`}
+            d={heartPath(p.x, p.y + 16, 15, 14)}
+            fill={i % 2 ? "#e88aa0" : "currentColor"}
+            stroke="none"
+            className={c.garlandHeart}
+            style={{ "--i": i } as CSSProperties}
+          />
+        ))}
+      </svg>
     </div>
   );
 }

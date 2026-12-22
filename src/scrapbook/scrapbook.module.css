@@ -1323,9 +1323,9 @@ svg[data-draw] path {
 /* red pen heart scribbled over the corner of a print */
 .photoScribble {
   position: absolute;
-  right: -4%;
-  bottom: 14%;
-  width: 26%;
+  right: -6%;
+  top: -5%;
+  width: 22%;
   overflow: visible;
   color: var(--red);
   transform: rotate(12deg);

@@ -189,10 +189,9 @@
   margin: 0;
   font-family: "Playfair Display", serif;
   font-weight: 800;
-  font-size: 10.5cqw;
-  line-height: 0.98;
+  font-size: 8.6cqw;
+  line-height: 1;
   letter-spacing: -0.015em;
-  text-transform: uppercase;
   text-align: center;
   /* ink spreading into cheap paper */
   text-shadow: 0 0 0.6px rgba(31, 26, 22, 0.6);
@@ -256,11 +255,16 @@
   line-height: 1.1;
 }
 
-.newsPen {
+.newsHeadline em {
+  position: relative;
+}
+
+.newsCircle {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  left: -8%;
+  top: -22%;
+  width: 116%;
+  height: 150%;
   overflow: visible;
   color: #ab1223;
   pointer-events: none;
@@ -268,8 +272,8 @@
 
 .newsNote {
   position: absolute;
-  right: -2%;
-  top: 66%;
+  right: -6%;
+  top: 31%;
   font-family: "Gochi Hand", cursive;
   font-size: 7cqw;
   color: #ab1223;
@@ -450,13 +454,33 @@
   opacity: 0.85;
 }
 
-.marksCrayon {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  color: #e88aa0;
+.garlandHeart {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  opacity: 0;
+  animation:
+    heart-hang 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) calc(2.2s + var(--i) * 0.12s) forwards,
+    heart-swing 3.4s ease-in-out calc(3s + var(--i) * 0.3s) infinite alternate;
+}
+
+@keyframes heart-hang {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes heart-swing {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
 }
 
 @media (orientation: portrait) {
