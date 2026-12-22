@@ -132,10 +132,10 @@
 
 .cameraShot {
   position: absolute;
-  left: 3%;
-  top: 7%;
-  width: 46%;
-  height: 80%;
+  left: 7.5%;
+  top: 31.5%;
+  width: 46.5%;
+  height: 57%;
   object-fit: cover;
   border-radius: 2px;
   pointer-events: none;
