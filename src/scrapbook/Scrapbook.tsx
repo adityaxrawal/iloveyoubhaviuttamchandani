@@ -130,7 +130,7 @@ const PIECES: PieceSpec[] = [
   {
     id: "title",
     desk: { x: 262, y: 104, w: 300, r: -2 },
-    phone: { x: 50, y: 8, w: 56, r: -2 },
+    phone: { x: 50, y: 6, w: 44, r: -2 },
     depth: 0.6,
     z: 2,
     fixed: true,
@@ -179,7 +179,6 @@ const PIECES: PieceSpec[] = [
   {
     id: "matchbox",
     desk: { x: 448, y: 668, w: 168, r: 7 },
-    phone: { x: 51, y: 92, w: 24, r: 6 },
     depth: 1.1,
     render: () => <MatchboxReal />,
   },
