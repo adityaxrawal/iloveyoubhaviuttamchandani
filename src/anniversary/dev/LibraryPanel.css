@@ -1,0 +1,241 @@
+/* Styles for LibraryPanel.tsx, part of the dev-only layout editor. */
+
+/* ─── Library Tab: Sub-Navigation & Filters ────────────────────────────────── */
+
+
+.amLibrarySubNav {
+  display: flex;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #0d1117;
+}
+
+.amSubTab {
+  flex: 1;
+  padding: 8px 12px;
+  border: none;
+  background: transparent;
+  color: #8b949e;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.amSubTab:hover {
+  color: #f0f6fc;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.amSubTab.amSubTabActive {
+  background: #1f6feb;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(31, 111, 235, 0.35);
+}
+
+.amColorPalette {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.amColorSwatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.15);
+  cursor: pointer;
+  padding: 0;
+  transition: all 0.15s ease;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  position: relative;
+}
+
+.amColorSwatch:hover {
+  transform: scale(1.15);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.amColorSwatch.amActive {
+  transform: scale(1.22);
+  border-color: #38bdf8;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+}
+
+.amSearchBox {
+  position: relative;
+}
+
+.amInput {
+  width: 100%;
+  padding: 8px 30px 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 7px;
+  background: #0d1117;
+  color: #e6edf3;
+  font-size: 12px;
+  outline: none;
+  transition: border-color 0.15s ease;
+  box-sizing: border-box;
+}
+
+.amInput:focus {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+}
+
+.amSearchClear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: #8b949e;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+}
+
+.amSearchClear:hover {
+  color: #f0f6fc;
+}
+
+/* ─── Asset Grid Cards (Doodles & SVGs) ─────────────────────────────────────── */
+
+.amDoodleGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  max-height: 450px;
+  overflow-y: auto;
+  padding: 4px;
+}
+
+.amDoodleItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px;
+  background: #0d1117;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  min-height: 76px;
+  gap: 6px;
+}
+
+.amDoodleIconWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  width: 100%;
+  background: #fdfbf7;
+  border: 1px solid #ebd9c5;
+  border-radius: 6px;
+  padding: 4px;
+  box-sizing: border-box;
+  color: #1e1e1e;
+  overflow: hidden;
+}
+
+.amDoodleItem:hover {
+  background: #1c2128;
+  border-color: rgba(56, 189, 248, 0.4);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.amDoodleItem.amActive {
+  background: rgba(31, 111, 235, 0.18);
+  border-color: #38bdf8;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+}
+
+.amDoodleName {
+  font-size: 10px;
+  font-weight: 600;
+  color: #8b949e;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.amDoodleItem.amActive .amDoodleName {
+  color: #38bdf8;
+}
+
+.amSvgGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  max-height: 450px;
+  overflow-y: auto;
+  padding: 4px;
+}
+
+.amSvgItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px;
+  background: #0d1117;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  min-height: 84px;
+  gap: 5px;
+}
+
+.amSvgThumb {
+  width: 100%;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fdfbf7;
+  border: 1px solid #ebd9c5;
+  border-radius: 6px;
+  padding: 4px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.amSvgThumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.amSvgItem:hover {
+  background: #1c2128;
+  border-color: rgba(56, 189, 248, 0.4);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.amSvgItem.amActive {
+  background: rgba(31, 111, 235, 0.18);
+  border-color: #38bdf8;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+}
+
+.amEmptyAssets {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 24px 12px;
+  color: #8b949e;
+  font-size: 11px;
+}

@@ -1,0 +1,11 @@
+/* Placed so its pivot (150, 52 in the drawing) sits at 104.5%, 3.96% of the record. */
+.arm {
+  position: absolute;
+  top: -8%;
+  left: 70%;
+  width: 46%;
+  overflow: visible;
+  transform-origin: 75% 12.381%;
+  filter: drop-shadow(-10px 18px 14px rgba(20, 0, 5, 0.55));
+  pointer-events: none;
+}

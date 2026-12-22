@@ -1,0 +1,62 @@
+/* Styles for ShortcutsModal.tsx, part of the dev-only layout editor. */
+
+/* ─── Quick Shortcuts Modal / Drawer ───────────────────────────────────────── */
+
+.amModalOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483999;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.amModalContent {
+  background: #161b22;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+  width: 100%;
+  max-width: 580px;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 22px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.amModalHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.amModalTitle {
+  font-size: 16px;
+  font-weight: 700;
+  color: #f0f6fc;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.amModalClose {
+  background: none;
+  border: none;
+  color: #8b949e;
+  font-size: 20px;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 6px;
+  transition: all 0.15s ease;
+}
+
+.amModalClose:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
+}

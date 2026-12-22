@@ -70,11 +70,6 @@
   margin-top: 0.3rem;
 }
 
-.subtitleHeart {
-  margin-top: 3px;
-  color: #a6141e;
-}
-
 /* ─── Cards Grid ─── */
 .cardsGrid {
   position: absolute;
@@ -337,7 +332,6 @@
   }
 }
 
-/* ─── Mobile Responsiveness (max-width: 767px) ─── */
 @media (max-width: 767px) {
   .section {
     height: auto;

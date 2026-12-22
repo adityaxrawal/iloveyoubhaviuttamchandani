@@ -122,7 +122,3 @@ export interface AnalysisResult {
   messageShape: MessageShape;
   timeOfDay: TimeOfDay;
 }
-
-export interface SlideProps {
-  data: AnalysisResult;
-}

@@ -1,0 +1,158 @@
+/* The loader that plays while our song downloads. It sits over the whole page. */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1.8rem;
+  background: var(--maroon-deep);
+}
+
+.deck {
+  position: relative;
+  z-index: 1;
+  width: min(62vw, 300px);
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 24px 40px rgba(30, 0, 6, 0.55));
+}
+
+/* The record turns at 33⅓, about one turn every 1.8 seconds. */
+.spin {
+  transform-box: view-box;
+  transform-origin: 130px 130px;
+  animation: spin 1.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
+  }
+}
+
+.spin[data-stopped] {
+  animation-play-state: paused;
+}
+
+/* The record itself is the button. It glows softly while it waits for her. */
+.recordButton {
+  position: relative;
+  z-index: 1;
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.recordButton[data-waiting] {
+  cursor: pointer;
+  animation: beckon 2.4s ease-in-out infinite;
+}
+
+.recordButton:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 6px;
+}
+
+@keyframes beckon {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 0 rgba(241, 207, 142, 0));
+    transform: scale(1);
+  }
+  50% {
+    filter: drop-shadow(0 0 22px rgba(241, 207, 142, 0.45));
+    transform: scale(1.025);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recordButton[data-waiting] {
+    animation: none;
+  }
+}
+
+.track {
+  fill: none;
+  stroke: rgba(217, 168, 91, 0.18);
+  stroke-width: 2;
+}
+
+.ring {
+  fill: none;
+  stroke: var(--gold-light);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px rgba(241, 207, 142, 0.55));
+}
+
+.groove {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.07);
+  stroke-width: 1.4;
+}
+
+.labelRing {
+  fill: none;
+  stroke: rgba(241, 207, 142, 0.6);
+  stroke-width: 0.8;
+}
+
+.labelTitle {
+  fill: var(--gold-light);
+  font: 11px var(--display);
+  text-anchor: middle;
+}
+
+.labelSmall {
+  fill: var(--cream-dim);
+  font: 600 6px var(--sans);
+  letter-spacing: 0.2em;
+  text-anchor: middle;
+  text-transform: uppercase;
+}
+
+.armTube {
+  fill: none;
+  stroke: url(#loader-metal);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+}
+
+.caption {
+  position: relative;
+  z-index: 1;
+  min-height: 4.2rem;
+}
+
+.captionInner {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(1.4rem, 3.2vw, 1.9rem);
+  color: var(--cream);
+}
+
+.percent {
+  margin: 0;
+  font: 600 0.85rem var(--sans);
+  letter-spacing: 0.24em;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
