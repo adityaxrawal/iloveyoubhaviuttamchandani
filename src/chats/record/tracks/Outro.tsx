@@ -57,7 +57,7 @@ export default function Outro({ almanac }: { almanac: Almanac }) {
     const chords = Math.floor(s * n);
     if (chords > 0) {
       ctx.lineWidth = Math.max(0.6, width / 900);
-      ctx.strokeStyle = "rgba(238, 159, 172, 0.55)";
+      ctx.strokeStyle = "rgba(255, 228, 220, 0.55)";
       ctx.beginPath();
       for (let i = 0; i < chords; i++) {
         const a = at(i);

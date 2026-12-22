@@ -115,7 +115,11 @@ export default function Sleeve({ almanac }: { almanac: Almanac }) {
                 kisses
               </span>
               <div className={styles.cover}>
-                <p className={`${page.display} ${page.foil} ${styles.title}`}>Tuned to You</p>
+                <p className={`${page.display} ${page.foil} ${styles.title}`}>
+                  Tuned
+                  <br />
+                  to You
+                </p>
                 <p className={styles.artists}>Aditya &amp; Bhavi</p>
               </div>
               <span className={styles.spine}>
