@@ -122,7 +122,8 @@
   transition: filter 0.25s ease;
 }
 
-.piece[data-fixed] .sway {
+.piece[data-fixed] .sway,
+.piece[data-flat] .sway {
   filter: none;
 }
 

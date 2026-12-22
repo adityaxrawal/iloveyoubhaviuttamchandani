@@ -16,11 +16,10 @@ import {
   type MotionValue,
 } from "motion/react";
 import PostCard from "../bu/PostCard/PostCard";
-import { MatchboxReal, Newsprint, PaperSheet, PenMarks, TitleLettering } from "./collage";
+import { Newsprint, PaperSheet, PenMarks, TitleLettering } from "./collage";
+import { ScribbleEnvelope, ScribbleHeartNote, ScribbleMatchbox } from "./scribbles";
 import {
   CrayonCouple,
-  HeartNote,
-  HugEnvelope,
   Kiss,
   PhotoStrip,
   Polaroid,
@@ -113,6 +112,8 @@ interface PieceSpec {
   z?: number;
   /** Doodles drawn straight on the page can't be picked up. */
   fixed?: boolean;
+  /** Drawn on the page in pen: no paper shadow under it. */
+  flat?: boolean;
   tap?: "envelope" | "flip";
   render: (ctx: Ctx) => ReactNode;
 }
@@ -171,16 +172,18 @@ const PIECES: PieceSpec[] = [
   },
   {
     id: "heart-note",
-    desk: { x: 206, y: 676, w: 246, r: -5 },
-    phone: { x: 19, y: 91, w: 30, r: 5 },
-    depth: 1,
-    render: () => <HeartNote />,
+    desk: { x: 196, y: 680, w: 236, r: -5 },
+    phone: { x: 21, y: 90, w: 34, r: 4 },
+    depth: 0.9,
+    flat: true,
+    render: () => <ScribbleHeartNote />,
   },
   {
     id: "matchbox",
-    desk: { x: 448, y: 668, w: 168, r: 7 },
-    depth: 1.1,
-    render: () => <MatchboxReal />,
+    desk: { x: 452, y: 676, w: 190, r: 4 },
+    depth: 0.9,
+    flat: true,
+    render: () => <ScribbleMatchbox />,
   },
   {
     id: "house",
@@ -253,12 +256,13 @@ const PIECES: PieceSpec[] = [
   },
   {
     id: "envelope",
-    desk: { x: 1440, y: 680, w: 236, r: -6 },
-    phone: { x: 80, y: 91, w: 34, r: -6 },
-    depth: 1.3,
+    desk: { x: 1440, y: 690, w: 210, r: -4 },
+    phone: { x: 79, y: 89, w: 34, r: -4 },
+    depth: 0.9,
     z: 5,
+    flat: true,
     tap: "envelope",
-    render: ({ envelopeOpen }) => <HugEnvelope open={envelopeOpen} />,
+    render: ({ envelopeOpen }) => <ScribbleEnvelope open={envelopeOpen} />,
   },
   {
     id: "note-right",
@@ -373,6 +377,7 @@ function Piece({
       data-phone={phone ? "show" : "hide"}
       data-tappable={onTap ? "true" : undefined}
       data-fixed={spec.fixed ? "true" : undefined}
+      data-flat={spec.flat ? "true" : undefined}
     >
       <motion.div className={s.parallax} style={{ x, y }}>
         <motion.div
