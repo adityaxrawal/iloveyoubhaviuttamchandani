@@ -9,7 +9,6 @@ import t from "./stickers.module.css";
 
 export type StickerName =
   | "camera"
-  | "heart-seal"
   | "monkeys"
   | "my-man"
   | "soulmate"

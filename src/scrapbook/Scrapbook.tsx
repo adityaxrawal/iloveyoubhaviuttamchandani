@@ -170,16 +170,6 @@ const PIECES: PieceSpec[] = [
     ),
   },
   {
-    id: "heart-note",
-    desk: { x: 182, y: 657, w: 116, r: -6 },
-    phone: { x: 20, y: 89, w: 24, r: -6 },
-    depth: 1,
-    flat: true,
-    render: () => (
-      <Sticker name="heart-seal" tag={<>so much love for you, it doesn&rsquo;t fit</>} tagTilt={-3} />
-    ),
-  },
-  {
     id: "matchbox",
     desk: { x: 323, y: 629, w: 118, r: 6 },
     depth: 1,
