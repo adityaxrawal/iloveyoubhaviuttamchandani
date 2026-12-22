@@ -232,7 +232,7 @@ const PIECES: PieceSpec[] = [
 
 /* Card sizes the letter is designed at (see PostCard.module.css): the
    tall card holds the whole letter; the usual ones scroll as they type. */
-const LETTER_TALL = { w: 528, h: 1056 };
+const LETTER_TALL = { w: 528, h: 968 };
 const LETTER_WIDE = { w: 484, h: 792 };
 const LETTER_NARROW = { w: 320, h: 640 };
 /** Below this, the tall card's writing gets too small to read. */

@@ -27,14 +27,14 @@
    44px scallop tile. */
 .embedded.tall .card {
   --card-w: 528px;
-  --card-h: 1056px;
+  --card-h: 968px;
   --card-w-num: 528;
-  --card-h-num: 1056;
+  --card-h-num: 968;
 }
 
 .embedded.tall .body {
-  font-size: 18.5px;
-  line-height: 1.45;
+  font-size: 19.5px;
+  line-height: 1.5;
 }
 
 /* The usual card, with the body scrolling along as it types. */
