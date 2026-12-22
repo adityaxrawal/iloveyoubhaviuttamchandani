@@ -1,16 +1,40 @@
-import HandDrawnHeart from "../components/HandDrawnHeart";
-import HandDrawnHeart2 from "../components/HandDrawnHeart2";
-import LoveRingsIllustration from "../components/LoveRingsIllustration";
-import TravelLoveIllustration from "../components/TravelLoveIllustration";
-import CelebrationChampagneIllustration from "../components/CelebrationChampagneIllustration";
-import LoveCoffeeCupsIllustration from "../components/LoveCoffeeCupsIllustration";
-import HandDrawnSpark from "../components/HandDrawnSpark";
-import LoveHouseIllustration from "../components/LoveHouseIllustration";
-import TravelHeartFlightIllustration from "../components/TravelHeartFlightIllustration";
-import LoveCoffeeMugsIllustration from "../components/LoveCoffeeMugsIllustration";
-import LoveMessageBubblesIllustration from "../components/LoveMessageBubblesIllustration";
-import CoupleLovePortraitIllustration from "../components/CoupleLovePortraitIllustration";
+import type { ComponentType } from "react";
+import HandDrawnHeart from "../components/illustrations/HandDrawnHeart";
+import HandDrawnHeart2 from "../components/illustrations/HandDrawnHeart2";
+import LoveRingsIllustration from "../components/illustrations/LoveRingsIllustration";
+import TravelLoveIllustration from "../components/illustrations/TravelLoveIllustration";
+import CelebrationChampagneIllustration from "../components/illustrations/CelebrationChampagneIllustration";
+import LoveCoffeeCupsIllustration from "../components/illustrations/LoveCoffeeCupsIllustration";
+import HandDrawnSpark from "../components/illustrations/HandDrawnSpark";
+import LoveHouseIllustration from "../components/illustrations/LoveHouseIllustration";
+import TravelHeartFlightIllustration from "../components/illustrations/TravelHeartFlightIllustration";
+import LoveCoffeeMugsIllustration from "../components/illustrations/LoveCoffeeMugsIllustration";
+import LoveMessageBubblesIllustration from "../components/illustrations/LoveMessageBubblesIllustration";
+import CoupleLovePortraitIllustration from "../components/illustrations/CoupleLovePortraitIllustration";
 
+const PAPER = "#f5ebdd";
+
+/** Each illustration with the width it's previewed at. */
+const ILLUSTRATIONS: ReadonlyArray<{
+  name: string;
+  Component: ComponentType<{ size?: number | string }>;
+  width: number;
+}> = [
+  { name: "HandDrawnHeart", Component: HandDrawnHeart, width: 264 },
+  { name: "HandDrawnHeart2", Component: HandDrawnHeart2, width: 280 },
+  { name: "LoveRings", Component: LoveRingsIllustration, width: 280 },
+  { name: "TravelLove", Component: TravelLoveIllustration, width: 320 },
+  { name: "CelebrationChampagne", Component: CelebrationChampagneIllustration, width: 320 },
+  { name: "LoveCoffeeCups", Component: LoveCoffeeCupsIllustration, width: 280 },
+  { name: "HandDrawnSpark", Component: HandDrawnSpark, width: 160 },
+  { name: "LoveHouse", Component: LoveHouseIllustration, width: 400 },
+  { name: "TravelHeartFlight", Component: TravelHeartFlightIllustration, width: 360 },
+  { name: "LoveCoffeeMugs", Component: LoveCoffeeMugsIllustration, width: 320 },
+  { name: "LoveMessageBubbles", Component: LoveMessageBubblesIllustration, width: 320 },
+  { name: "CoupleLovePortrait", Component: CoupleLovePortraitIllustration, width: 320 },
+];
+
+/** Showcase of the hand-drawn illustration components. */
 export default function HeartTestPage() {
   return (
     <div
@@ -19,136 +43,15 @@ export default function HeartTestPage() {
         justifyContent: "center",
         alignItems: "center",
         minHeight: "100vh",
-        background: "#f5ebdd", // matching paper color
+        background: PAPER,
       }}
     >
-      <div
-        style={{
-          display: "flex",
-          gap: 40,
-          flexWrap: "wrap",
-          justifyContent: "center",
-        }}
-      >
-        <div
-          style={{
-            width: 264,
-            padding: 20,
-            background: "#f5ebdd",
-          }}
-        >
-          <HandDrawnHeart size="100%" />
-        </div>
-
-        <div
-          style={{
-            width: 280,
-            padding: 20,
-            background: "#f5ebdd",
-          }}
-        >
-          <HandDrawnHeart2 size="100%" />
-        </div>
-
-        <div
-          style={{
-            width: 280,
-            padding: 20,
-            background: "#f5ebdd",
-          }}
-        >
-          <LoveRingsIllustration size="100%" />
-        </div>
-
-        <div
-          style={{
-            width: 320,
-            padding: 20,
-            background: "#f5ebdd",
-          }}
-        >
-          <TravelLoveIllustration size="100%" />
-        </div>
-
-        <div
-          style={{
-            width: 320,
-            padding: 20,
-            background: "#f5ebdd",
-          }}
-        >
-          <CelebrationChampagneIllustration size="100%" />
-        </div>
-
-        <div
-          style={{
-            width: 280,
-            padding: 20,
-            background: "#f5ebdd",
-          }}
-        >
-          <LoveCoffeeCupsIllustration size="100%" />
-        </div>
-
-        <div
-          style={{
-            width: 160,
-            padding: 20,
-            background: "#f5ebdd",
-          }}
-        >
-          <HandDrawnSpark size="100%" />
-        </div>
-
-        <div
-          style={{
-            width: 400,
-            padding: 20,
-            background: "#f5ebdd",
-          }}
-        >
-          <LoveHouseIllustration size="100%" />
-        </div>
-
-        <div
-          style={{
-            width: 360,
-            padding: 20,
-            background: "#f5ebdd",
-          }}
-        >
-          <TravelHeartFlightIllustration size="100%" />
-        </div>
-
-        <div
-          style={{
-            width: 320,
-            padding: 20,
-            background: "#f5ebdd",
-          }}
-        >
-          <LoveCoffeeMugsIllustration size="100%" />
-        </div>
-
-        <div
-          style={{
-            width: 320,
-            padding: 20,
-            background: "#f5ebdd",
-          }}
-        >
-          <LoveMessageBubblesIllustration size="100%" />
-        </div>
-
-        <div
-          style={{
-            width: 320,
-            padding: 20,
-            background: "#f5ebdd",
-          }}
-        >
-          <CoupleLovePortraitIllustration size="100%" />
-        </div>
+      <div style={{ display: "flex", gap: 40, flexWrap: "wrap", justifyContent: "center" }}>
+        {ILLUSTRATIONS.map(({ name, Component, width }) => (
+          <div key={name} style={{ width, padding: 20, background: PAPER }}>
+            <Component size="100%" />
+          </div>
+        ))}
       </div>
     </div>
   );

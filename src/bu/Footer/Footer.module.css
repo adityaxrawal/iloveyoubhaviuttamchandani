@@ -19,12 +19,3 @@
 .footerSectionContent {
   text-align: center;
 }
-
-.footerLoveText {
-  font-family: 'Playfair Display', serif;
-  font-size: clamp(3rem, 8vw, 7rem);
-  font-weight: 400;
-  /* Deep maroon bg ( #8B1A2F ) contrasted with soft pink white */
-  color: #FFF0F5; 
-  margin: 0;
-}

@@ -1,0 +1,49 @@
+.stage {
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  gap: clamp(1rem, 5vw, 5rem);
+  max-width: 76rem;
+  margin: 0 auto;
+}
+
+.big {
+  margin: 0;
+  font-size: clamp(5rem, 13vw, 11rem);
+}
+
+.key {
+  display: flex;
+  gap: 1.4rem;
+  margin: 1.4rem 0 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.canvas {
+  width: min(100%, 72svh);
+  aspect-ratio: 1;
+}
+
+@media (max-width: 700px) {
+  .stage {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    align-content: center;
+  }
+
+  .text {
+    text-align: center;
+  }
+
+  .text p {
+    justify-content: center;
+    margin-inline: auto;
+  }
+
+  .big {
+    font-size: 5.5rem;
+  }
+
+  .canvas {
+    width: min(100%, 52svh);
+  }
+}
