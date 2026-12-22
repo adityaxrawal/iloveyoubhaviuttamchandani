@@ -28,7 +28,7 @@ export default function Equaliser({ almanac }: { almanac: Almanac }) {
 
   const { canvasRef, redraw } = useCanvas((ctx, { width }) => {
     const c = width / 2;
-    const R = width / 2 - 34;
+    const R = width / 2 - 42;
     const r0 = R * 0.34;
     const reveal = span(p.get(), 0.06, 0.62) * 24;
     const levels = player.levels();
@@ -73,8 +73,11 @@ export default function Equaliser({ almanac }: { almanac: Almanac }) {
       const peak = hour === almanac.peakHour;
       ctx.font = `${peak ? 700 : 600} ${peak ? 13 : 11}px Syne, system-ui, sans-serif`;
       ctx.fillStyle = peak ? "#f1cf8e" : "rgba(243, 230, 211, 0.5)";
-      const out = R + (hour % 12 === 6 ? 22 : 15);
-      ctx.fillText(hourLabel(hour), c + Math.cos(a) * out, c + Math.sin(a) * out);
+      // Labels on the sides sit flush with the edge so they never clip.
+      const side = Math.abs(Math.cos(a)) > 0.9;
+      ctx.textAlign = side ? (Math.cos(a) > 0 ? "right" : "left") : "center";
+      const x = side ? (Math.cos(a) > 0 ? width : 0) : c + Math.cos(a) * (R + 15);
+      ctx.fillText(hourLabel(hour), x, c + Math.sin(a) * (R + 15));
     }
   });
 

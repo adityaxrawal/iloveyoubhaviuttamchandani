@@ -44,7 +44,7 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  font-size: clamp(4.2rem, 13vw, 9.5rem);
+  font-size: clamp(4.2rem, 17vw, 9.5rem);
   line-height: 1;
   padding: 0 0.05em;
 }

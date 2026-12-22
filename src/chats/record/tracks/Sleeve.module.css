@@ -210,3 +210,14 @@
     opacity: 0.4;
   }
 }
+
+/* Phones: a smaller record so the tonearm fits, and room for the song player below. */
+@media (max-width: 700px) {
+  .deck {
+    width: min(70vw, 52svh);
+  }
+
+  .stage {
+    padding-bottom: 5.5rem;
+  }
+}
