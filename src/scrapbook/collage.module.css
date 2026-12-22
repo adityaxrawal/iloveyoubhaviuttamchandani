@@ -272,8 +272,8 @@
 
 .newsNote {
   position: absolute;
-  right: -6%;
-  top: 31%;
+  right: 3%;
+  top: 99%;
   font-family: "Gochi Hand", cursive;
   font-size: 7cqw;
   color: #ab1223;
@@ -454,7 +454,7 @@
   opacity: 0.85;
 }
 
-.garlandHeart {
+svg[data-draw] path.garlandHeart {
   transform-box: fill-box;
   transform-origin: 50% 0;
   opacity: 0;
