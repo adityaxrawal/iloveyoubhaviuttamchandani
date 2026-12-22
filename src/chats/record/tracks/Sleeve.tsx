@@ -30,7 +30,7 @@ const IDLE_SPEED = 24;
  * record out, puts it on the platter and lowers the needle, and the needle
  * then plays through the year one day at a time.
  */
-export default function Sleeve({ almanac }: { almanac: Almanac }) {
+export default function Sleeve({ almanac, unwrapped }: { almanac: Almanac; unwrapped: boolean }) {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const player = usePlayer();
@@ -108,6 +108,17 @@ export default function Sleeve({ almanac }: { almanac: Almanac }) {
               style={{ x: sleeveX, rotate: sleeveRotate, opacity: sleeveOpacity }}
               aria-hidden="true"
             >
+              <AnimatePresence>
+                {!unwrapped && (
+                  <motion.span
+                    key="wrap"
+                    className={styles.wrap}
+                    initial={{ opacity: 1 }}
+                    exit={{ opacity: 0, x: "40%", y: "-30%", rotate: 14, scale: 1.08 }}
+                    transition={{ duration: 0.9, ease: [0.3, 0.7, 0.2, 1] }}
+                  />
+                )}
+              </AnimatePresence>
               <span className={styles.catalogue}>AB&ndash;1223 &middot; 92.7 FM</span>
               <span className={styles.sticker}>
                 Includes
@@ -150,8 +161,14 @@ export default function Sleeve({ almanac }: { almanac: Almanac }) {
                 </span>
               </motion.div>
             ) : (
-              <motion.p key="hint" className={styles.hint} style={{ opacity: hintOpacity }} exit={{ opacity: 0 }}>
-                Scroll to play
+              <motion.p
+                key="hint"
+                className={styles.hint}
+                data-wait={unwrapped ? undefined : ""}
+                style={{ opacity: hintOpacity }}
+                exit={{ opacity: 0 }}
+              >
+                {unwrapped ? "Scroll to play" : "Tap anywhere to unwrap"}
               </motion.p>
             )}
           </AnimatePresence>
@@ -184,7 +201,7 @@ export default function Sleeve({ almanac }: { almanac: Almanac }) {
             )}
           </AnimatePresence>
 
-          {player.available && (
+          {player.available && unwrapped && (
             <button type="button" className={styles.needle} onClick={player.toggle} aria-pressed={player.playing}>
               <span className={styles.needleDot} data-on={player.playing || undefined} />
               {player.playing ? "Lift the needle" : "Drop the needle"}

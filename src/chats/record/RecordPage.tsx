@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import Lenis from "lenis";
 import metrics from "../data/metrics.json";
@@ -29,11 +29,55 @@ export default function RecordPage() {
   const almanac = useMemo(() => buildAlmanac(metrics as unknown as AnalysisResult), []);
   const lenisRef = useRef<Lenis | null>(null);
 
+  /*
+   * The record comes shrink-wrapped, and her first tap unwraps it. Browsers
+   * only let a page play sound after a tap, click or key press (scrolling
+   * doesn't count), so this tap is what lets the song start when the needle
+   * drops. Until then the page stays at the top.
+   */
+  const [unwrapped, setUnwrapped] = useState(false);
+  const unwrappedRef = useRef(false);
+
+  useEffect(() => {
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    window.scrollTo(0, 0);
+  }, []);
+
+  useEffect(() => {
+    if (unwrapped) return;
+    const root = document.documentElement;
+    const before = root.style.overflow;
+    root.style.overflow = "hidden";
+    const block = (e: Event) => e.preventDefault();
+    const blockKeys = (e: KeyboardEvent) => {
+      if ([" ", "PageDown", "PageUp", "ArrowDown", "ArrowUp", "End", "Home"].includes(e.key)) e.preventDefault();
+    };
+    const open = () => {
+      unwrappedRef.current = true;
+      setUnwrapped(true);
+    };
+    window.addEventListener("wheel", block, { passive: false });
+    window.addEventListener("touchmove", block, { passive: false });
+    window.addEventListener("keydown", blockKeys);
+    // pointerup and keyup come after the player's own unlock on pointerdown and keydown.
+    window.addEventListener("pointerup", open);
+    window.addEventListener("keyup", open);
+    return () => {
+      root.style.overflow = before;
+      window.removeEventListener("wheel", block);
+      window.removeEventListener("touchmove", block);
+      window.removeEventListener("keydown", blockKeys);
+      window.removeEventListener("pointerup", open);
+      window.removeEventListener("keyup", open);
+    };
+  }, [unwrapped]);
+
   // Heavy, smooth scrolling, like a hand on a platter.
   useEffect(() => {
     if (reduceMotion) return;
     const lenis = new Lenis({ lerp: 0.085, smoothWheel: true, wheelMultiplier: 0.9 });
     lenisRef.current = lenis;
+    if (!unwrappedRef.current) lenis.stop();
     let frame = 0;
     const raf = (time: number) => {
       lenis.raf(time);
@@ -46,6 +90,10 @@ export default function RecordPage() {
       lenisRef.current = null;
     };
   }, [reduceMotion]);
+
+  useEffect(() => {
+    if (unwrapped) lenisRef.current?.start();
+  }, [unwrapped]);
 
   const jump = useCallback((id: string) => {
     const el = document.getElementById(id);
@@ -62,7 +110,7 @@ export default function RecordPage() {
         <div className={styles.velvet} aria-hidden="true" />
         <Tracklist onJump={jump} />
         <MiniPlayer />
-        <Sleeve almanac={almanac} />
+        <Sleeve almanac={almanac} unwrapped={unwrapped} />
         <Equaliser almanac={almanac} />
         <Gap />
         <NoSkips almanac={almanac} />
