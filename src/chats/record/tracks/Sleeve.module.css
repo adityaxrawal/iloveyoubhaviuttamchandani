@@ -170,15 +170,6 @@
   position: relative;
 }
 
-.tap {
-  margin: 0;
-  color: var(--gold-light);
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  animation: pulse 1.6s ease-in-out infinite;
-}
-
 .needle {
   display: inline-flex;
   align-items: center;
@@ -208,18 +199,6 @@
   background: var(--cream-dim);
 }
 
-.needleDot[data-on] {
-  background: var(--blush);
-  box-shadow: 0 0 10px var(--blush);
-  animation: pulse 1.2s ease-in-out infinite;
-}
-
-@keyframes pulse {
-  50% {
-    opacity: 0.4;
-  }
-}
-
 /* Phones: a smaller record so the tonearm fits, and room for the song player below. */
 @media (max-width: 700px) {
   .deck {
@@ -231,21 +210,3 @@
   }
 }
 
-/* Shrink-wrap over the sleeve until her first tap peels it away. */
-.wrap {
-  position: absolute;
-  inset: -1.5%;
-  z-index: 2;
-  border-radius: 4px;
-  background:
-    linear-gradient(118deg, transparent 18%, rgba(255, 255, 255, 0.28) 24%, transparent 31%),
-    linear-gradient(118deg, transparent 58%, rgba(255, 255, 255, 0.16) 63%, transparent 70%),
-    linear-gradient(200deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02) 60%);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
-  pointer-events: none;
-}
-
-.hint[data-wait] {
-  color: var(--gold-light);
-  animation: pulse 1.8s ease-in-out infinite;
-}

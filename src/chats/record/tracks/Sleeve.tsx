@@ -24,13 +24,15 @@ import styles from "./Sleeve.module.css";
 /** 33⅓ turns a minute, in degrees a second. */
 const PLAYING_SPEED = 200;
 const IDLE_SPEED = 24;
+/** How far through this scene the needle touches the record, and the song starts. */
+const NEEDLE_LANDS = 0.5;
 
 /**
  * Side A opens. The album sits in its maroon sleeve; scrolling slides the
  * record out, puts it on the platter and lowers the needle, and the needle
  * then plays through the year one day at a time.
  */
-export default function Sleeve({ almanac, unwrapped }: { almanac: Almanac; unwrapped: boolean }) {
+export default function Sleeve({ almanac }: { almanac: Almanac }) {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const player = usePlayer();
@@ -45,7 +47,7 @@ export default function Sleeve({ almanac, unwrapped }: { almanac: Almanac; unwra
   const hintOpacity = useTransform(p, [0, 0.05], [1, 0]);
   const armOpacity = useTransform(p, [0.44, 0.5], [0, 1]);
   const armRotate = useTransform(p, (v) => {
-    if (v < 0.5) return ARM_REST + (armAngle(0) - ARM_REST) * span(v, 0.46, 0.52);
+    if (v < NEEDLE_LANDS) return ARM_REST + (armAngle(0) - ARM_REST) * span(v, 0.46, NEEDLE_LANDS);
     return armAngle(span(v, 0.52, 0.97));
   });
 
@@ -63,9 +65,11 @@ export default function Sleeve({ almanac, unwrapped }: { almanac: Almanac; unwra
   // Which day the needle is on.
   const [dayIndex, setDayIndex] = useState(-1);
   const n = almanac.days.length;
+  const lastP = useRef(0);
   useMotionValueEvent(p, "change", (v) => {
-    // The song starts as the needle touches the record.
-    if (v >= 0.5) player.autoplay();
+    // The song starts as the needle touches the record, on the way down.
+    if (lastP.current < NEEDLE_LANDS && v >= NEEDLE_LANDS) player.autoplay();
+    lastP.current = v;
     setDayIndex(v < 0.52 ? -1 : Math.min(n - 1, Math.floor(span(v, 0.52, 0.97) * (n - 1) + 0.5)));
   });
   const day = dayIndex >= 0 ? almanac.days[dayIndex] : null;
@@ -108,17 +112,6 @@ export default function Sleeve({ almanac, unwrapped }: { almanac: Almanac; unwra
               style={{ x: sleeveX, rotate: sleeveRotate, opacity: sleeveOpacity }}
               aria-hidden="true"
             >
-              <AnimatePresence>
-                {!unwrapped && (
-                  <motion.span
-                    key="wrap"
-                    className={styles.wrap}
-                    initial={{ opacity: 1 }}
-                    exit={{ opacity: 0, x: "40%", y: "-30%", rotate: 14, scale: 1.08 }}
-                    transition={{ duration: 0.9, ease: [0.3, 0.7, 0.2, 1] }}
-                  />
-                )}
-              </AnimatePresence>
               <span className={styles.catalogue}>AB&ndash;1223 &middot; 92.7 FM</span>
               <span className={styles.sticker}>
                 Includes
@@ -164,11 +157,10 @@ export default function Sleeve({ almanac, unwrapped }: { almanac: Almanac; unwra
               <motion.p
                 key="hint"
                 className={styles.hint}
-                data-wait={unwrapped ? undefined : ""}
-                style={{ opacity: unwrapped ? hintOpacity : 1 }}
+                style={{ opacity: hintOpacity }}
                 exit={{ opacity: 0 }}
               >
-                {unwrapped ? "Scroll to play" : "Tap anywhere to unwrap"}
+                Scroll to play
               </motion.p>
             )}
           </AnimatePresence>
@@ -187,26 +179,24 @@ export default function Sleeve({ almanac, unwrapped }: { almanac: Almanac; unwra
             )}
           </AnimatePresence>
 
+          {/* A way in while the song is silent. Pausing is the player's job, so a
+              stray click on the record never stops the music. */}
           <AnimatePresence>
-            {player.waiting && (
-              <motion.p
-                key="tap"
-                className={styles.tap}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
+            {player.available && !player.playing && (
+              <motion.button
+                key="needle"
+                type="button"
+                className={styles.needle}
+                onClick={player.toggle}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
               >
-                Tap anywhere to hear our song
-              </motion.p>
+                <span className={styles.needleDot} />
+                Play our song
+              </motion.button>
             )}
           </AnimatePresence>
-
-          {player.available && unwrapped && (
-            <button type="button" className={styles.needle} onClick={player.toggle} aria-pressed={player.playing}>
-              <span className={styles.needleDot} data-on={player.playing || undefined} />
-              {player.playing ? "Lift the needle" : "Drop the needle"}
-            </button>
-          )}
         </div>
       </div>
     </header>
