@@ -62,7 +62,7 @@
   touch-action: pan-y;
   -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 5%, #000 88%, transparent 100%);
   mask-image: linear-gradient(to bottom, transparent 0, #000 5%, #000 88%, transparent 100%);
-  padding: 4px 0 18px;
+  padding: 4px 0 2.4em;
 }
 
 .embedded.scroll .body::-webkit-scrollbar {
