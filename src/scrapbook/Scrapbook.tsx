@@ -196,14 +196,14 @@ const PIECES: PieceSpec[] = [
   },
   {
     id: "house",
-    desk: { x: 300, y: 820, w: 80, r: -3 },
+    desk: { x: 58, y: 836, w: 76, r: -3 },
     depth: 0.5,
     fixed: true,
     render: ({ moments }) => <HouseDoodle lit={moments.has("home")} />,
   },
   {
     id: "gift",
-    desk: { x: 66, y: 810, w: 70, r: 4 },
+    desk: { x: 342, y: 742, w: 66, r: 4 },
     depth: 0.5,
     fixed: true,
     render: ({ moments }) => <GiftBox open={moments.has("gift")} />,
@@ -333,14 +333,14 @@ const PIECES: PieceSpec[] = [
   },
   {
     id: "camera",
-    desk: { x: 1176, y: 96, w: 176, r: -6 },
+    desk: { x: 84, y: 246, w: 136, r: -10 },
     depth: 0.9,
     flat: true,
     render: () => <CameraSticker src="/anniversary/sunset.jpg" alt="A sunset we watched" />,
   },
   {
     id: "soulmate",
-    desk: { x: 1352, y: 368, w: 176, r: 3 },
+    desk: { x: 214, y: 840, w: 168, r: -3 },
     depth: 0.8,
     flat: true,
     render: () => <Sticker name="soulmate" />,
