@@ -3,7 +3,6 @@ import roseSrc from "./rose-source.png";
 import {
   DEFAULT_RAMP,
   imageToAscii,
-  luminance,
   type AsciiCell,
   type RGB,
 } from "./ascii-convert";
@@ -30,27 +29,42 @@ interface LiveCell extends AsciiCell {
 
 const randomGlyph = () => SCRAMBLE[(Math.random() * SCRAMBLE.length) | 0];
 
+function rgbToHsl(r: number, g: number, b: number): [number, number, number] {
+  r /= 255;
+  g /= 255;
+  b /= 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  if (max === min) return [0, 0, l];
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  let h: number;
+  if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+  else if (max === g) h = (b - r) / d + 2;
+  else h = (r - g) / d + 4;
+  return [h * 60, s, l];
+}
+
+const hsl = (h: number, s: number, l: number) =>
+  `hsl(${h.toFixed(0)} ${(s * 100).toFixed(0)}% ${(l * 100).toFixed(0)}%)`;
+
+const clamp = (v: number, lo: number, hi: number) =>
+  Math.min(hi, Math.max(lo, v));
+
 function colorsFor(cell: AsciiCell, theme: Theme): [string, string] {
-  let { r, g, b } = cell;
+  const [h, s, l] = rgbToHsl(cell.r, cell.g, cell.b);
   if (theme === "night") {
-    // Lift dark reds and greens so they glow on black instead of vanishing.
-    const lum = Math.max(1, luminance(r, g, b));
-    const k = Math.min(1.9, Math.max(1, 125 / lum));
-    r = Math.min(255, r * k + 12);
-    g = Math.min(255, g * k + 12);
-    b = Math.min(255, b * k + 12);
-  } else {
-    // A touch darker than the source so the ink reads on the cream page.
-    r *= 0.82;
-    g *= 0.82;
-    b *= 0.82;
+    // Keep each colour's hue but brighten and saturate it, so dark reds and
+    // greens glow on black instead of turning muddy.
+    const sat = clamp(s * 1.5, 0, 0.95);
+    const light = clamp(l * 1.15 + 0.12, 0.5, 0.82);
+    return [hsl(h, sat, light), hsl(h, clamp(sat + 0.1, 0, 1), clamp(light + 0.14, 0, 0.94))];
   }
-  const base = `rgb(${r | 0},${g | 0},${b | 0})`;
-  const glow =
-    theme === "night"
-      ? `rgb(${Math.min(255, r * 1.35 + 40) | 0},${Math.min(255, g * 1.35 + 40) | 0},${Math.min(255, b * 1.35 + 40) | 0})`
-      : `rgb(${(r * 0.6) | 0},${(g * 0.6) | 0},${(b * 0.6) | 0})`;
-  return [base, glow];
+  // Paper: ink a little deeper than the source so it reads on the cream.
+  const sat = clamp(s * 1.15, 0, 0.9);
+  const light = clamp(l * 0.8, 0.18, 0.45);
+  return [hsl(h, sat, light), hsl(h, sat, clamp(light - 0.12, 0.1, 1))];
 }
 
 function loadPixels(src: string): Promise<ImageData> {
@@ -111,9 +125,9 @@ const AsciiRose: FC = () => {
     const layout = () => {
       const rect = stage.getBoundingClientRect();
       // Fewer, bigger characters on a phone so each one stays readable.
-      cols = Math.round(Math.min(100, Math.max(56, rect.width / 9)));
+      cols = Math.round(Math.min(78, Math.max(50, rect.width / 12)));
 
-      ctx.font = `100px ${FONT_STACK}`;
+      ctx.font = `600 100px ${FONT_STACK}`;
       const charRatio = ctx.measureText("M").width / 100;
       const cellAspect = LINE_RATIO / charRatio;
 
@@ -172,7 +186,7 @@ const AsciiRose: FC = () => {
 
     const draw = (now: number) => {
       ctx.clearRect(0, 0, cols * charW, rows * lineH);
-      ctx.font = `${fontSize}px ${FONT_STACK}`;
+      ctx.font = `600 ${fontSize}px ${FONT_STACK}`;
       ctx.textBaseline = "top";
       let busy = false;
 

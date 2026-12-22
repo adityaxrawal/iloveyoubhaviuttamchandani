@@ -42,7 +42,7 @@
 }
 
 .ascii-rose--night .ascii-rose__canvas {
-  filter: drop-shadow(0 0 6px rgba(171, 18, 35, 0.45));
+  filter: drop-shadow(0 0 5px rgba(171, 18, 35, 0.28));
 }
 
 .ascii-rose__toggle {
