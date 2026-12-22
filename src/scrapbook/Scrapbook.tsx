@@ -191,7 +191,7 @@ const PIECES: PieceSpec[] = [
   },
   {
     id: "candies",
-    desk: { x: 70, y: 89, w: 10, r: 0 },
+    desk: { x: 72.5, y: 88, w: 9.5, r: 0 },
     phone: { x: 50, y: 97.5, w: 22, r: 0 },
     depth: 1,
     render: () => <CandyHearts />,
@@ -230,13 +230,19 @@ const PIECES: PieceSpec[] = [
   },
 ];
 
-/* Card size the letter is designed at; it switches to the narrow design on
-   small screens (see PostCard.module.css). */
+/* Card sizes the letter is designed at (see PostCard.module.css): the
+   tall card holds the whole letter; the usual ones scroll as they type. */
+const LETTER_TALL = { w: 528, h: 1056 };
 const LETTER_WIDE = { w: 484, h: 792 };
 const LETTER_NARROW = { w: 320, h: 640 };
+/** Below this, the tall card's writing gets too small to read. */
+const MIN_TALL_SCALE = 0.74;
 
-function useLetterScale(boardRef: RefObject<HTMLElement | null>) {
-  const [scale, setScale] = useState(0);
+function useLetterFit(boardRef: RefObject<HTMLElement | null>) {
+  const [fit, setFit] = useState<{ scale: number; mode: "tall" | "scroll" }>({
+    scale: 0,
+    mode: "tall",
+  });
   useEffect(() => {
     const board = boardRef.current;
     if (!board) return;
@@ -244,17 +250,19 @@ function useLetterScale(boardRef: RefObject<HTMLElement | null>) {
       const { width, height } = board.getBoundingClientRect();
       const narrow = matchMedia("(max-width: 550px)").matches;
       const portrait = height > width * 1.05;
-      const card = narrow ? LETTER_NARROW : LETTER_WIDE;
-      const availW = width * (portrait ? 0.9 : 0.36);
-      const availH = height * (portrait ? 0.78 : 0.9);
-      setScale(Math.min(1.1, availW / card.w, availH / card.h));
+      const availW = width * (portrait ? 0.9 : 0.4);
+      const availH = height * (portrait ? 0.8 : 0.93);
+      const fitTo = (c: { w: number; h: number }) => Math.min(1.1, availW / c.w, availH / c.h);
+      const tall = fitTo(LETTER_TALL);
+      if (!narrow && tall >= MIN_TALL_SCALE) setFit({ scale: tall, mode: "tall" });
+      else setFit({ scale: fitTo(narrow ? LETTER_NARROW : LETTER_WIDE), mode: "scroll" });
     };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(board);
     return () => ro.disconnect();
   }, [boardRef]);
-  return scale;
+  return fit;
 }
 
 function Piece({
@@ -349,7 +357,7 @@ const FLOATERS = Array.from({ length: 10 }, (_, i) => ({
 export default function Scrapbook() {
   const boardRef = useRef<HTMLElement>(null);
   const reduce = useReducedMotion() ?? false;
-  const scale = useLetterScale(boardRef);
+  const { scale, mode } = useLetterFit(boardRef);
   const [envelopeOpen, setEnvelopeOpen] = useState(false);
   const [moved, setMoved] = useState(false);
   const top = useRef(20);
@@ -437,7 +445,7 @@ export default function Scrapbook() {
         <Tape tone="red" style={{ "--tape-r": "-4deg", left: "8%", top: "-1.2%" } as CSSProperties} />
         <Tape tone="pink" style={{ "--tape-r": "6deg", right: "6%", top: "-0.6%", left: "auto" } as CSSProperties} />
         <Tape tone="kraft" style={{ "--tape-r": "-3deg", left: "40%", top: "auto", bottom: "-1.4%" } as CSSProperties} />
-        {scale > 0 && <PostCard scale={scale} />}
+        {scale > 0 && <PostCard scale={scale} fit={mode} />}
       </motion.div>
       </div>
 

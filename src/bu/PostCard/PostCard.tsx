@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { StampHeart } from './StampHeart';
 import { StampKey } from './StampKey';
 import { Postmark } from './Postmark';
@@ -23,6 +23,11 @@ interface PostCardProps {
    * scrapbook landing page) instead of filling the whole screen.
    */
   scale?: number;
+  /**
+   * With `scale`: 'tall' draws a longer card that holds the whole letter;
+   * 'scroll' keeps the usual card and scrolls the body along as it types.
+   */
+  fit?: 'tall' | 'scroll';
 }
 
 /** Typing order: each line starts once the previous one has finished. */
@@ -37,12 +42,52 @@ export default function PostCard({
   date = '12/05',
   id,
   scale,
+  fit = 'tall',
 }: PostCardProps) {
   const [phase, setPhase] = useState<number>(Phase.To);
   const advanceTo = (next: Phase) => () => setPhase((p) => Math.max(p, next));
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const scrolls = scale !== undefined && fit === 'scroll';
+
+  // In a scrolling body, keep the line being typed in view, unless the reader
+  // has scrolled back up to reread something.
+  useEffect(() => {
+    const body = bodyRef.current;
+    if (!scrolls || !body || phase !== Phase.Body) return;
+    let raf = 0;
+    let lastSet = -1;
+    let userMoved = false;
+    const onScroll = () => {
+      if (Math.abs(body.scrollTop - lastSet) > 4) userMoved = true;
+    };
+    body.addEventListener('scroll', onScroll, { passive: true });
+    const follow = () => {
+      raf = requestAnimationFrame(follow);
+      if (userMoved) return;
+      const cursor = body.querySelector<HTMLElement>('[data-typing-rest]');
+      if (!cursor) return;
+      const target = Math.max(0, cursor.offsetTop - body.offsetTop - body.clientHeight * 0.62);
+      if (target > body.scrollTop + 1) {
+        body.scrollTop = target;
+        lastSet = body.scrollTop;
+      }
+    };
+    raf = requestAnimationFrame(follow);
+    return () => {
+      cancelAnimationFrame(raf);
+      body.removeEventListener('scroll', onScroll);
+    };
+  }, [scrolls, phase]);
 
   return (
-    <div id={id} className={scale === undefined ? styles.page : styles.embedded}>
+    <div
+      id={id}
+      className={
+        scale === undefined
+          ? styles.page
+          : `${styles.embedded} ${fit === 'tall' ? styles.tall : styles.scroll}`
+      }
+    >
       {/* wiggly-box mask applied here — this is the scalloped card */}
       <div
         className={styles.card}
@@ -100,7 +145,7 @@ export default function PostCard({
           </p>
 
           {/* SECTION 4 — Body */}
-          <div className={styles.body}>
+          <div ref={bodyRef} className={styles.body}>
             <TypingText
               text={bodyText}
               shouldStart={phase >= Phase.Body}

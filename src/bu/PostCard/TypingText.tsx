@@ -62,7 +62,11 @@ export default function TypingText({
   return (
     <span className={className}>
       {text.slice(0, shownLength)}
-      <span style={{ visibility: 'hidden', userSelect: 'none' }} aria-hidden="true">
+      <span
+        style={{ visibility: 'hidden', userSelect: 'none' }}
+        aria-hidden="true"
+        data-typing-rest=""
+      >
         {text.slice(shownLength)}
       </span>
     </span>

@@ -397,7 +397,7 @@ svg[data-draw] path {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  padding-bottom: 9%;
+  padding-bottom: 6%;
 }
 
 .envText {
@@ -428,7 +428,7 @@ svg[data-draw] path {
   left: 0;
   right: 0;
   top: 0;
-  height: 44%;
+  height: 34%;
   z-index: 3;
   background: #f4ede3;
   clip-path: polygon(0 0, 100% 0, 50% 100%);

@@ -23,6 +23,36 @@
   font-family: "Dancing Script", cursive;
 }
 
+/* A longer card that holds the whole letter. Sizes stay multiples of the
+   44px scallop tile. */
+.embedded.tall .card {
+  --card-w: 528px;
+  --card-h: 1056px;
+  --card-w-num: 528;
+  --card-h-num: 1056;
+}
+
+.embedded.tall .body {
+  font-size: 18.5px;
+  line-height: 1.45;
+}
+
+/* The usual card, with the body scrolling along as it types. */
+.embedded.scroll .body {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 5%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 5%, #000 88%, transparent 100%);
+  padding: 4px 0 18px;
+}
+
+.embedded.scroll .body::-webkit-scrollbar {
+  display: none;
+}
+
 @supports (min-height: 100dvh) {
   .page {
     min-height: 100dvh;
