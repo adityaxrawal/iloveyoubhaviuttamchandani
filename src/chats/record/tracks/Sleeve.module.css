@@ -78,17 +78,6 @@
   line-height: 0.9;
 }
 
-/* A thin gold eleven-o'clock hand under the title. */
-.title::after {
-  content: "";
-  display: block;
-  width: 26%;
-  height: 1px;
-  margin: 0.32em auto 0;
-  background: var(--gold);
-  transform: rotate(-30deg);
-}
-
 .artists {
   margin: 1.4em 0 0;
   color: var(--cream);

@@ -29,7 +29,7 @@ export default function Outro({ almanac }: { almanac: Almanac }) {
   const step = Math.round(n * CHORD_STEP);
   const max = Math.max(...beads.map((d) => d.count));
 
-  const leadOpacity = useTransform(p, [0, 0.05, 0.22, 0.3], [0, 1, 1, 0]);
+  const leadOpacity = useTransform(p, [0, 0.05, 0.3, 0.4], [0, 1, 1, 0]);
   const wordsOpacity = useTransform(p, [0.74, 0.86], [0, 1]);
   const wordsScale = useTransform(p, [0.74, 0.86], [0.92, 1]);
   const endOpacity = useTransform(p, [0.9, 0.97], [0, 1]);
@@ -38,16 +38,19 @@ export default function Outro({ almanac }: { almanac: Almanac }) {
 
   const { canvasRef, redraw } = useCanvas((ctx, { width }) => {
     const v = p.get();
-    const spin = (1 - easeInOut(span(v, 0, 0.3))) * 1.4;
-    const m = easeInOut(span(v, 0.22, 0.5));
-    const s = span(v, 0.5, 0.8);
+    // The record slows to a stop, its groove unwinds into one ring, and the ring becomes a heart.
+    const spin = (1 - easeInOut(span(v, 0, 0.26))) * 1.4;
+    const unwind = easeInOut(span(v, 0.18, 0.4));
+    const m = easeInOut(span(v, 0.38, 0.54));
+    const s = span(v, 0.54, 0.8);
     const c = width / 2;
     const scale = c * 0.92;
     const at = (i: number) => {
       const g = groove[i];
-      const a = g.angle + spin;
-      const from = { x: Math.cos(a) * g.r, y: Math.sin(a) * g.r };
-      const q = lerpPoint(from, heart[i], m);
+      const ring = -Math.PI / 2 + (i / n) * Math.PI * 2;
+      const a = g.angle + spin + (ring - g.angle) * unwind;
+      const r = g.r + (0.82 - g.r) * unwind;
+      const q = lerpPoint({ x: Math.cos(a) * r, y: Math.sin(a) * r }, heart[i], m);
       return { x: c + q.x * scale, y: c + q.y * scale };
     };
 

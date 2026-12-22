@@ -11,17 +11,16 @@ import styles from "./Hidden.module.css";
 
 const DIGITS = Array.from({ length: 11 }, (_, i) => i % 10);
 
-/** One wheel of the counter. Like a real odometer, it only turns over when the wheel to its right rolls past 9. */
+/**
+ * One wheel of the counter. Like a real odometer, a wheel only turns over
+ * while every wheel to its right is rolling from 9 to 0.
+ */
 function Wheel({ value, place }: { value: MotionValue<number>; place: number }) {
   const y = useTransform(value, (v) => {
-    const at = v / 10 ** place;
-    const whole = Math.floor(at);
-    let turn = whole % 10;
-    if (place === 0) turn += at - whole;
-    else {
-      const below = (v % 10 ** place) / 10 ** place;
-      turn += Math.max(0, (below - 0.9) / 0.1);
-    }
+    const size = 10 ** place;
+    let turn = Math.floor(v / size) % 10;
+    if (place === 0) turn += v - Math.floor(v);
+    else turn += Math.max(0, (v % size) - (size - 1));
     return `${-turn}em`;
   });
   return (
@@ -64,7 +63,7 @@ export default function Hidden({ almanac }: { almanac: Almanac }) {
   const ref = useRef<HTMLElement>(null);
   const p = useSceneProgress(ref);
   const total = almanac.kisses.him + almanac.kisses.her;
-  const value = useTransform(p, (v) => Math.round(easeInOut(span(v, 0.1, 0.7)) * total));
+  const value = useTransform(p, (v) => easeInOut(span(v, 0.1, 0.7)) * total);
   const tailOpacity = useTransform(p, [0.72, 0.84], [0, 1]);
   const tailY = useTransform(p, [0.72, 0.84], [20, 0]);
   const places = String(total).length;
@@ -90,7 +89,7 @@ export default function Hidden({ almanac }: { almanac: Almanac }) {
             {Array.from({ length: places }, (_, i) => places - 1 - i).map((place) => (
               <span key={place} className={styles.place}>
                 <Wheel value={value} place={place} />
-                {place === 3 && <span className={styles.comma}>,</span>}
+                {(place === 3 || place === 5) && <span className={styles.comma}>,</span>}
               </span>
             ))}
           </p>

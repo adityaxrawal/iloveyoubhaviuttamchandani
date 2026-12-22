@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
-import { AnimatePresence, motion, useMotionValueEvent } from "motion/react";
+import { motion, useMotionValueEvent } from "motion/react";
 import type { Almanac } from "../data";
 import { formatCount, longDate, shortDate } from "../data";
 import { useCanvas } from "../useCanvas";
@@ -29,8 +29,9 @@ export default function NoSkips({ almanac }: { almanac: Almanac }) {
     return out;
   }, [days]);
 
-  const [at, setAt] = useState(n - 1);
   const head = () => span(p.get(), 0.08, 0.9);
+  const dayAt = () => Math.min(n - 1, Math.floor(head() * n));
+  const [at, setAt] = useState(dayAt);
 
   const { canvasRef, redraw } = useCanvas((ctx, { width, height }) => {
     const mid = height * 0.44;
@@ -80,11 +81,12 @@ export default function NoSkips({ almanac }: { almanac: Almanac }) {
 
   useMotionValueEvent(p, "change", () => {
     redraw();
-    setAt(Math.min(n - 1, Math.floor(head() * n)));
+    setAt(dayAt());
   });
 
   const run = runs[at];
   const skipped = days[at].count === 0;
+  const atEnd = run >= almanac.streak.length - 1;
 
   return (
     <section
@@ -118,20 +120,20 @@ export default function NoSkips({ almanac }: { almanac: Almanac }) {
           aria-label={`Every day from ${longDate(almanac.startDate)} to ${longDate(almanac.endDate)}. The longest run without a missed day is ${almanac.streak.length} days, from ${longDate(almanac.streak.start)}.`}
         />
 
-        <AnimatePresence mode="wait">
+        <motion.p
+          className={`${page.lede} ${styles.caption}`}
+          animate={{ opacity: skipped || atEnd ? 1 : 0 }}
+          transition={{ duration: 0.4 }}
+        >
           {skipped ? (
-            <motion.p key="skip" className={`${page.lede} ${styles.caption}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-              A skip. The only ones all year.
-            </motion.p>
-          ) : run >= almanac.streak.length - 1 ? (
-            <motion.p key="end" className={`${page.lede} ${styles.caption}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            "A skip. The only ones all year."
+          ) : (
+            <>
               Since {longDate(almanac.streak.start)}, not a single day without us.{" "}
               <strong>{formatCount(almanac.streak.length)} and counting.</strong>
-            </motion.p>
-          ) : (
-            <motion.p key="none" className={`${page.lede} ${styles.caption}`} initial={{ opacity: 0 }} animate={{ opacity: 0 }} />
+            </>
           )}
-        </AnimatePresence>
+        </motion.p>
       </div>
     </section>
   );

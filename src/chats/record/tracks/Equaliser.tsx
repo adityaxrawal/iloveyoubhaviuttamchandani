@@ -28,7 +28,7 @@ export default function Equaliser({ almanac }: { almanac: Almanac }) {
 
   const { canvasRef, redraw } = useCanvas((ctx, { width }) => {
     const c = width / 2;
-    const R = width / 2 - 26;
+    const R = width / 2 - 34;
     const r0 = R * 0.34;
     const reveal = span(p.get(), 0.06, 0.62) * 24;
     const levels = player.levels();
@@ -52,7 +52,7 @@ export default function Equaliser({ almanac }: { almanac: Almanac }) {
           const top = isOn && s === on - 1;
           ctx.fillStyle = isOn
             ? `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${top ? 1 : 0.55 + (s / SEGMENTS) * 0.4})`
-            : "rgba(243, 230, 211, 0.06)";
+            : "rgba(243, 230, 211, 0.045)";
           ctx.shadowColor = top ? `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.9)` : "transparent";
           ctx.shadowBlur = top ? 10 : 0;
           ctx.beginPath();
@@ -68,12 +68,13 @@ export default function Equaliser({ almanac }: { almanac: Almanac }) {
     // Hour marks round the outside.
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    for (const hour of [0, 6, 12, 18, almanac.peakHour]) {
+    for (const hour of [6, 12, 18, almanac.peakHour]) {
       const a = ((hour + (hour === almanac.peakHour ? 0.5 : 0)) / 24) * Math.PI * 2 - Math.PI / 2;
       const peak = hour === almanac.peakHour;
       ctx.font = `${peak ? 700 : 600} ${peak ? 13 : 11}px Syne, system-ui, sans-serif`;
       ctx.fillStyle = peak ? "#f1cf8e" : "rgba(243, 230, 211, 0.5)";
-      ctx.fillText(hourLabel(hour), c + Math.cos(a) * (R + 15), c + Math.sin(a) * (R + 15));
+      const out = R + (hour % 12 === 6 ? 22 : 15);
+      ctx.fillText(hourLabel(hour), c + Math.cos(a) * out, c + Math.sin(a) * out);
     }
   });
 
@@ -100,8 +101,7 @@ export default function Equaliser({ almanac }: { almanac: Almanac }) {
             {hourLabel(almanac.peakHour)}
           </h2>
           <p className={page.lede}>
-            <strong>{Math.round(almanac.lateShare * 100)}%</strong> of everything we said, we said between 10 PM and
-            2 AM.
+            <strong>{Math.round(almanac.lateShare * 100)}%</strong> of everything we said, we said between 10&nbsp;PM and 2&nbsp;AM.
           </p>
           <p className={styles.key}>
             <span className={page.her}>&#9632; Bhavi</span>

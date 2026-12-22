@@ -68,7 +68,7 @@ export default function Words({ almanac }: { almanac: Almanac }) {
   const ref = useRef<HTMLElement>(null);
   const narrow = useNarrow();
   const p = useSceneProgress(ref);
-  const lineHeight = narrow ? 8.5 : 12;
+  const lineHeight = narrow ? 9 : 14;
   const y = useTransform(p, (v) => {
     const at = span(v, START, END) * LYRICS.length - 0.5;
     return `${-Math.min(LYRICS.length - 1, Math.max(0, at)) * lineHeight}rem`;
