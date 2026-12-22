@@ -261,12 +261,6 @@ const PIECES: PieceSpec[] = [
     render: () => <SpeechBubble>we should kiss.</SpeechBubble>,
   },
   {
-    id: "kiss-right",
-    desk: { x: 1266, y: 312, w: 72, r: 18 },
-    depth: 0.9,
-    render: () => <Kiss id="right" tone="#c62a45" />,
-  },
-  {
     id: "crayon",
     desk: { x: 1166, y: 718, w: 196, r: -4 },
     depth: 1,
@@ -290,7 +284,7 @@ const PIECES: PieceSpec[] = [
   },
   {
     id: "note-right",
-    desk: { x: 1100, y: 868, w: 150, r: 5 },
+    desk: { x: 1112, y: 866, w: 146, r: 5 },
     depth: 0.9,
     render: () => (
       <TornNote seed={11}>
@@ -604,7 +598,7 @@ function ScrapbookPage({ skipIntro, onReplay }: { skipIntro: boolean; onReplay: 
               </button>
             ) : (
               <p className={s.hint} data-hidden={moved ? "true" : undefined}>
-                psst… tap the photos, open the little envelope, move anything around ♡
+                psst… tap the photos, move things around ♡
               </p>
             )}
           </>
