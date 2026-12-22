@@ -104,32 +104,40 @@ export function HeartNote() {
 
 /** Two stick figures holding hands inside a crayon heart. */
 export function CrayonCouple() {
-  const W = 200;
   return (
     <div className={s.crayonCouple}>
       <Ink
-        id="crayon-couple"
-        box={`0 0 ${W} 186`}
+        id="crayon-couple-heart"
+        box="0 0 200 186"
         pen={CRAYON}
         draw
         parts={[
           { d: heartPath(100, 96, 188, 174) },
           { d: heartPath(100, 96, 176, 162), strokeWidth: 2, seed: 41, opacity: 0.55 },
+        ]}
+      />
+      <Ink
+        id="crayon-couple-people"
+        box="0 0 200 186"
+        pen={{ ...PEN, wobble: 1.6, bowing: 0.6, strokeWidth: 2.6 }}
+        draw
+        parts={[
           /* him */
-          { circle: [74, 80, 26], strokeWidth: 2.4 },
-          { d: "M74 93 74 128", strokeWidth: 2.4 },
-          { d: "M74 128 64 150M74 128 84 150", strokeWidth: 2.4 },
-          { d: "M74 103 58 116M74 103 100 112", strokeWidth: 2.4 },
+          { circle: [76, 76, 24] },
+          { d: "M76 88 76 124" },
+          { d: "M76 124 66 148M76 124 86 148" },
+          { d: "M76 100 60 112M76 100 100 110" },
           /* her, with a skirt */
-          { circle: [126, 80, 26], strokeWidth: 2.4 },
-          { d: "M126 93 116 128 136 128Z", strokeWidth: 2.4 },
-          { d: "M120 128 118 150M132 128 134 150", strokeWidth: 2.4 },
-          { d: "M124 103 100 112M127 103 142 116", strokeWidth: 2.4 },
-          /* smiles */
-          { d: "M67 83c3 4 10 4 13 0M119 83c3 4 10 4 13 0", strokeWidth: 1.6, wobble: 1.5 },
+          { circle: [124, 76, 24] },
+          { d: "M124 88 112 126 136 126Z" },
+          { d: "M119 126 117 148M129 126 131 148" },
+          { d: "M122 100 100 110M126 100 140 112" },
+          /* smiles and her hair */
+          { d: "M70 79c3 3 9 3 12 0M118 79c3 3 9 3 12 0", strokeWidth: 1.8, wobble: 0.8 },
+          { d: "M112 72c-2 8 0 16 4 20M136 72c2 8 0 16-4 20", strokeWidth: 2, wobble: 1 },
           /* hearts above */
-          { d: heartPath(100, 46, 18), strokeWidth: 2 },
-          { d: heartPath(116, 34, 11), strokeWidth: 1.6, seed: 77 },
+          { d: heartPath(100, 44, 18), fill: "currentColor", fillStyle: "solid" },
+          { d: heartPath(117, 31, 10), fill: "currentColor", fillStyle: "solid", seed: 77 },
         ]}
       />
     </div>

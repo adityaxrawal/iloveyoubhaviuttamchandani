@@ -156,13 +156,13 @@ const PIECES: PieceSpec[] = [
   },
   {
     id: "clipping",
-    desk: { x: 92, y: 13, w: 13, r: -4 },
+    desk: { x: 90.5, y: 17, w: 12.5, r: -4 },
     depth: 1,
     render: () => <NewsClipping />,
   },
   {
     id: "polaroid-2",
-    desk: { x: 91, y: 42, w: 13, r: 6 },
+    desk: { x: 90.5, y: 46, w: 12.5, r: 6 },
     depth: 1.3,
     render: () => (
       <Polaroid src="/anniversary/photo-2.jpg" alt="Us, smiling by the lake" caption="my favourite view" tape="mint" tapeAngle={5} />
@@ -182,7 +182,7 @@ const PIECES: PieceSpec[] = [
   },
   {
     id: "envelope",
-    desk: { x: 92.5, y: 73, w: 13, r: -7 },
+    desk: { x: 90, y: 72, w: 13, r: -7 },
     phone: { x: 82, y: 94, w: 30, r: -8 },
     depth: 1.5,
     z: 7,
@@ -198,13 +198,13 @@ const PIECES: PieceSpec[] = [
   },
   {
     id: "tulips",
-    desk: { x: 96, y: 92, w: 8, r: -10 },
+    desk: { x: 94.5, y: 88, w: 7, r: -10 },
     depth: 0.8,
     render: () => <Tulips />,
   },
   {
     id: "kiss-right",
-    desk: { x: 97.5, y: 28, w: 5, r: 22 },
+    desk: { x: 97, y: 33, w: 4.5, r: 22 },
     depth: 0.9,
     render: () => <Kiss tone="#d23a55" />,
   },
@@ -432,6 +432,8 @@ export default function Scrapbook() {
         animate={{ opacity: scale ? 1 : 0, y: 0, rotate: -1 }}
         transition={{ type: "spring", stiffness: 120, damping: 16 }}
       >
+        <div className={s.letterBacking} aria-hidden="true" />
+        <div className={s.letterBacking2} aria-hidden="true" />
         <Tape tone="red" style={{ "--tape-r": "-4deg", left: "8%", top: "-1.2%" } as CSSProperties} />
         <Tape tone="pink" style={{ "--tape-r": "6deg", right: "6%", top: "-0.6%", left: "auto" } as CSSProperties} />
         <Tape tone="kraft" style={{ "--tape-r": "-3deg", left: "40%", top: "auto", bottom: "-1.4%" } as CSSProperties} />

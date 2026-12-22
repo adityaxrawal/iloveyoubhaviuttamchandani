@@ -9,7 +9,7 @@
   --red-deep: #6e0b18;
   --red-soft: #d23a55;
   --blush: #f4c7cf;
-  --paper: #f8f0e3;
+  --paper: #f3e6d2;
   --paper-2: #fffaf3;
   --kraft: #c9a27a;
   --pen: #241a1b;
@@ -176,6 +176,27 @@ svg[data-draw] path {
 .letter > .tape {
   z-index: 2;
   width: 22%;
+}
+
+/* coloured paper layered behind the letter, so it lifts off the page */
+.letterBacking,
+.letterBacking2 {
+  position: absolute;
+  inset: 2.5% 3%;
+  z-index: -1;
+  border-radius: 3px;
+}
+
+.letterBacking {
+  background: var(--red);
+  transform: rotate(3.2deg) translate(2%, 1%);
+  clip-path: polygon(0 1%, 6% 0, 14% 1.2%, 30% 0.2%, 52% 1%, 74% 0, 100% 0.8%, 99.2% 20%, 100% 46%, 99% 70%, 100% 100%, 70% 99.2%, 44% 100%, 20% 99%, 0 100%, 0.8% 72%, 0 40%, 1% 18%);
+  box-shadow: 0 10px 30px rgba(110, 11, 24, 0.25);
+}
+
+.letterBacking2 {
+  background: repeating-linear-gradient(-45deg, #f4c7cf 0 8px, #f8d7dd 8px 16px);
+  transform: rotate(-2.4deg) translate(-2.5%, 0.5%);
 }
 
 /* ------------------------------------------------------------------
@@ -348,9 +369,16 @@ svg[data-draw] path {
   color: var(--red);
 }
 
+.crayonCouple {
+  position: relative;
+  aspect-ratio: 200 / 186;
+}
+
 .crayonCouple svg {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  display: block;
+  height: 100%;
 }
 
 .envelope {
@@ -367,8 +395,9 @@ svg[data-draw] path {
   border-image: repeating-linear-gradient(-45deg, #ab1223 0 10px, #fffdf9 10px 16px, #23407a 16px 26px, #fffdf9 26px 32px) 12;
   border-radius: 2px;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
+  padding-bottom: 9%;
 }
 
 .envText {
@@ -399,7 +428,7 @@ svg[data-draw] path {
   left: 0;
   right: 0;
   top: 0;
-  height: 56%;
+  height: 44%;
   z-index: 3;
   background: #f4ede3;
   clip-path: polygon(0 0, 100% 0, 50% 100%);
@@ -526,12 +555,12 @@ svg[data-draw] path {
 
 .cardWords {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 31%;
+  left: 20%;
+  right: 20%;
+  top: 33%;
   margin: 0;
   font-family: "Permanent Marker", cursive;
-  font-size: calc(1.55 * var(--u));
+  font-size: calc(1.05 * var(--u));
   line-height: 0.95;
   text-align: center;
   color: var(--paper-2);
@@ -539,7 +568,7 @@ svg[data-draw] path {
 }
 
 .cardWords span {
-  font-size: 1.35em;
+  font-size: 1.6em;
 }
 
 .cardFoot {
@@ -1030,7 +1059,7 @@ svg[data-draw] path {
   }
 
   .cardWords {
-    font-size: calc(3 * var(--u));
+    font-size: calc(2.1 * var(--u));
   }
 
   .cardFoot {
