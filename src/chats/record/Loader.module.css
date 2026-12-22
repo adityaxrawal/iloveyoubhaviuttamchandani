@@ -19,6 +19,25 @@
   filter: drop-shadow(0 24px 40px rgba(30, 0, 6, 0.55));
 }
 
+/* The record turns at 33⅓, about one turn every 1.8 seconds. */
+.spin {
+  transform-box: view-box;
+  transform-origin: 130px 130px;
+  animation: spin 1.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
+  }
+}
+
 .track {
   fill: none;
   stroke: rgba(217, 168, 91, 0.18);

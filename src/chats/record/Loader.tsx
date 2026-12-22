@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { motion, useMotionValueEvent, useReducedMotion, useSpring, useTransform } from "motion/react";
+import { motion, useMotionValueEvent, useSpring } from "motion/react";
 import page from "./record.module.css";
 import styles from "./Loader.module.css";
 
@@ -13,9 +13,9 @@ const GROOVES = Array.from({ length: 13 }, (_, i) => 46 + i * 4);
  * the arm lifts and the record steps aside for the sleeve.
  */
 export default function Loader({ loaded, ready, onDone }: { loaded: number; ready: boolean; onDone: () => void }) {
-  const reduce = useReducedMotion();
   const progress = useSpring(0, { stiffness: 60, damping: 20, restDelta: 0.0005 });
-  const [percent, setPercent] = useState(0);
+  const [shown, setShown] = useState(0);
+  const percent = Math.round(shown * 100);
   const shownAt = useRef(performance.now());
   const doneRef = useRef(false);
 
@@ -24,7 +24,7 @@ export default function Loader({ loaded, ready, onDone }: { loaded: number; read
   }, [loaded, ready, progress]);
 
   useMotionValueEvent(progress, "change", (v) => {
-    setPercent(Math.round(v * 100));
+    setShown(v);
   });
 
   // Close once the song is here, the ring is full and the record has had its moment.
@@ -45,7 +45,7 @@ export default function Loader({ loaded, ready, onDone }: { loaded: number; read
   }, [ready, progress, onDone]);
 
   // Off the record at 0, on the outer groove once loading starts, near the label at 100%.
-  const armRotate = useTransform(progress, [0, 0.04, 1], [-14, 0, 15]);
+  const armAngle = shown < 0.04 ? -14 + (shown / 0.04) * 14 : ((shown - 0.04) / 0.96) * 15;
 
   return (
     <motion.div
@@ -87,16 +87,13 @@ export default function Loader({ loaded, ready, onDone }: { loaded: number; read
           cx="130"
           cy="130"
           r="122"
+          transform="rotate(-90 130 130)"
           className={styles.ring}
-          style={{ pathLength: progress, rotate: -90, transformOrigin: "130px 130px" }}
+          style={{ pathLength: progress }}
         />
 
         {/* The record, turning. */}
-        <motion.g
-          style={{ transformOrigin: "130px 130px" }}
-          animate={reduce ? undefined : { rotate: 360 }}
-          transition={{ duration: 1.8, ease: "linear", repeat: Infinity }}
-        >
+        <g className={styles.spin}>
           <circle cx="130" cy="130" r="104" fill="#121014" />
           {GROOVES.map((r) => (
             <circle key={r} cx="130" cy="130" r={r} className={styles.groove} />
@@ -112,10 +109,10 @@ export default function Loader({ loaded, ready, onDone }: { loaded: number; read
             Side A
           </text>
           <circle cx="130" cy="130" r="3" fill="#f3e6d3" />
-        </motion.g>
+        </g>
 
         {/* The tonearm, pivoting off the top right and creeping inward. */}
-        <motion.g style={{ rotate: armRotate, transformOrigin: "236px 26px" }}>
+        <g transform={`rotate(${armAngle} 236 26)`}>
           <circle cx="236" cy="26" r="15" fill="#2b2224" />
           <circle cx="236" cy="26" r="10" fill="url(#loader-metal)" />
           <path d="M236 26 L236 120 Q236 150 214 176" className={styles.armTube} />
@@ -124,7 +121,7 @@ export default function Loader({ loaded, ready, onDone }: { loaded: number; read
             <rect x="208" y="174" width="8" height="5" rx="1" fill="#d9a85b" />
           </g>
           <circle cx="236" cy="26" r="3.5" fill="#d9a85b" />
-        </motion.g>
+        </g>
       </motion.svg>
 
       <div className={styles.caption}>
