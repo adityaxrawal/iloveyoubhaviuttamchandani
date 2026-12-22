@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { StampHeart } from './StampHeart';
 import { StampKey } from './StampKey';
 import { Postmark } from './Postmark';
@@ -18,6 +18,11 @@ interface PostCardProps {
   salutation?: string;
   bodyText?: string;
   date?: string;
+  /**
+   * Set to draw the card at a fixed scale inside another layout (the
+   * scrapbook landing page) instead of filling the whole screen.
+   */
+  scale?: number;
 }
 
 /** Typing order: each line starts once the previous one has finished. */
@@ -31,14 +36,18 @@ export default function PostCard({
   bodyText = DEFAULT_BODY,
   date = '12/05',
   id,
+  scale,
 }: PostCardProps) {
   const [phase, setPhase] = useState<number>(Phase.To);
   const advanceTo = (next: Phase) => () => setPhase((p) => Math.max(p, next));
 
   return (
-    <div id={id} className={styles.page}>
+    <div id={id} className={scale === undefined ? styles.page : styles.embedded}>
       {/* wiggly-box mask applied here — this is the scalloped card */}
-      <div className={styles.card}>
+      <div
+        className={styles.card}
+        style={scale === undefined ? undefined : ({ '--scale': scale } as CSSProperties)}
+      >
         {/* Content lives inside a padded inner div so padding is
             independent of the mask geometry */}
         <div className={styles.cardContent}>

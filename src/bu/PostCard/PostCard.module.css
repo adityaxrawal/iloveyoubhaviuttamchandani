@@ -15,6 +15,14 @@
   overflow-x: hidden;
 }
 
+/* Inside another layout: no full-screen box, the parent sets the scale. */
+.embedded {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Dancing Script", cursive;
+}
+
 @supports (min-height: 100dvh) {
   .page {
     min-height: 100dvh;
