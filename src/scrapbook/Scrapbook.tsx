@@ -145,8 +145,8 @@ const PIECES: PieceSpec[] = [
     tap: "flip",
     render: ({ flipped }) => (
       <Polaroid
-        src="/anniversary/photo-1.jpg"
-        alt="Us, close together"
+        src="/scrapbook/illustrations/polaroid-1.jpg"
+        alt="An illustration of a couple, cheek to cheek"
         caption="you & me ♡"
         tapeAngle={-7}
         scribble
@@ -166,7 +166,9 @@ const PIECES: PieceSpec[] = [
     depth: 1.1,
     z: 3,
     render: () => (
-      <PhotoStrip srcs={["/anniversary/film-1.jpg", "/anniversary/film-2.jpg", "/anniversary/film-3.jpg"]} />
+      <PhotoStrip
+        srcs={["strip-1", "strip-2", "strip-3"].map((n) => `/scrapbook/illustrations/${n}.jpg`)}
+      />
     ),
   },
   {
@@ -231,8 +233,8 @@ const PIECES: PieceSpec[] = [
     tap: "flip",
     render: ({ flipped }) => (
       <Polaroid
-        src="/anniversary/photo-2.jpg"
-        alt="Us, smiling by the lake"
+        src="/scrapbook/illustrations/polaroid-2.jpg"
+        alt="An illustration of a couple in a big hug"
         caption="my favourite view"
         tape="mint"
         tapeAngle={4}
@@ -327,7 +329,7 @@ const PIECES: PieceSpec[] = [
     desk: { x: 57, y: 50, w: 136, r: -10 },
     depth: 0.9,
     flat: true,
-    render: () => <CameraSticker src="/anniversary/sunset.jpg" alt="A sunset we watched" />,
+    render: () => <CameraSticker src="/scrapbook/illustrations/camera.jpg" alt="An illustration of a couple, a kiss at the laptop" />,
   },
   {
     id: "soulmate",
