@@ -3,8 +3,7 @@ import t from "./stickers.module.css";
 
 /*
  * Paper stickers stuck on the page. Most are cut from the sticker sheet
- * Aditya shared; the felted hearts and the hug couple sit beside them
- * (see public/scrapbook/art/CREDITS.md).
+ * Aditya shared (see public/scrapbook/art/CREDITS.md).
  */
 
 export type StickerName =
@@ -13,19 +12,31 @@ export type StickerName =
   | "my-man"
   | "soulmate"
   | "stars-scars"
-  | "stick-couple"
   | "sunflowers"
   | "sunshine"
   | "teddy-photo"
   | "truly-love"
   | "you-are-loved"
-  | "love-envelope"
-  | "hug-couple";
+  | "love-envelope";
 
-const ART: readonly string[] = ["hug-couple"];
+const srcOf = (name: StickerName) => `/scrapbook/sheet/${name}.png`;
 
-const srcOf = (name: StickerName) =>
-  ART.includes(name) ? `/scrapbook/art/${name}.png` : `/scrapbook/sheet/${name}.png`;
+/** A slip of paper with a few handwritten words, stuck by a piece. */
+export function PaperTag({
+  children,
+  side = "bottom",
+  tilt = -4,
+}: {
+  children: ReactNode;
+  side?: "bottom" | "top";
+  tilt?: number;
+}) {
+  return (
+    <p className={t.tag} data-side={side} style={{ "--tilt": `${tilt}deg` } as CSSProperties}>
+      {children}
+    </p>
+  );
+}
 
 export function Sticker({
   name,
@@ -43,9 +54,9 @@ export function Sticker({
     <div className={t.sticker}>
       <img src={srcOf(name)} alt="" draggable={false} className={t.art} />
       {tag && (
-        <p className={t.tag} data-side={tagSide} style={{ "--tilt": `${tagTilt}deg` } as CSSProperties}>
+        <PaperTag side={tagSide} tilt={tagTilt}>
           {tag}
-        </p>
+        </PaperTag>
       )}
     </div>
   );
@@ -70,9 +81,7 @@ export function HugLetterSticker({ open }: { open: boolean }) {
         <span>squeeze ♥</span>
       </div>
       <img src={srcOf("love-envelope")} alt="" draggable={false} className={t.art} />
-      <p className={t.tag} data-side="bottom" style={{ "--tilt": "-3deg" } as CSSProperties}>
-        open when you need a hug
-      </p>
+      <PaperTag tilt={-3}>open when you need a hug</PaperTag>
       <span className={t.hugTap}>{open ? "tap to close" : "tap me"}</span>
     </div>
   );

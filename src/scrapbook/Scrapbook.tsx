@@ -18,6 +18,7 @@ import {
 import PostCard from "../bu/PostCard/PostCard";
 import { Newsprint, PaperSheet, TitleLettering } from "./collage";
 import { CameraSticker, HugLetterSticker, Sticker } from "./stickers";
+import { PrintStack } from "./prints";
 import {
   Kiss,
   PhotoStrip,
@@ -68,9 +69,15 @@ const CUES: { key: Moment; phrase: string }[] = [
 const CUE_ENDS = CUES.map((c) => ({ key: c.key, at: LETTER.indexOf(c.phrase) + c.phrase.length }));
 const HIGHLIGHTS = CUES.filter((c) => c.key !== "end").map((c) => c.phrase).concat("I love you, Bhavi.");
 
+/* The couple illustrations Aditya picked, as two stacks of prints. */
+const COUPLE_TALL = ["laptop", "lap-hug", "forehead", "shoulder"].map((n) => `/scrapbook/art/couple-${n}.jpg`);
+const COUPLE_SQUARE = ["cheek", "squeeze", "sweater"].map((n) => `/scrapbook/art/couple-${n}.jpg`);
+
 interface Ctx {
   envelopeOpen: boolean;
   flipped: ReadonlySet<string>;
+  /** How many times each stack of prints has been tapped. */
+  decks: Readonly<Record<string, number>>;
   moments: ReadonlySet<Moment>;
 }
 
@@ -113,7 +120,7 @@ interface PieceSpec {
   fixed?: boolean;
   /** Drawn on the page in pen: no paper shadow under it. */
   flat?: boolean;
-  tap?: "envelope" | "flip";
+  tap?: "envelope" | "flip" | "next";
   render: (ctx: Ctx) => ReactNode;
 }
 
@@ -177,12 +184,15 @@ const PIECES: PieceSpec[] = [
     render: () => <Sticker name="my-man" />,
   },
   {
-    id: "cupid-string",
-    desk: { x: 64, y: 500, w: 128, r: -5 },
+    id: "couple-prints",
+    desk: { x: 66, y: 496, w: 124, r: -5 },
     depth: 0.9,
     z: 4,
     flat: true,
-    render: () => <Sticker name="hug-couple" tag={<>tied to you since past lives</>} tagTilt={-4} />,
+    tap: "next",
+    render: ({ decks }) => (
+      <PrintStack srcs={COUPLE_TALL} top={decks["couple-prints"] ?? 0} tag={<>tied to you since past lives</>} />
+    ),
   },
   {
     id: "house",
@@ -337,11 +347,14 @@ const PIECES: PieceSpec[] = [
     render: () => <Sticker name="soulmate" />,
   },
   {
-    id: "stick-couple",
-    desk: { x: 68, y: 674, w: 84, r: 4 },
+    id: "couple-squares",
+    desk: { x: 74, y: 694, w: 104, r: 5 },
     depth: 0.8,
     flat: true,
-    render: () => <Sticker name="stick-couple" />,
+    tap: "next",
+    render: ({ decks }) => (
+      <PrintStack srcs={COUPLE_SQUARE} top={decks["couple-squares"] ?? 0} ratio="1 / 1" tape="mint" tapeAngle={4} />
+    ),
   },
   {
     id: "squiggle",
@@ -493,6 +506,7 @@ function ScrapbookPage({ skipIntro, onReplay }: { skipIntro: boolean; onReplay: 
   const [opened, setOpened] = useState(skipIntro);
   const [envelopeOpen, setEnvelopeOpen] = useState(false);
   const [flipped, setFlipped] = useState<ReadonlySet<string>>(new Set());
+  const [decks, setDecks] = useState<Readonly<Record<string, number>>>({});
   const [moments, setMoments] = useState<ReadonlySet<Moment>>(new Set());
   const [pulse, setPulse] = useState(0);
   const [shake, setShake] = useState(false);
@@ -554,7 +568,7 @@ function ScrapbookPage({ skipIntro, onReplay }: { skipIntro: boolean; onReplay: 
     };
   }, [mx, my, reduce]);
 
-  const ctx: Ctx = { envelopeOpen, flipped, moments };
+  const ctx: Ctx = { envelopeOpen, flipped, decks, moments };
   const done = moments.has("end");
 
   return (
@@ -595,7 +609,9 @@ function ScrapbookPage({ skipIntro, onReplay }: { skipIntro: boolean; onReplay: 
                     ? () => setEnvelopeOpen((o) => !o)
                     : spec.tap === "flip"
                       ? () => toggleFlip(spec.id)
-                      : undefined
+                      : spec.tap === "next"
+                        ? () => setDecks((d) => ({ ...d, [spec.id]: (d[spec.id] ?? 0) + 1 }))
+                        : undefined
                 }
               >
                 {spec.render(ctx)}
