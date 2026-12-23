@@ -95,3 +95,8 @@
     animation: none;
   }
 }
+
+/* the handwritten tag stays on top of the prints */
+.stack > p {
+  z-index: 25;
+}
