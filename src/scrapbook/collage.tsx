@@ -134,7 +134,7 @@ export function Newsprint() {
 
         <div className={c.newsCols}>
           <figure className={c.newsPhoto}>
-            <img src="/anniversary/film-2.jpg" alt="" draggable={false} />
+            <img src="/scrapbook/illustrations/news.jpg" alt="" draggable={false} />
             <figcaption>The couple, pictured, refusing to stop smiling.</figcaption>
           </figure>
           <p>
