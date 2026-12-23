@@ -1,0 +1,1376 @@
+/* ==================================================================
+   Our little scrapbook: the landing page.
+   One screen, no scrolling. Cream paper, #AB1223 ink, real-looking
+   cut-outs. Sizes inside a piece are in cqw of that piece, so each
+   piece looks the same at any size.
+   ================================================================== */
+
+.board {
+  --red: #ab1223;
+  --red-deep: #6e0b18;
+  --red-soft: #d23a55;
+  --blush: #f6cdd5;
+  --paper: #f2e5d0;
+  --card: #fffaf2;
+  --pen: #231819;
+  --gold: #c39432;
+  /* the anniversary doodles read these */
+  --ink-red: var(--red);
+  --red-bright: var(--red-soft);
+  --gold-light: #e7c879;
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 55% 50% at 50% 48%, rgba(171, 18, 35, 0.07), transparent 70%),
+    radial-gradient(ellipse 125% 100% at 50% 50%, transparent 58%, rgba(95, 52, 24, 0.2) 100%),
+    var(--paper);
+  color: var(--pen);
+  font-family: "Gochi Hand", "Caveat", cursive;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* dotted journal grid */
+.grid {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(171, 18, 35, 0.15) 1px, transparent 1.4px);
+  background-size: 24px 24px;
+  background-position: 12px 12px;
+  pointer-events: none;
+}
+
+/* paper grain over the whole page */
+.board::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  /* plain alpha, not a blend mode: a blended layer over the whole page
+     makes phones redo the page for every letter typed */
+  opacity: 0.12;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.32 0 0 0 0 0.2 0 0 0 0.5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* the design stage: 1600 x 900, scaled to fit */
+.stage {
+  position: relative;
+  z-index: 2;
+  /* a little margin all round, so nothing at the edges is cut off by the
+     browser's window, on a 14-inch laptop as much as a big monitor */
+  width: min(94vw, calc(94vh * 16 / 9));
+  width: min(94vw, calc(94dvh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  container-type: size;
+}
+
+/* ------------------------------------------------------------------
+   Pieces: placed by centre, then parallax > drag handle > tilt > sway
+   ------------------------------------------------------------------ */
+
+.piece {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: calc(var(--w) * 1cqw);
+  z-index: var(--z);
+  transform: translate(-50%, -50%);
+  container-type: inline-size;
+}
+
+.parallax,
+.handle,
+.tilt {
+  width: 100%;
+}
+
+.handle {
+  cursor: grab;
+  touch-action: none;
+}
+
+.handle:active {
+  cursor: grabbing;
+}
+
+.piece[data-tappable] .handle {
+  cursor: pointer;
+}
+
+.piece[data-fixed] .handle {
+  cursor: default;
+  pointer-events: none;
+}
+
+.tilt {
+  transform: rotate(var(--r));
+}
+
+/* resting on the page: a tight contact shadow and a soft one */
+.sway {
+  will-change: transform;
+  animation: sway var(--sway-dur) ease-in-out var(--sway-delay) infinite alternate;
+  transform-origin: 50% 8%;
+  filter: drop-shadow(0 1px 1px rgba(50, 25, 15, 0.22)) drop-shadow(0 6px 10px rgba(50, 25, 15, 0.14));
+  transition: filter 0.25s ease;
+}
+
+.piece[data-fixed] .sway,
+.piece[data-flat] .sway {
+  filter: none;
+}
+
+/* picked up: the shadow grows and softens */
+.handle:active .sway {
+  filter: drop-shadow(0 4px 4px rgba(50, 25, 15, 0.18)) drop-shadow(0 22px 26px rgba(50, 25, 15, 0.22));
+}
+
+@keyframes sway {
+  from {
+    transform: rotate(-0.9deg);
+  }
+  to {
+    transform: rotate(0.9deg) translateY(-2px);
+  }
+}
+
+/* strokes that draw themselves in */
+svg[data-draw] path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 1.4s cubic-bezier(0.55, 0.1, 0.35, 1) forwards;
+  animation-delay: calc(1.6s + var(--i) * 0.07s);
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.board[data-reduce] .sway,
+.board[data-reduce] .floaters,
+.board[data-reduce] .pennant,
+.board[data-reduce] .glint,
+.board[data-reduce] .discoTiles,
+.board[data-reduce] .balloon,
+.board[data-reduce] .envTap {
+  animation: none !important;
+}
+
+.board[data-reduce] svg[data-draw] path {
+  animation: none;
+  stroke-dashoffset: 0;
+}
+
+/* paper texture on any paper piece */
+.paperGrain {
+  position: relative;
+}
+
+.paperGrain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.3;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.42 0 0 0 0 0.32 0 0 0 0.35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.red {
+  color: var(--red);
+}
+
+/* ------------------------------------------------------------------
+   The letter in the middle
+   ------------------------------------------------------------------ */
+
+.letterLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.letter {
+  position: relative;
+  pointer-events: auto;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.letter > .tape {
+  width: 22%;
+  height: 4.2%;
+  max-height: 34px;
+}
+
+/* coloured paper layered behind the letter */
+.letterBacking,
+.letterBacking2 {
+  position: absolute;
+  inset: 2.5% 3%;
+  z-index: -1;
+  border-radius: 2px;
+}
+
+.letterBacking {
+  background: var(--red);
+  transform: rotate(3deg) translate(2.4%, 0.8%);
+  box-shadow: 0 14px 34px rgba(110, 11, 24, 0.22);
+}
+
+.letterBacking2 {
+  background: repeating-linear-gradient(-45deg, #f2bccb 0 9px, #f8d6de 9px 18px);
+  transform: rotate(-2.2deg) translate(-2.6%, 0.4%);
+  box-shadow: 0 4px 10px rgba(50, 25, 15, 0.12);
+}
+
+/* ------------------------------------------------------------------
+   Washi tape: see-through, torn only at the two ends
+   ------------------------------------------------------------------ */
+
+.tape {
+  position: absolute;
+  top: -5%;
+  left: 50%;
+  z-index: 2;
+  width: 44%;
+  height: 13cqw;
+  max-height: 30px;
+  transform: translateX(-50%) rotate(var(--tape-r, -4deg));
+  opacity: 0.82;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.06);
+  clip-path: polygon(
+    3% 0, 97% 0, 100% 12%, 96% 26%, 99.5% 40%, 96.5% 55%, 100% 70%, 96% 84%, 98.5% 100%,
+    2% 100%, 0 86%, 3.5% 72%, 0.5% 58%, 4% 44%, 0 30%, 3% 16%
+  );
+}
+
+.tape::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.35), transparent 40%, rgba(0, 0, 0, 0.04));
+}
+
+.tape_pink {
+  background: repeating-linear-gradient(-45deg, rgba(240, 150, 172, 0.75) 0 6px, rgba(248, 196, 208, 0.75) 6px 12px);
+}
+
+.tape_kraft {
+  background-color: rgba(206, 172, 130, 0.85);
+  background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.12) 0 2px, transparent 2px 8px);
+}
+
+.tape_red {
+  background: repeating-linear-gradient(90deg, rgba(171, 18, 35, 0.8) 0 5px, rgba(205, 70, 90, 0.8) 5px 10px);
+}
+
+.tape_mint {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.9) 1.1px, transparent 1.5px) 0 0 / 8px 8px, rgba(178, 222, 200, 0.85);
+}
+
+.tape_clear {
+  background: rgba(255, 255, 255, 0.45);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4), 0 1px 1px rgba(0, 0, 0, 0.06);
+}
+
+/* ------------------------------------------------------------------
+   Photos
+   ------------------------------------------------------------------ */
+
+.photo {
+  position: relative;
+  overflow: hidden;
+  background: #222;
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* inner edge and a soft gloss across the print */
+.photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2), inset 0 0 14px rgba(0, 0, 0, 0.18);
+  background: linear-gradient(125deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.05) 30%, transparent 46%);
+  pointer-events: none;
+}
+
+.polaroid {
+  position: relative;
+  margin: 0;
+  perspective: 1200px;
+}
+
+.flipInner {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.8s cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+
+.polaroid[data-flipped] .flipInner {
+  transform: rotateY(180deg);
+}
+
+.polaroidFront,
+.polaroidBack {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: var(--card);
+  border-radius: 1.5%;
+}
+
+.polaroidFront {
+  padding: 6.5% 6.5% 0;
+}
+
+/* the back of the print: a note in pen on faint lines */
+.polaroidBack {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.4em;
+  padding: 12% 11%;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 calc(9cqw - 1px), rgba(120, 140, 190, 0.22) calc(9cqw - 1px) 9cqw),
+    #f8f2e6;
+  font-family: "Gochi Hand", cursive;
+  font-size: 9.2cqw;
+  line-height: 1.05;
+  color: var(--pen);
+  text-align: left;
+}
+
+.polaroidBack p {
+  margin: 0;
+}
+
+.polaroidBack .sign {
+  align-self: flex-end;
+  color: var(--red);
+  transform: rotate(-4deg);
+}
+
+.flipHint {
+  position: absolute;
+  left: 50%;
+  top: 101%;
+  transform: translateX(-50%) rotate(-2deg);
+  font-family: "Gochi Hand", cursive;
+  font-size: 7cqw;
+  white-space: nowrap;
+  color: var(--red);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.piece:hover .flipHint {
+  opacity: 0.8;
+}
+
+.polaroid .photo {
+  aspect-ratio: 1 / 1.02;
+}
+
+.polaroid .photo img {
+  filter: saturate(0.92) contrast(1.05) sepia(0.06);
+}
+
+.polaroid figcaption {
+  font-family: "Gochi Hand", cursive;
+  font-size: 10cqw;
+  line-height: 1;
+  color: var(--red);
+  text-align: center;
+  padding: 0.55em 0 0.6em;
+  transform: rotate(-2deg);
+}
+
+.strip {
+  margin: 0;
+  padding: 9% 9% 0;
+  background: #fdfcf9;
+  display: flex;
+  flex-direction: column;
+  gap: 5cqw;
+}
+
+.strip .photo {
+  aspect-ratio: 1.08;
+}
+
+.strip .photo img {
+  filter: grayscale(1) contrast(1.15) brightness(1.04);
+}
+
+.strip figcaption {
+  font-family: "Permanent Marker", cursive;
+  font-size: 17cqw;
+  line-height: 1;
+  color: var(--pen);
+  text-align: center;
+  padding: 0.2em 0 0.35em;
+  transform: rotate(-4deg);
+}
+
+/* ------------------------------------------------------------------
+   Paper
+   ------------------------------------------------------------------ */
+
+.heartNote {
+  position: relative;
+  aspect-ratio: 200 / 184;
+}
+
+.heartPaper,
+.heartNoteEdge {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.heartNoteEdge {
+  color: #c2334c;
+}
+
+.heartNote p {
+  position: absolute;
+  left: 19%;
+  right: 19%;
+  top: 23%;
+  margin: 0;
+  font-family: "Permanent Marker", cursive;
+  font-size: 7.4cqw;
+  line-height: 1.12;
+  color: #1d1213;
+  text-align: center;
+  transform: rotate(-5deg);
+}
+
+.heartNoteFit {
+  position: absolute;
+  right: -10%;
+  bottom: 2%;
+  font-family: "Permanent Marker", cursive;
+  font-size: 14cqw;
+  line-height: 1;
+  color: #1d1213;
+  transform: rotate(-8deg);
+}
+
+.sketchPage {
+  background: #fbf8f1;
+  padding: 7%;
+}
+
+.crayonCouple {
+  position: relative;
+  aspect-ratio: 200 / 186;
+  color: var(--red);
+}
+
+.crayonCouple svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- envelope ---------- */
+
+.envelope {
+  position: relative;
+  aspect-ratio: 1.6;
+  perspective: 900px;
+}
+
+/* the back of the envelope with its airmail border */
+.envBack {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(#efe6d6, #efe6d6) padding-box,
+    repeating-linear-gradient(-45deg, #b5162c 0 9px, #fbf7ef 9px 14px, #23407a 14px 23px, #fbf7ef 23px 28px) border-box;
+  border: 3.2cqw solid transparent;
+  border-radius: 1.5%;
+}
+
+/* the note inside: slides up when opened */
+.envNote {
+  position: absolute;
+  left: 9%;
+  right: 9%;
+  top: 9%;
+  height: 80%;
+  z-index: 1;
+  background: var(--card);
+  background-image: repeating-linear-gradient(transparent 0 calc(8cqw - 1px), rgba(35, 64, 122, 0.16) calc(8cqw - 1px) 8cqw);
+  padding: 5% 7%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  opacity: 0;
+  transition:
+    transform 0.7s cubic-bezier(0.3, 1.35, 0.5, 1),
+    opacity 0.2s ease 0.3s;
+}
+
+.envNote p {
+  margin: 0;
+  font-family: "Caveat", cursive;
+  font-weight: 600;
+  font-size: 7.4cqw;
+  line-height: 1.08;
+  text-align: center;
+  color: var(--pen);
+}
+
+.envNote .envNoteSign {
+  color: var(--red);
+  margin-top: 0.15em;
+}
+
+/* the front pocket the note sits in */
+.envPocket {
+  position: absolute;
+  inset: 3.2cqw;
+  z-index: 2;
+  background: linear-gradient(180deg, #faf5ec, #f4ecdf);
+  clip-path: polygon(0 34%, 50% 66%, 100% 34%, 100% 100%, 0 100%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 5%;
+}
+
+/* the side folds of the pocket */
+.envPocket::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top right, transparent 49.6%, rgba(120, 90, 60, 0.18) 50%, transparent 50.6%),
+    linear-gradient(to top left, transparent 49.6%, rgba(120, 90, 60, 0.18) 50%, transparent 50.6%);
+}
+
+.envText {
+  position: relative;
+  margin: 0;
+  font-family: "Gochi Hand", cursive;
+  font-size: 8.8cqw;
+  line-height: 1.02;
+  color: var(--pen);
+  text-align: center;
+  transform: rotate(-2deg);
+}
+
+.envStamp {
+  position: absolute;
+  right: 6%;
+  bottom: 9%;
+  font-size: 7cqw;
+  color: var(--red);
+}
+
+/* the top flap: folds back on a hinge */
+.envFlap {
+  position: absolute;
+  left: 3.2cqw;
+  right: 3.2cqw;
+  top: 3.2cqw;
+  height: 56%;
+  z-index: 3;
+  transform-origin: 50% 0;
+  transform-style: preserve-3d;
+  transition:
+    transform 0.55s cubic-bezier(0.45, 0, 0.3, 1),
+    z-index 0s linear 0.28s;
+}
+
+.envFlap::before,
+.envFlap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  backface-visibility: hidden;
+}
+
+/* outside of the flap */
+.envFlap::before {
+  background: linear-gradient(180deg, #f6efe3, #ece2d2);
+}
+
+/* inside of the flap, seen once it folds back */
+.envFlap::after {
+  background: linear-gradient(0deg, #e2d4bd, #d9c9ae);
+  transform: rotateX(180deg);
+}
+
+.envSeal {
+  position: absolute;
+  left: 50%;
+  top: 72%;
+  z-index: 1;
+  width: 15cqw;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 7cqw;
+  color: #f5c7cf;
+  background: radial-gradient(circle at 40% 35%, #d0283e, #8f0f1f 70%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), inset 0 0 0 1.4cqw rgba(0, 0, 0, 0.12);
+  backface-visibility: hidden;
+}
+
+.envelope[data-open] .envFlap {
+  transform: rotateX(180deg);
+  z-index: 0;
+}
+
+.envelope[data-open] .envNote {
+  opacity: 1;
+  transform: translateY(-58%) rotate(-2deg);
+  transition-delay: 0.25s, 0.2s;
+}
+
+.envTap {
+  position: absolute;
+  left: 2%;
+  top: -15%;
+  font-family: "Gochi Hand", cursive;
+  font-size: 6.6cqw;
+  color: var(--red);
+  transform: rotate(-4deg);
+  animation: nudge 2.4s ease-in-out 4s infinite;
+}
+
+@keyframes nudge {
+  0%,
+  100% {
+    transform: rotate(-4deg) translateY(0);
+  }
+  50% {
+    transform: rotate(-4deg) translateY(-3px);
+  }
+}
+
+/* ---------- newspaper clipping ---------- */
+
+.clipping {
+  background: #eee2c8;
+  background-image: radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, 0.35), transparent 60%);
+  padding: 8% 8% 9%;
+  color: #29231e;
+  font-family: "Special Elite", "Courier New", monospace;
+}
+
+.clipKicker {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 0.6em;
+  font-size: 3.8cqw;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-top: 2px solid #29231e;
+  border-bottom: 1px solid #29231e;
+  padding: 0.35em 0 0.25em;
+}
+
+.clipping h3 {
+  margin: 0 0 0.45em;
+  font-family: "Playfair Display", serif;
+  font-weight: 900;
+  font-size: 9.4cqw;
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+}
+
+.clipCols {
+  display: grid;
+  grid-template-columns: 34% 1fr;
+  gap: 5%;
+  align-items: start;
+}
+
+.clipCols p {
+  margin: 0;
+  font-size: 4.2cqw;
+  line-height: 1.32;
+  text-align: justify;
+  hyphens: auto;
+}
+
+.clipPhoto {
+  aspect-ratio: 0.85;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle, rgba(41, 35, 30, 0.55) 0.9px, transparent 1.2px) 0 0 / 4px 4px,
+    #c9bba0;
+  color: rgba(171, 18, 35, 0.85);
+  font-size: 13cqw;
+}
+
+/* ---------- playing card ---------- */
+
+.loveCard {
+  aspect-ratio: 0.71;
+  padding: 5.5%;
+  background: #fffdf8;
+  border-radius: 7% / 5%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08), inset 0 -3px 0 rgba(0, 0, 0, 0.04);
+}
+
+.cardFace {
+  position: relative;
+  height: 100%;
+  border: 1.4cqw solid var(--red);
+  border-radius: 6% / 4.2%;
+  color: var(--red);
+}
+
+.cardIndex {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: "Playfair Display", serif;
+  font-weight: 800;
+  font-size: 15cqw;
+  line-height: 0.9;
+}
+
+.cardIndex small {
+  font-size: 0.75em;
+}
+
+.cardIndexTop {
+  left: 6%;
+  top: 4%;
+}
+
+.cardIndexBottom {
+  right: 6%;
+  bottom: 4%;
+  transform: rotate(180deg);
+}
+
+.cardHeart {
+  position: absolute;
+  left: 15%;
+  top: 25%;
+  width: 70%;
+  fill: var(--red);
+}
+
+.cardWords {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 35%;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: "Permanent Marker", cursive;
+  font-size: 10.5cqw;
+  line-height: 0.95;
+  color: #fff6f0;
+  transform: rotate(-9deg);
+}
+
+.cardWords span {
+  font-size: 1.45em;
+}
+
+/* ---------- torn notebook note ---------- */
+
+.tornNote {
+  background:
+    linear-gradient(90deg, transparent 13%, rgba(210, 58, 85, 0.35) 13%, rgba(210, 58, 85, 0.35) calc(13% + 1px), transparent calc(13% + 1px)),
+    repeating-linear-gradient(transparent 0 calc(13cqw - 1px), rgba(35, 64, 122, 0.22) calc(13cqw - 1px) 13cqw),
+    #fffdf6;
+  padding: 13% 9% 14% 17%;
+}
+
+.tornNote p {
+  margin: 0;
+  font-family: "Caveat", cursive;
+  font-weight: 600;
+  font-size: 12.6cqw;
+  line-height: 1.03;
+  color: var(--red);
+}
+
+/* ------------------------------------------------------------------
+   Stickers: a white die-cut edge
+   ------------------------------------------------------------------ */
+
+.sticker {
+  filter: drop-shadow(2.5px 0 0 #fff) drop-shadow(-2.5px 0 0 #fff) drop-shadow(0 2.5px 0 #fff)
+    drop-shadow(0 -2.5px 0 #fff);
+}
+
+.label {
+  display: flex;
+}
+
+.label span {
+  flex: 1;
+  text-align: center;
+  font-family: "Permanent Marker", cursive;
+  font-size: 10.5cqw;
+  line-height: 1;
+  padding: 0.55em 0.5em 0.5em;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #c21a31, var(--red));
+  color: #fff3ef;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.22), inset 0 -2px 0 rgba(0, 0, 0, 0.12);
+  letter-spacing: 0.02em;
+}
+
+.bubble {
+  position: relative;
+  aspect-ratio: 160 / 124;
+}
+
+.bubbleShape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: #f6f1ec;
+  stroke: var(--pen);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+}
+
+.bubble p {
+  position: absolute;
+  inset: 12% 10% 30%;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: "Permanent Marker", cursive;
+  font-size: 13cqw;
+  line-height: 1;
+  color: var(--pen);
+  transform: rotate(-4deg);
+}
+
+.kiss {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  opacity: 0.92;
+}
+
+.candies {
+  position: relative;
+  aspect-ratio: 1.15;
+}
+
+.candy {
+  position: absolute;
+  width: 46%;
+  transform: rotate(var(--r));
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.12));
+}
+
+.candy svg {
+  display: block;
+  width: 100%;
+}
+
+.candy span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 26%;
+  text-align: center;
+  font-family: "Special Elite", monospace;
+  font-weight: 700;
+  font-size: 6.8cqw;
+  line-height: 1.05;
+  letter-spacing: 0.04em;
+  opacity: 0.88;
+}
+
+/* ---------- matchbox ---------- */
+
+.matchbox {
+  position: relative;
+  padding-top: 30%;
+}
+
+.matches {
+  position: absolute;
+  top: 0;
+  left: 14%;
+  right: 14%;
+  height: 46%;
+  display: flex;
+  justify-content: space-around;
+}
+
+.matches span {
+  position: relative;
+  width: 8%;
+  height: 100%;
+  background: linear-gradient(90deg, #e2c595, #f1dcb2);
+  transform: rotate(calc((var(--i) - 2) * 5deg));
+  transform-origin: 50% 100%;
+}
+
+.matches span::before {
+  content: "";
+  position: absolute;
+  left: -50%;
+  right: -50%;
+  top: -10%;
+  height: 30%;
+  border-radius: 50% 50% 45% 45%;
+  background: radial-gradient(circle at 35% 30%, #d0283e, #7c0c1a);
+}
+
+.matchboxTray {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 22%;
+  height: 20%;
+  background: #e8dcc6;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.matchboxFace {
+  position: relative;
+  aspect-ratio: 1.25;
+  background: var(--red);
+  border: 4.5cqw solid #fbf3e6;
+  outline: 1px solid rgba(80, 0, 10, 0.4);
+  box-shadow: inset 0 0 0 1.5cqw var(--red), inset 0 0 0 2.4cqw #fbf3e6;
+  color: #fbf3e6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: "Playfair Display", serif;
+  line-height: 0.95;
+}
+
+/* striker strip down one side */
+.matchboxFace::before {
+  content: "";
+  position: absolute;
+  left: -4.5cqw;
+  top: -4.5cqw;
+  bottom: -4.5cqw;
+  width: 4.5cqw;
+  background: radial-gradient(circle, #4a2e22 0.8px, transparent 1.1px) 0 0 / 3px 3px, #7a5340;
+}
+
+.matchTop {
+  font-family: "Caveat", cursive;
+  font-size: 13cqw;
+}
+
+.matchBig {
+  font-weight: 900;
+  font-size: 13.5cqw;
+  letter-spacing: 0.06em;
+}
+
+.matchFoot {
+  margin-top: 0.4em;
+  font-size: 7cqw;
+  letter-spacing: 0.04em;
+  opacity: 0.85;
+}
+
+/* ------------------------------------------------------------------
+   Doodles and decoration
+   ------------------------------------------------------------------ */
+
+.tulips {
+  position: relative;
+  aspect-ratio: 140 / 190;
+}
+
+.tulips svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.tulipHeads {
+  color: #d23a55;
+}
+
+.disco {
+  position: relative;
+  aspect-ratio: 1;
+}
+
+.discoString {
+  position: absolute;
+  left: 50%;
+  bottom: 88%;
+  width: 1.5px;
+  height: 100vh;
+  background: #7a6a60;
+}
+
+.discoBall {
+  display: block;
+  width: 100%;
+  animation: disco-swing 7s ease-in-out infinite;
+  transform-origin: 50% -40%;
+  filter: drop-shadow(0 6px 8px rgba(50, 25, 15, 0.25));
+}
+
+.discoTiles {
+  animation: disco-shift 2.4s steps(4) infinite;
+}
+
+@keyframes disco-swing {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes disco-shift {
+  to {
+    transform: translateX(-8px);
+  }
+}
+
+.glint {
+  position: absolute;
+  color: #fff;
+  font-size: 18cqw;
+  text-shadow: 0 0 6px #fff, 0 0 12px var(--blush);
+  animation: glint 2.6s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.8s);
+}
+
+.glint:nth-of-type(1) {
+  left: 16%;
+  top: 18%;
+}
+
+.glint:nth-of-type(2) {
+  left: 60%;
+  top: 48%;
+}
+
+.glint:nth-of-type(3) {
+  left: 32%;
+  top: 68%;
+}
+
+@keyframes glint {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
+  }
+}
+
+.bunting {
+  position: absolute;
+  left: -1%;
+  top: -0.5%;
+  z-index: 1;
+  width: 102%;
+  height: clamp(44px, 8vh, 80px);
+  pointer-events: none;
+  filter: drop-shadow(0 2px 2px rgba(50, 25, 15, 0.15));
+}
+
+.pennant {
+  animation: flutter 3.2s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -0.27s);
+}
+
+@keyframes flutter {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+
+/* silver foil balloons on strings */
+.balloons {
+  display: flex;
+  justify-content: center;
+  gap: 1%;
+  padding-bottom: 12%;
+}
+
+.balloon {
+  position: relative;
+  font-family: "Fredoka", "Arial Rounded MT Bold", "Nunito", sans-serif;
+  font-weight: 700;
+  font-size: 23cqw;
+  line-height: 1;
+  background: linear-gradient(165deg, #ffffff 0%, #d9d5d3 22%, #8f8885 42%, #f4f2f0 58%, #a7a09d 80%, #ececea 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 1.2px #8a8380;
+  filter: drop-shadow(0 4px 3px rgba(40, 20, 10, 0.2));
+  animation: bob 3.6s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -0.7s);
+}
+
+.balloon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 92%;
+  width: 1px;
+  height: 0.55em;
+  background: #9b9390;
+  transform: rotate(calc((var(--i) - 1.5) * 6deg));
+  transform-origin: top;
+}
+
+@keyframes bob {
+  from {
+    transform: translateY(0) rotate(-3deg);
+  }
+  to {
+    transform: translateY(-5px) rotate(3deg);
+  }
+}
+
+.readMe {
+  color: var(--red);
+}
+
+.readMe p {
+  margin: 0 0 0 18%;
+  font-family: "Gochi Hand", cursive;
+  font-size: 12cqw;
+  line-height: 1;
+}
+
+.readMe svg {
+  display: block;
+  width: 72%;
+}
+
+.squiggleHeart {
+  display: block;
+  width: 100%;
+  color: var(--red);
+}
+
+.stars {
+  display: block;
+  width: 100%;
+  color: var(--gold);
+}
+
+/* hearts drifting up the page */
+.floaters {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.floaters span {
+  position: absolute;
+  bottom: -40px;
+  color: var(--red);
+  opacity: 0;
+  animation: float-up var(--dur) linear var(--delay) infinite;
+}
+
+@keyframes float-up {
+  0% {
+    transform: translate(0, 0) rotate(-10deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.3;
+  }
+  50% {
+    transform: translate(18px, -55vh) rotate(10deg);
+  }
+  90% {
+    opacity: 0.2;
+  }
+  100% {
+    transform: translate(-10px, -110vh) rotate(-6deg);
+    opacity: 0;
+  }
+}
+
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: 0.2%;
+  z-index: 30;
+  margin: 0;
+  transform: translateX(-50%);
+  font-family: "Gochi Hand", cursive;
+  font-size: max(12px, 1.05cqw);
+  color: var(--red);
+  white-space: nowrap;
+  opacity: 0;
+  animation: hint-in 0.8s ease 5s forwards;
+}
+
+.hint[data-hidden] {
+  opacity: 0 !important;
+  animation: none;
+  transition: opacity 0.5s ease;
+}
+
+@keyframes hint-in {
+  to {
+    opacity: 0.8;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Phone and other tall screens: the stage fills the screen and a few
+   pieces frame the letter at the top and bottom.
+   ------------------------------------------------------------------ */
+
+/* Touch screens: pieces rest still. Each swaying piece is redrawn with its
+   shadows every frame, which is what made phones stutter. */
+@media (hover: none) {
+  .sway {
+    animation: none;
+    will-change: auto;
+  }
+}
+
+@media (orientation: portrait) {
+  .stage {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    aspect-ratio: auto;
+  }
+
+  /* on a phone 1cqw and 0.56cqh are the same; on squarer screens
+     (tablets, folded phones) the height wins, so pieces don't swamp it */
+  .piece {
+    left: var(--px);
+    top: var(--py);
+    width: calc(var(--pw) * min(1cqw, 0.56cqh));
+  }
+
+  .piece[data-phone="hide"] {
+    display: none;
+  }
+
+  .tilt {
+    transform: rotate(var(--pr));
+  }
+
+  .hint,
+  .envTap {
+    display: none;
+  }
+
+  .sticker {
+    filter: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff)
+      drop-shadow(0 -1.5px 0 #fff);
+  }
+}
+
+/* red pen heart scribbled over the corner of a print */
+.photoScribble {
+  position: absolute;
+  right: -6%;
+  top: -5%;
+  width: 22%;
+  overflow: visible;
+  color: var(--red);
+  transform: rotate(12deg);
+  pointer-events: none;
+}
+
+/* a lipstick kiss pressed on the corner of the letter */
+.letterKiss {
+  position: absolute;
+  left: -7%;
+  bottom: 13%;
+  z-index: 3;
+  width: 20%;
+  transform: rotate(-22deg);
+  opacity: 0.88;
+  pointer-events: none;
+}
+
+.letterKiss svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* a red bow stuck at the top of the letter */
+.letterBow {
+  position: absolute;
+  left: 50%;
+  top: -6.2%;
+  z-index: 4;
+  width: 21%;
+  transform: translateX(-50%) rotate(-4deg);
+  filter: drop-shadow(0 1px 0.5px rgba(60, 25, 15, 0.35)) drop-shadow(0 5px 7px rgba(60, 25, 15, 0.18));
+  pointer-events: none;
+  animation: bow-in 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) 0.5s both;
+}
+
+@keyframes bow-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) rotate(-30deg) scale(1.6);
+  }
+}

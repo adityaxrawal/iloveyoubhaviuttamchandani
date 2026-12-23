@@ -1,0 +1,123 @@
+.ascii-rose {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 4vh 4vw;
+  box-sizing: border-box;
+  overflow: hidden;
+  transition:
+    background-color 0.6s ease,
+    color 0.6s ease;
+}
+
+/* Night: a dark room, our colour #AB1223 glowing faintly behind the bloom */
+.ascii-rose--night {
+  background:
+    radial-gradient(ellipse 50% 38% at 50% 30%, rgba(171, 18, 35, 0.26), transparent 72%),
+    radial-gradient(ellipse 40% 30% at 50% 78%, rgba(46, 110, 70, 0.1), transparent 75%),
+    radial-gradient(ellipse 120% 90% at 50% 45%, transparent 55%, rgba(0, 0, 0, 0.65) 100%),
+    #0b0809;
+  color: #f3d9dc;
+}
+
+/* Fine scanlines, like text on an old terminal */
+.ascii-rose--night::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.018) 0,
+    rgba(255, 255, 255, 0.018) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+/* Paper: cream stock with a little grain and darker edges */
+.ascii-rose--paper {
+  background:
+    radial-gradient(ellipse 120% 95% at 50% 45%, transparent 58%, rgba(120, 72, 30, 0.16) 100%),
+    #f9ebd1;
+  color: #ab1223;
+}
+
+.ascii-rose--paper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.22;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.32 0 0 0 0 0.2 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.ascii-rose__ambient {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.ascii-rose__stage {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(92vw, 980px);
+  height: 88vh;
+  height: 88dvh;
+}
+
+.ascii-rose__canvas {
+  display: block;
+  touch-action: none;
+}
+
+.ascii-rose--night .ascii-rose__canvas {
+  filter: drop-shadow(0 0 3px rgba(171, 18, 35, 0.35))
+    drop-shadow(0 0 14px rgba(171, 18, 35, 0.22));
+}
+
+/* Paper: ink pressed slightly into the page */
+.ascii-rose--paper .ascii-rose__canvas {
+  filter: drop-shadow(0.6px 0.8px 0 rgba(90, 40, 20, 0.18));
+}
+
+.ascii-rose__toggle {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 3;
+  padding: 6px 12px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: 500 12px/1 ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: 0.08em;
+  text-transform: lowercase;
+  opacity: 0.7;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.ascii-rose__toggle:hover,
+.ascii-rose__toggle:focus-visible {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ascii-rose {
+    transition: none;
+  }
+}

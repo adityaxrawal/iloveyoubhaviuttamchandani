@@ -7,7 +7,6 @@ import GlobalCursor from "./components/global-context/global-cursor";
 const LetterPage = lazy(() => import("./page/letter"));
 const TextingPage = lazy(() => import("./page/texting"));
 const PixelPage3D = lazy(() => import("./page/3d-heart"));
-const PixelRose = lazy(() => import("./components/pixel-rose/pixel-rose"));
 const AnniversaryPage = lazy(() => import("./page/anniversary"));
 const HeartTestPage = lazy(() => import("./page/heart-test"));
 
@@ -17,7 +16,6 @@ function App() {
       <Suspense fallback={null}>
         <Routes>
           <Route path="/love" element={<PixelPage3D />} />
-          <Route path="/rose" element={<PixelRose />} />
           <Route path="/anniversary" element={<AnniversaryPage />} />
           <Route path="/heart-test" element={<HeartTestPage />} />
           <Route path="/texting" element={<TextingPage />} />
