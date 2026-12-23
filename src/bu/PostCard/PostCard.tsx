@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { StampHeart } from './StampHeart';
 import { StampKey } from './StampKey';
 import { Postmark } from './Postmark';
@@ -18,6 +18,22 @@ interface PostCardProps {
   salutation?: string;
   bodyText?: string;
   date?: string;
+  /**
+   * Set to draw the card at a fixed scale inside another layout (the
+   * scrapbook landing page) instead of filling the whole screen.
+   */
+  scale?: number;
+  /**
+   * With `scale`: 'tall' draws a longer card that holds the whole letter;
+   * 'scroll' keeps the usual card and scrolls the body along as it types.
+   */
+  fit?: 'tall' | 'scroll';
+  /** The two lines of the sign-off in the footer. */
+  greeting?: { top: string; bottom: string };
+  /** Called with the number of body characters typed so far. */
+  onBodyProgress?: (shown: number) => void;
+  /** Phrases in the body to mark with a highlighter as they are typed. */
+  highlights?: string[];
 }
 
 /** Typing order: each line starts once the previous one has finished. */
@@ -31,14 +47,78 @@ export default function PostCard({
   bodyText = DEFAULT_BODY,
   date = '12/05',
   id,
+  scale,
+  fit = 'tall',
+  greeting = { top: 'happy', bottom: 'Birthday Love' },
+  onBodyProgress,
+  highlights,
 }: PostCardProps) {
   const [phase, setPhase] = useState<number>(Phase.To);
   const advanceTo = (next: Phase) => () => setPhase((p) => Math.max(p, next));
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const scrolls = scale !== undefined && fit === 'scroll';
+
+  // In a scrolling body, glide along so the line being typed stays in view.
+  // If the reader scrolls or touches the letter, stop following until they
+  // have left it alone for a moment, then pick up again.
+  useEffect(() => {
+    const body = bodyRef.current;
+    if (!scrolls || !body || phase < Phase.Body) return;
+    let raf = 0;
+    let lastInput = -Infinity;
+    const RESUME_AFTER = 2500;
+    const onInput = () => {
+      lastInput = performance.now();
+    };
+    const opts = { passive: true } as const;
+    body.addEventListener('wheel', onInput, opts);
+    body.addEventListener('touchstart', onInput, opts);
+    body.addEventListener('touchmove', onInput, opts);
+    body.addEventListener('pointerdown', onInput, opts);
+    const done = phase >= Phase.Done;
+    const follow = (now: number) => {
+      const max = body.scrollHeight - body.clientHeight;
+      let target = max;
+      if (!done) {
+        const cursor = body.querySelector<HTMLElement>('[data-typing-rest]');
+        if (cursor) {
+          // the body is positioned, so this is the typing line's place in it
+          const line = cursor.offsetTop;
+          target = Math.min(max, Math.max(0, line - body.clientHeight * 0.72));
+        }
+      }
+      const diff = target - body.scrollTop;
+      const reading = now - lastInput <= RESUME_AFTER;
+      if (!reading && diff > 0.5) body.scrollTop += Math.max(0.5, diff * 0.12);
+      // Once the letter is finished, stop when it reaches the end or the
+      // reader takes over.
+      if (done && (diff <= 0.5 || reading)) return;
+      raf = requestAnimationFrame(follow);
+    };
+    raf = requestAnimationFrame(follow);
+    return () => {
+      cancelAnimationFrame(raf);
+      body.removeEventListener('wheel', onInput);
+      body.removeEventListener('touchstart', onInput);
+      body.removeEventListener('touchmove', onInput);
+      body.removeEventListener('pointerdown', onInput);
+    };
+  }, [scrolls, phase]);
 
   return (
-    <div id={id} className={styles.page}>
+    <div
+      id={id}
+      className={
+        scale === undefined
+          ? styles.page
+          : `${styles.embedded} ${fit === 'tall' ? styles.tall : styles.scroll}`
+      }
+    >
       {/* wiggly-box mask applied here — this is the scalloped card */}
-      <div className={styles.card}>
+      <div
+        className={styles.card}
+        style={scale === undefined ? undefined : ({ '--scale': scale } as CSSProperties)}
+      >
         {/* Content lives inside a padded inner div so padding is
             independent of the mask geometry */}
         <div className={styles.cardContent}>
@@ -91,12 +171,15 @@ export default function PostCard({
           </p>
 
           {/* SECTION 4 — Body */}
-          <div className={styles.body}>
+          <div ref={bodyRef} className={styles.body}>
             <TypingText
               text={bodyText}
               shouldStart={phase >= Phase.Body}
               speed={25}
               onComplete={advanceTo(Phase.Done)}
+              onProgress={onBodyProgress}
+              highlights={highlights}
+              highlightClassName={styles.highlight}
             />
           </div>
 
@@ -108,9 +191,9 @@ export default function PostCard({
           {/* SECTION 5 — Footer */}
           <footer className={styles.footer}>
             <span className={styles.date}>{date}</span>
-            <div className={styles.greeting} aria-label="Happy Birthday Love">
-              <span className={styles.happyText}>happy</span>
-              <span className={styles.valentinesText}>Birthday Love</span>
+            <div className={styles.greeting} aria-label={`${greeting.top} ${greeting.bottom}`}>
+              <span className={styles.happyText}>{greeting.top}</span>
+              <span className={styles.valentinesText}>{greeting.bottom}</span>
             </div>
             <Postmark />
           </footer>
