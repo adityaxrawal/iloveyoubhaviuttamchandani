@@ -1,0 +1,951 @@
+/* ==================================================================
+   Moments: the pieces that answer the letter as it is written.
+   Overlays on the stage are sized in cqw of the stage; pieces in cqw
+   of the piece.
+   ================================================================== */
+
+/* ------------------------------------------------------------------
+   The sealed envelope you open first
+   ------------------------------------------------------------------ */
+
+.intro {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.2cqw;
+  transition: opacity 0.5s ease 1.2s, transform 0.6s ease 1.2s;
+}
+
+.intro[data-opening] {
+  opacity: 0;
+  transform: scale(1.04);
+  pointer-events: none;
+}
+
+.introOver,
+.introHint {
+  margin: 0;
+  font-family: "Gochi Hand", cursive;
+  color: #ab1223;
+  text-align: center;
+}
+
+.introOver {
+  font-family: "Permanent Marker", cursive;
+  font-size: 2.3cqw;
+  transform: rotate(-3deg);
+  animation: intro-rise 0.9s cubic-bezier(0.2, 1.3, 0.5, 1) 0.2s both;
+}
+
+.introHint {
+  font-size: 1.4cqw;
+  opacity: 0.85;
+  animation: intro-rise 0.8s ease 0.9s both, nudge 1.6s ease-in-out 1.8s infinite;
+}
+
+.introEnv {
+  position: relative;
+  width: 30cqw;
+  aspect-ratio: 1.55;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  perspective: 900px;
+  filter: drop-shadow(0 3px 3px rgba(60, 10, 15, 0.25)) drop-shadow(0 22px 30px rgba(60, 10, 15, 0.25));
+  animation: intro-drop 1s cubic-bezier(0.2, 1.25, 0.45, 1) both, breathe 3.4s ease-in-out 1.2s infinite;
+}
+
+.introEnv:focus-visible {
+  outline: 3px dashed #ab1223;
+  outline-offset: 10px;
+}
+
+.envBody,
+.envSides,
+.envBottom,
+.envFlap,
+.envPaper {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.envBody {
+  border-radius: 1.2%;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, 0.12), transparent 60%),
+    linear-gradient(160deg, #b8172b, #8f0e1f);
+}
+
+.envPaper {
+  inset: 6% 7% 8%;
+  z-index: 2;
+  background: #fffaf2;
+  border-radius: 1%;
+  padding: 9% 10%;
+  display: flex;
+  flex-direction: column;
+  gap: 9%;
+  box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.12);
+  transition: transform 0.75s cubic-bezier(0.3, 1.2, 0.5, 1) 0.75s;
+}
+
+.envPaper span {
+  display: block;
+  height: 3%;
+  border-radius: 9px;
+  background: rgba(171, 18, 35, 0.25);
+}
+
+.envPaper span:nth-child(2) {
+  width: 82%;
+}
+
+.envPaper span:nth-child(3) {
+  width: 64%;
+}
+
+.envSides {
+  z-index: 3;
+  background: linear-gradient(135deg, #a3142a, #c21d33);
+  clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
+}
+
+.envBottom {
+  z-index: 3;
+  background: linear-gradient(180deg, #b81a30, #9a1124);
+  clip-path: polygon(0 100%, 50% 46%, 100% 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.envFlap {
+  z-index: 4;
+  height: 62%;
+  background: linear-gradient(180deg, #cf2a40, #b31a2f);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: 50% 0;
+  transition: transform 0.65s cubic-bezier(0.5, 0, 0.3, 1) 0.3s, z-index 0s linear 0.62s;
+}
+
+.envTo {
+  position: absolute;
+  left: 7%;
+  bottom: 9%;
+  z-index: 5;
+  font-family: "Gochi Hand", cursive;
+  font-size: 2cqw;
+  color: #fde6ea;
+  transform: rotate(-4deg);
+}
+
+.seal {
+  position: absolute;
+  left: 50%;
+  top: 62%;
+  z-index: 6;
+  width: 20%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) rotate(-8deg);
+}
+
+.waxArt {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 2px rgba(50, 0, 8, 0.45)) drop-shadow(0 5px 8px rgba(50, 0, 8, 0.18));
+}
+
+.waxText {
+  font-family: "Playfair Display", serif;
+  font-weight: 700;
+  font-size: 22px;
+  fill: #7a0d1b;
+  letter-spacing: 0.5px;
+}
+
+.sealHalf {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.sealLeft {
+  clip-path: polygon(0 0, 54% 0, 44% 35%, 56% 62%, 46% 100%, 0 100%);
+}
+
+.sealRight {
+  clip-path: polygon(54% 0, 100% 0, 100% 100%, 46% 100%, 56% 62%, 44% 35%);
+}
+
+.intro[data-opening] .seal > .waxArt {
+  opacity: 0;
+}
+
+.intro[data-opening] .sealHalf {
+  opacity: 1;
+}
+
+.intro[data-opening] .sealLeft {
+  animation: seal-left 0.8s cubic-bezier(0.4, 0, 0.8, 0.6) forwards;
+}
+
+.intro[data-opening] .sealRight {
+  animation: seal-right 0.8s cubic-bezier(0.4, 0, 0.8, 0.6) forwards;
+}
+
+.intro[data-opening] .envFlap {
+  transform: rotateX(180deg);
+  z-index: 1;
+}
+
+.intro[data-opening] .envPaper {
+  transform: translateY(-58%);
+}
+
+.intro[data-opening] .introEnv {
+  animation: none;
+}
+
+.introBurst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+}
+
+@keyframes seal-left {
+  to {
+    transform: translate(-60%, 140%) rotate(-70deg);
+    opacity: 0;
+  }
+}
+
+@keyframes seal-right {
+  to {
+    transform: translate(60%, 160%) rotate(80deg);
+    opacity: 0;
+  }
+}
+
+@keyframes intro-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-40px) rotate(-6deg) scale(1.08);
+  }
+}
+
+@keyframes intro-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes breathe {
+  50% {
+    transform: scale(1.025) rotate(-0.6deg);
+  }
+}
+
+@keyframes nudge {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+/* ------------------------------------------------------------------
+   Red string of fate
+   ------------------------------------------------------------------ */
+
+.stringLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.stringSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.string,
+.stringShadow,
+.stringGlow {
+  fill: none;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.string {
+  stroke: #b3122a;
+  stroke-width: 2.4px;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: string-draw 3.2s cubic-bezier(0.5, 0, 0.3, 1) 0.8s forwards;
+}
+
+.stringShadow {
+  stroke: rgba(60, 20, 10, 0.18);
+  stroke-width: 3px;
+  transform: translate(2px, 5px);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: string-draw 3.2s cubic-bezier(0.5, 0, 0.3, 1) 0.8s forwards;
+}
+
+.stringGlow {
+  stroke: #ff6b84;
+  stroke-width: 6px;
+  stroke-dasharray: 0.07 1.2;
+  stroke-dashoffset: 0.1;
+  filter: drop-shadow(0 0 6px #ff3d63) drop-shadow(0 0 14px rgba(255, 80, 110, 0.7));
+  animation: string-run 2.6s cubic-bezier(0.45, 0, 0.55, 1) forwards;
+}
+
+.pin {
+  fill: #c39432;
+  stroke: #7d5a14;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+}
+
+.stringTag {
+  position: absolute;
+  left: 1.3%;
+  top: 54%;
+  width: 7.2cqw;
+  padding: 0.45cqw 0.5cqw 0.5cqw 0.9cqw;
+  background: #d9b98b;
+  color: #5a2a12;
+  font-family: "Gochi Hand", cursive;
+  line-height: 1.05;
+  transform: rotate(9deg);
+  transform-origin: 0 0;
+  clip-path: polygon(14% 0, 100% 0, 100% 100%, 14% 100%, 0 50%);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.15);
+  opacity: 0;
+  animation: fade-in 0.6s ease 3.4s forwards;
+}
+
+.stringTag span {
+  display: block;
+  font-size: 0.95cqw;
+  color: #8f0e1f;
+}
+
+.stringTag small {
+  display: block;
+  font-size: 0.68cqw;
+  margin-top: 0.15cqw;
+}
+
+@keyframes string-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes string-run {
+  from {
+    stroke-dashoffset: 0.1;
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: -1.1;
+    opacity: 0;
+  }
+}
+
+@keyframes fade-in {
+  to {
+    opacity: 1;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Night sky scrap
+   ------------------------------------------------------------------ */
+
+.sky {
+  position: relative;
+  aspect-ratio: 1.3;
+  background:
+    radial-gradient(ellipse at 70% 20%, rgba(120, 90, 200, 0.35), transparent 60%),
+    radial-gradient(ellipse at 20% 90%, rgba(171, 18, 35, 0.35), transparent 60%),
+    linear-gradient(170deg, #161a3a, #241536);
+  overflow: hidden;
+}
+
+.sky svg {
+  position: absolute;
+  inset: 4% 4% 18%;
+  width: 92%;
+  height: 78%;
+  overflow: visible;
+}
+
+.dust {
+  fill: #fff7e0;
+  opacity: 0.45;
+  animation: twinkle 2.8s ease-in-out var(--d) infinite alternate;
+}
+
+.star {
+  fill: #fff2c9;
+  opacity: 0.35;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.7);
+  transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.2, 1.8, 0.5, 1), fill 0.4s ease;
+  transition-delay: calc(var(--i) * 0.11s);
+}
+
+.sky[data-lit] .star {
+  opacity: 1;
+  fill: #ffe08a;
+  transform: scale(1.35);
+  filter: drop-shadow(0 0 3px #ffd36b) drop-shadow(0 0 7px rgba(255, 200, 90, 0.8));
+}
+
+.skyLine {
+  fill: none;
+  stroke: rgba(255, 226, 150, 0.85);
+  stroke-width: 0.9;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.sky[data-lit] .skyLine {
+  animation: string-draw 0.35s linear forwards;
+  animation-delay: calc(1.5s + var(--i) * 0.12s);
+}
+
+.sky p {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6%;
+  margin: 0;
+  text-align: center;
+  font-family: "Gochi Hand", cursive;
+  font-size: 9cqw;
+  color: #e7c879;
+  opacity: 0.55;
+  transition: opacity 0.8s ease 2.4s, text-shadow 0.8s ease 2.4s;
+}
+
+.sky[data-lit] p {
+  opacity: 1;
+  text-shadow: 0 0 8px rgba(255, 210, 110, 0.7);
+}
+
+@keyframes twinkle {
+  to {
+    opacity: 0.95;
+  }
+}
+
+.shootingStar {
+  position: absolute;
+  left: 104%;
+  top: -6%;
+  z-index: 35;
+  width: 16cqw;
+  height: 0.22cqw;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #fff6d5, rgba(255, 220, 140, 0.6) 30%, transparent);
+  filter: drop-shadow(0 0 6px #ffd36b);
+  transform: rotate(-24deg);
+  transform-origin: 0 50%;
+  pointer-events: none;
+  animation: shoot 1.5s cubic-bezier(0.35, 0, 0.6, 1) 0.4s forwards;
+  opacity: 0;
+}
+
+@keyframes shoot {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(-24deg);
+  }
+  12% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-112cqw, 50cqh) rotate(-24deg);
+  }
+}
+
+/* ------------------------------------------------------------------
+   Pencil sketches that get inked
+   ------------------------------------------------------------------ */
+
+.pencil,
+.inked {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.pencil {
+  color: #8c8078;
+  opacity: 0.38;
+}
+
+.inked {
+  color: #ab1223;
+}
+
+.inked[data-draw] path {
+  animation-delay: calc(var(--i) * 0.1s);
+  animation-duration: 0.9s;
+}
+
+.house,
+.gift {
+  position: relative;
+  aspect-ratio: 160 / 140;
+}
+
+.gift {
+  aspect-ratio: 1;
+}
+
+.house p,
+.gift p {
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  top: 100%;
+  margin: 0.2em 0 0;
+  text-align: center;
+  font-family: "Gochi Hand", cursive;
+  font-size: 13cqw;
+  line-height: 1;
+  color: #ab1223;
+  opacity: 0;
+  transform: translateY(6px) rotate(-3deg);
+  transition: opacity 0.6s ease 0.9s, transform 0.6s ease 0.9s;
+}
+
+.house[data-lit] p,
+.gift[data-open] p {
+  opacity: 1;
+  transform: rotate(-3deg);
+}
+
+.houseGlow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.windowHeart {
+  fill: #ffcf6b;
+  opacity: 0;
+  transition: opacity 0.8s ease 0.8s;
+}
+
+.house[data-lit] .windowHeart {
+  opacity: 1;
+  filter: drop-shadow(0 0 4px #ffc24d) drop-shadow(0 0 10px rgba(255, 190, 70, 0.8));
+  animation: window-glow 2.4s ease-in-out 1.6s infinite alternate;
+}
+
+@keyframes window-glow {
+  to {
+    opacity: 0.7;
+  }
+}
+
+.smoke {
+  position: absolute;
+  left: 68%;
+  top: 2%;
+  width: 10%;
+  height: 0;
+}
+
+.smoke i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-style: normal;
+  font-size: 11cqw;
+  color: #d23a55;
+  opacity: 0;
+}
+
+.house[data-lit] .smoke i {
+  animation: smoke-up 3s ease-out infinite;
+}
+
+.house[data-lit] .smoke i:nth-child(2) {
+  animation-delay: 1s;
+}
+
+.house[data-lit] .smoke i:nth-child(3) {
+  animation-delay: 2s;
+}
+
+@keyframes smoke-up {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.5);
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(12cqw, -40cqw) scale(1.2) rotate(18deg);
+  }
+}
+
+.giftLid {
+  position: absolute;
+  inset: 0;
+  transform-origin: 86% 50%;
+  transition: transform 0.7s cubic-bezier(0.2, 1.6, 0.4, 1) 0.6s;
+}
+
+.gift[data-open] .giftLid {
+  transform: translate(6%, -16%) rotate(15deg);
+}
+
+.giftBurst {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+}
+
+/* ------------------------------------------------------------------
+   Rubber stamp
+   ------------------------------------------------------------------ */
+
+.stamp {
+  position: absolute;
+  left: 70.5%;
+  top: 15%;
+  z-index: 26;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.55cqw 1.3cqw 0.6cqw;
+  border: 0.32cqw double rgba(171, 18, 35, 0.85);
+  border-radius: 0.6cqw;
+  color: rgba(171, 18, 35, 0.88);
+  font-family: "Special Elite", monospace;
+  text-transform: uppercase;
+  line-height: 1;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  transform: translate(-50%, -50%) rotate(-13deg);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 2.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mask-size: 140px;
+  animation: stamp-down 0.5s cubic-bezier(0.5, 0, 0.75, 0) both;
+}
+
+.stampTop,
+.stampBottom {
+  font-size: 0.85cqw;
+  letter-spacing: 0.35em;
+}
+
+.stampMain {
+  margin: 0.25cqw 0;
+  font-size: 2.1cqw;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+@keyframes stamp-down {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(-13deg) scale(2.4);
+  }
+  70% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(-13deg) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(-13deg) scale(1);
+  }
+}
+
+/* the thud shakes the page */
+.shake {
+  animation: thud 0.42s ease-out 0.35s;
+}
+
+@keyframes thud {
+  20% {
+    transform: translate(3px, 2px) rotate(0.15deg);
+  }
+  45% {
+    transform: translate(-3px, -1px) rotate(-0.15deg);
+  }
+  70% {
+    transform: translate(1px, 1px);
+  }
+}
+
+/* ------------------------------------------------------------------
+   Dream sparkles
+   ------------------------------------------------------------------ */
+
+.sparkles {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.sparkles span {
+  position: absolute;
+  font-size: calc(var(--s) * 1.3cqw);
+  color: #e7b94e;
+  text-shadow: 0 0 6px rgba(255, 214, 110, 0.9);
+  opacity: 0;
+  animation: sparkle 3.2s ease-out var(--d) forwards;
+}
+
+@keyframes sparkle {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.2) rotate(0);
+  }
+  25% {
+    opacity: 1;
+    transform: translateY(0) scale(1.1) rotate(45deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-50px) scale(0.6) rotate(140deg);
+  }
+}
+
+/* ------------------------------------------------------------------
+   Heart bursts
+   ------------------------------------------------------------------ */
+
+.burst {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 35;
+}
+
+.burst span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  line-height: 1;
+  transform: translate(-50%, -50%) scale(0.2);
+  opacity: 0;
+  animation: burst 1.5s cubic-bezier(0.15, 0.7, 0.3, 1) var(--d) forwards;
+}
+
+@keyframes burst {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.2);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) + 6cqw)) rotate(var(--r)) scale(1);
+  }
+}
+
+.letterBurst {
+  left: 50%;
+  top: 50%;
+}
+
+/* ------------------------------------------------------------------
+   The wax seal that closes the letter
+   ------------------------------------------------------------------ */
+
+.letterSeal {
+  position: absolute;
+  left: 43%;
+  bottom: 15.5%;
+  z-index: 5;
+  width: 14%;
+  aspect-ratio: 1;
+  pointer-events: none;
+  animation: seal-press 0.7s cubic-bezier(0.4, 0, 0.7, 0.2) both;
+}
+
+@keyframes seal-press {
+  0% {
+    opacity: 0;
+    transform: scale(2.6) rotate(-40deg);
+  }
+  75% {
+    opacity: 1;
+    transform: scale(0.92) rotate(-10deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-12deg);
+  }
+}
+
+/* ------------------------------------------------------------------
+   Read it again
+   ------------------------------------------------------------------ */
+
+.replay {
+  position: absolute;
+  left: 50%;
+  bottom: 0.4%;
+  z-index: 31;
+  transform: translateX(-50%);
+  padding: 0.2em 0.8em;
+  border: 0;
+  border-radius: 99px;
+  background: transparent;
+  font-family: "Gochi Hand", cursive;
+  font-size: max(13px, 1.15cqw);
+  color: #ab1223;
+  cursor: pointer;
+  opacity: 0;
+  animation: fade-in 0.8s ease 2.4s forwards;
+}
+
+.replay:hover {
+  background: rgba(171, 18, 35, 0.08);
+}
+
+/* ------------------------------------------------------------------
+   Heart trail behind the mouse
+   ------------------------------------------------------------------ */
+
+.trail {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+}
+
+.trail span {
+  position: absolute;
+  font-size: 13px;
+  color: #d23a55;
+  transform: translate(-50%, -50%);
+  animation: trail 0.9s ease-out forwards;
+}
+
+@keyframes trail {
+  from {
+    opacity: 0.85;
+    transform: translate(-50%, -50%) scale(1) rotate(var(--r));
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.3) rotate(var(--r));
+  }
+}
+
+/* ------------------------------------------------------------------
+   Phones: a bigger envelope, the stamp on the letter, no string
+   ------------------------------------------------------------------ */
+
+@media (orientation: portrait) {
+  .introEnv {
+    width: calc(78 * min(1cqw, 0.56cqh));
+  }
+
+  .introOver {
+    font-size: calc(6.5 * min(1cqw, 0.56cqh));
+  }
+
+  .introHint {
+    font-size: calc(4.4 * min(1cqw, 0.56cqh));
+  }
+
+  .envTo {
+    font-size: calc(5.4 * min(1cqw, 0.56cqh));
+  }
+
+  .stringLayer {
+    display: none;
+  }
+
+  .stamp {
+    left: 50%;
+    top: 86%;
+    padding: calc(1 * min(1cqw, 0.56cqh)) calc(2.6 * min(1cqw, 0.56cqh)) calc(1.1 * min(1cqw, 0.56cqh));
+    border-width: calc(0.8 * min(1cqw, 0.56cqh));
+    border-radius: calc(1.4 * min(1cqw, 0.56cqh));
+  }
+
+  .stampTop,
+  .stampBottom {
+    font-size: calc(2 * min(1cqw, 0.56cqh));
+  }
+
+  .stampMain {
+    margin: calc(0.5 * min(1cqw, 0.56cqh)) 0;
+    font-size: calc(4.6 * min(1cqw, 0.56cqh));
+  }
+
+  .letterSeal {
+    left: 43.5%;
+    bottom: 16%;
+    width: 13%;
+  }
+
+  .sparkles span {
+    font-size: calc(var(--s) * calc(3.6 * min(1cqw, 0.56cqh)));
+  }
+
+  .shootingStar {
+    width: calc(40 * min(1cqw, 0.56cqh));
+    height: calc(0.6 * min(1cqw, 0.56cqh));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .introEnv,
+  .introHint,
+  .dust,
+  .sparkles,
+  .shootingStar,
+  .trail,
+  .smoke {
+    animation: none !important;
+  }
+
+  .string,
+  .stringShadow {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
